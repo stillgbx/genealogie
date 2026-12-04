@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "title": "Famille Fictif (démonstration)",
+  "root": "claire",
+  "persons": [
+    {
+      "id": "auguste", "sex": "M", "given": ["Auguste", "Henri"], "surname": "Fictif",
+      "events": [
+        { "type": "birth", "date": { "value": "1880-03-12" }, "place": { "name": "Villefictive", "region": "00", "country": "France" }, "sources": ["s-naissance-auguste"] },
+        { "type": "occupation", "detail": "Cultivateur", "date": { "value": "1906" }, "sources": ["s-recensement-1906"] },
+        { "type": "death", "date": { "value": "1951", "qualifier": "about" }, "place": { "name": "Villefictive", "region": "00" }, "sources": ["s-famille"] }
+      ]
+    },
+    {
+      "id": "leonie", "sex": "F", "given": ["Léonie"], "surname": "Exemple",
+      "events": [
+        { "type": "birth", "date": { "value": "1884" }, "place": { "name": "Bourg-Exemple", "region": "00" }, "sources": ["s-recensement-1906"] },
+        { "type": "death", "date": { "value": "1962-11-02" }, "place": { "name": "Villefictive", "region": "00" }, "sources": ["s-famille"] }
+      ]
+    },
+    {
+      "id": "emile", "sex": "M", "given": ["Émile", "Jules"], "surname": "Démo",
+      "events": [
+        { "type": "birth", "date": { "value": "1879-07-30" }, "place": { "name": "Saint-Modèle", "region": "00" }, "sources": ["s-matricule-emile"] },
+        { "type": "military", "detail": "Classe 1899, 999e régiment d'infanterie", "sources": ["s-matricule-emile"] },
+        { "type": "death", "date": { "value": "1916-06-18" }, "place": { "name": "Front fictif" }, "detail": "Mort pour la France", "sources": ["s-matricule-emile"] }
+      ],
+      "notes": [
+        { "title": "La lettre de 1916", "text": "Exemple d'anecdote : la famille conserve une lettre écrite quelques jours avant sa mort.", "sources": ["s-famille"] }
+      ]
+    },
+    {
+      "id": "jeanne", "sex": "F", "given": ["Jeanne"], "surname": "Modèle",
+      "events": [
+        { "type": "birth", "date": { "value": "1886" }, "sources": [] },
+        { "type": "death", "date": { "value": "1970", "qualifier": "after" }, "sources": [] }
+      ]
+    },
+    {
+      "id": "marcel", "sex": "M", "given": ["Marcel", "Auguste"], "surname": "Fictif",
+      "events": [
+        { "type": "birth", "date": { "value": "1908-01-05" }, "place": { "name": "Villefictive", "region": "00" }, "sources": ["s-mariage-marcel-suzanne"] },
+        { "type": "death", "date": { "value": "1979-09-14" }, "place": { "name": "Villefictive", "region": "00" }, "sources": ["s-deces-insee"] }
+      ]
+    },
+    {
+      "id": "suzanne", "sex": "F", "given": ["Suzanne", "Marie"], "surname": "Démo",
+      "events": [
+        { "type": "birth", "date": { "value": "1910-10-21" }, "place": { "name": "Saint-Modèle", "region": "00" }, "sources": ["s-mariage-marcel-suzanne"] },
+        { "type": "death", "date": { "value": "1995-02-08" }, "place": { "name": "Villefictive", "region": "00" }, "sources": ["s-deces-insee"] }
+      ]
+    },
+    {
+      "id": "paul", "sex": "M", "given": ["Paul", "Émile"], "surname": "Fictif",
+      "events": [
+        { "type": "birth", "date": { "value": "1934-04-02" }, "place": { "name": "Villefictive", "region": "00" }, "sources": ["s-famille"] },
+        { "type": "death", "date": { "value": "2010-12-01" }, "place": { "name": "Port-Spécimen", "region": "00" }, "sources": ["s-deces-insee"] }
+      ]
+    },
+    {
+      "id": "helene", "sex": "F", "given": ["Hélène"], "surname": "Fictif", "living": true,
+      "events": [{ "type": "birth", "date": { "value": "1938" }, "sources": ["s-famille"] }]
+    },
+    {
+      "id": "monique", "sex": "F", "given": ["Monique"], "surname": "Essai", "living": true,
+      "events": [{ "type": "birth", "date": { "value": "1936" }, "sources": ["s-famille"] }]
+    },
+    {
+      "id": "annie", "sex": "F", "given": ["Anne", "Louise"], "usual": "Annie", "surname": "Spécimen", "living": true,
+      "events": [{ "type": "birth", "date": { "value": "1942" }, "sources": ["s-famille"] }]
+    },
+    {
+      "id": "luc", "sex": "M", "given": ["Luc"], "surname": "Spécimen", "living": true,
+      "events": [{ "type": "birth", "date": { "value": "1968" }, "sources": ["s-famille"] }]
+    },
+    {
+      "id": "claire", "sex": "F", "given": ["Claire"], "surname": "Fictif", "living": true,
+      "events": [{ "type": "birth", "date": { "value": "1960" }, "sources": ["s-famille"] }]
+    },
+    {
+      "id": "julien", "sex": "M", "given": ["Julien"], "surname": "Fictif", "living": true,
+      "events": [{ "type": "birth", "date": { "value": "1975" }, "sources": ["s-famille"] }]
+    },
+    {
+      "id": "marc", "sex": "M", "given": ["Marc"], "surname": "Gabarit", "living": true,
+      "events": [{ "type": "birth", "date": { "value": "1958" }, "sources": ["s-famille"] }]
+    },
+    {
+      "id": "lea", "sex": "F", "given": ["Léa"], "surname": "Gabarit", "living": true,
+      "events": [{ "type": "birth", "date": { "value": "2003" }, "sources": ["s-famille"] }]
+    }
+  ],
+  "unions": [
+    {
+      "id": "u-auguste-leonie", "type": "marriage", "partners": ["auguste", "leonie"],
+      "events": [{ "type": "marriage", "date": { "value": "1905-02-18" }, "place": { "name": "Bourg-Exemple", "region": "00" }, "sources": ["s-recensement-1906"] }],
+      "children": [{ "person": "marcel", "sources": ["s-mariage-marcel-suzanne"] }]
+    },
+    {
+      "id": "u-emile-jeanne", "type": "marriage", "partners": ["emile", "jeanne"],
+      "children": [{ "person": "suzanne", "sources": ["s-mariage-marcel-suzanne"] }]
+    },
+    {
+      "id": "u-marcel-suzanne", "type": "marriage", "partners": ["marcel", "suzanne"],
+      "events": [{ "type": "marriage", "date": { "value": "1932-06-11" }, "place": { "name": "Saint-Modèle", "region": "00" }, "sources": ["s-mariage-marcel-suzanne"] }],
+      "children": [{ "person": "paul" }, { "person": "helene" }]
+    },
+    {
+      "id": "u-paul-monique", "type": "marriage", "partners": ["paul", "monique"],
+      "events": [
+        { "type": "marriage", "date": { "value": "1958" }, "sources": ["s-famille"] },
+        { "type": "divorce", "date": { "value": "1970" }, "sources": ["s-famille"] }
+      ],
+      "children": [{ "person": "claire" }]
+    },
+    {
+      "id": "u-annie-seule", "type": "unknown", "partners": ["annie"],
+      "children": [{ "person": "luc" }]
+    },
+    {
+      "id": "u-paul-annie", "type": "marriage", "partners": ["paul", "annie"],
+      "events": [{ "type": "marriage", "date": { "value": "1973" }, "sources": ["s-famille"] }],
+      "children": [{ "person": "julien" }, { "person": "luc", "relation": "adopted", "sources": ["s-famille"] }]
+    },
+    {
+      "id": "u-claire-marc", "type": "pacs", "partners": ["claire", "marc"],
+      "events": [{ "type": "pacs", "date": { "value": "2001" }, "sources": ["s-famille"] }],
+      "children": [{ "person": "lea" }]
+    }
+  ],
+  "sources": [
+    {
+      "id": "s-naissance-auguste", "type": "civil-record", "title": "Acte de naissance n° 12, Villefictive, 1880",
+      "repository": "Archives départementales (exemple)", "reference": "9 E 999/9, vue 12",
+      "url": "https://archives.example.org/registre/999/vue/12", "accessed": "2026-01-15", "confidence": "primary",
+      "transcription": "L'an mil huit cent quatre-vingt, le douze mars… (transcription d'exemple)"
+    },
+    {
+      "id": "s-recensement-1906", "type": "census", "title": "Recensement de 1906, Villefictive",
+      "repository": "Archives départementales (exemple)", "reference": "6 M 999, vue 7",
+      "url": "https://archives.example.org/recensement/1906/vue/7", "accessed": "2026-01-15", "confidence": "primary"
+    },
+    {
+      "id": "s-matricule-emile", "type": "military", "title": "Registre matricule, classe 1899, n° 999",
+      "repository": "Archives départementales (exemple)", "reference": "1 R 999",
+      "url": "https://archives.example.org/matricules/1899/999", "accessed": "2026-01-16", "confidence": "primary"
+    },
+    {
+      "id": "s-mariage-marcel-suzanne", "type": "civil-record", "title": "Acte de mariage, Saint-Modèle, 1932",
+      "repository": "Mairie de Saint-Modèle (exemple)", "confidence": "primary", "accessed": "2026-01-20",
+      "note": "Copie intégrale demandée en mairie."
+    },
+    {
+      "id": "s-deces-insee", "type": "death-index", "title": "Fichier des personnes décédées",
+      "repository": "INSEE", "url": "https://deces.example.org/", "accessed": "2026-01-10", "confidence": "secondary"
+    },
+    {
+      "id": "s-famille", "type": "family", "title": "Mémoire familiale", "confidence": "unverified",
+      "note": "À confirmer par un acte."
+    }
+  ],
+  "media": []
+}

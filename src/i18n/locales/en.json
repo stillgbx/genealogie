@@ -1,0 +1,65 @@
+{
+  "app": {
+    "title": "Family tree",
+    "demo": "Demo data",
+    "demoHint": "No data/tree.json file: the tree shown is fictitious.",
+    "search": "Search for a person",
+    "noResult": "No result",
+    "settings": "Settings",
+    "loading": "Loading the tree…",
+    "loadError": "The tree could not be loaded.",
+    "invalid": "The tree file contains errors:"
+  },
+  "settings": {
+    "language": "Language",
+    "languageAuto": "Automatic",
+    "appearance": "Appearance",
+    "theme": "Theme"
+  },
+  "appearance": { "system": "System", "light": "Light", "dark": "Dark" },
+  "theme": { "parchment": "Parchment", "slate": "Slate", "forest": "Forest" },
+  "tree": {
+    "label": "Family tree",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show everything",
+    "union": "Union"
+  },
+  "person": {
+    "unknown": "Unknown",
+    "close": "Close",
+    "living": "Living",
+    "givenNames": "Given names",
+    "events": "Events",
+    "parents": "Parents",
+    "unions": "Unions",
+    "children": "Children",
+    "siblings": "Siblings",
+    "half": "half",
+    "unknownPartner": "Other parent unknown",
+    "with": "with {name}",
+    "notes": "Stories and anecdotes",
+    "media": "Photos and documents",
+    "sources": "Sources",
+    "noSource": "No source"
+  },
+  "event": {
+    "birth": "Birth", "baptism": "Baptism", "death": "Death", "burial": "Burial", "residence": "Residence",
+    "occupation": "Occupation", "military": "Military service", "naturalization": "Naturalisation", "other": "Other",
+    "marriage": "Marriage", "pacs": "Civil union (PACS)", "engagement": "Engagement", "divorce": "Divorce", "separation": "Separation"
+  },
+  "union": { "marriage": "Marriage", "pacs": "Civil union (PACS)", "cohabitation": "Cohabitation", "unknown": "Union" },
+  "relation": { "biological": "", "adopted": "adopted", "foster": "fostered", "unknown": "link to be confirmed" },
+  "date": { "about": "about {date}", "before": "before {date}", "after": "after {date}", "between": "between {from} and {to}" },
+  "source": {
+    "open": "Open the source",
+    "accessed": "Consulted on {date}",
+    "transcription": "Transcription",
+    "type": {
+      "civil-record": "Civil record", "parish-record": "Parish register", "census": "Census", "military": "Military records",
+      "death-index": "Death index", "notarial": "Notarial deed", "press": "Press", "grave": "Grave", "family": "Family",
+      "online-tree": "Online tree", "other": "Other"
+    },
+    "confidence": { "primary": "Record read", "secondary": "Index or transcript", "unverified": "To be verified" }
+  }
+}

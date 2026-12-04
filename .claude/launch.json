@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "genealogie", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "env": { "PORT": "6183" }, "port": 6183, "autoPort": true }
+  ]
+}

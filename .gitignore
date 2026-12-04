@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+*.local
+.env*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+_generated-ai-doc
+.claude/settings.local.json
+.claude/worktrees/
+
+# Real family data: never versioned (see AGENTS.md, "Personal data").
+/data/*
+!/data/README.md
+# Local list of forbidden personal values (scripts/check-private.mjs)
+.private-denylist

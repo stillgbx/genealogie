@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest'
+import demo from '../../public/demo/tree.json'
+import en from '@/i18n/locales/en.json'
+import fr from '@/i18n/locales/fr.json'
+import { zoomAround } from '@/composables/usePanZoom'
+import { parseTree, type Tree } from '@/model/schema'
+import { displayName, formatDate, formatPartial, initials, lifespan } from './format'
+import { CARD_H, layoutTree } from './layout'
+import { relationsOf } from './relations'
+import { searchPersons } from './search'
+
+const tree = parseTree(demo).tree as Tree
+const person = (id: string) => tree.persons.find((p) => p.id === id)!
+const t = (key: string, named?: Record<string, unknown>) => `${key}:${Object.values(named ?? {}).join('|')}`
+
+describe('format', () => {
+  it('names a person by the usual given name', () => {
+    expect(displayName(person('annie'))).toBe('Annie Spécimen')
+    expect(displayName(person('auguste'))).toBe('Auguste Fictif')
+    expect(initials(person('annie'))).toBe('AS')
+    expect(initials(person('emile'))).toBe('ÉD')
+  })
+
+  it('keeps a date as precise as it was recorded', () => {
+    expect(formatPartial('1880', 'fr')).toBe('1880')
+    expect(formatPartial('1880-03', 'fr')).toBe('mars 1880')
+    expect(formatPartial('1880-03-12', 'fr')).toBe('12 mars 1880')
+    expect(formatPartial('1880-03-12', 'en')).toBe('March 12, 1880')
+  })
+
+  it('qualifies an uncertain date', () => {
+    expect(formatDate({ value: '1951', qualifier: 'about' }, 'fr', t)).toBe('date.about:1951')
+    expect(formatDate({ value: '1900', qualifier: 'between', to: '1905' }, 'fr', t)).toBe('date.between:1900|1905')
+    expect(formatDate({ value: '1900', qualifier: 'exact' }, 'fr', t)).toBe('1900')
+  })
+
+  it('summarises a life', () => {
+    expect(lifespan(person('marcel'))).toBe('1908 – 1979')
+    expect(lifespan(person('claire'))).toBe('° 1960')
+  })
+})
+
+describe('relationsOf', () => {
+  it('finds the unions of someone who remarried, each with its children', () => {
+    const { unions } = relationsOf(tree, 'paul')
+    expect(unions.map((u) => [u.partner?.id, u.children.map((c) => c.person.id)])).toEqual([
+      ['monique', ['claire']],
+      ['annie', ['julien', 'luc']],
+    ])
+  })
+
+  it('tells half-siblings from full ones', () => {
+    const siblings = Object.fromEntries(relationsOf(tree, 'julien').siblings.map((s) => [s.person.id, s.half]))
+    expect(siblings).toEqual({ claire: true, luc: false })
+  })
+
+  it('keeps the biological link over the adoptive one for a parent reached twice', () => {
+    const parents = Object.fromEntries(relationsOf(tree, 'luc').parents.map((p) => [p.person.id, p.relation]))
+    expect(parents).toEqual({ annie: 'biological', paul: 'adopted' })
+  })
+
+  it('handles a single-parent union', () => {
+    expect(relationsOf(tree, 'annie').unions.find((u) => u.union.id === 'u-annie-seule')?.partner).toBeUndefined()
+  })
+})
+
+describe('searchPersons', () => {
+  it('ignores case, accents and word order', () => {
+    expect(searchPersons(tree.persons, 'fictif helene').map((p) => p.id)).toEqual(['helene'])
+    expect(searchPersons(tree.persons, '  ')).toEqual([])
+  })
+})
+
+describe('layoutTree', () => {
+  it('places everyone, parents above their children, without overlap', async () => {
+    const layout = await layoutTree(tree)
+    expect(layout.persons).toHaveLength(tree.persons.length)
+    expect(layout.unions).toHaveLength(tree.unions.length)
+    const y = new Map(layout.persons.map((p) => [p.id, p.y]))
+    for (const u of tree.unions) {
+      for (const c of u.children) for (const p of u.partners) expect(y.get(p)! + CARD_H).toBeLessThan(y.get(c.person)!)
+    }
+    const spots = new Set(layout.persons.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`))
+    expect(spots.size).toBe(tree.persons.length)
+    expect(layout.edges.find((e) => e.id === 'u-paul-annie>luc')?.kind).toBe('child-other')
+    expect(layout.edges.find((e) => e.id === 'paul>u-paul-monique')?.kind).toBe('partner-ended')
+    expect(layout.edges.every((e) => e.d.startsWith('M'))).toBe(true)
+  })
+})
+
+describe('zoomAround', () => {
+  it('keeps the point under the cursor in place', () => {
+    const v = zoomAround({ x: 10, y: 20, k: 1 }, 100, 100, 2)
+    expect(v).toEqual({ x: -80, y: -60, k: 2 })
+    // the world point under (100, 100) is unchanged: (100 - x) / k
+    expect((100 - v.x) / v.k).toBe(90)
+  })
+
+  it('clamps the scale', () => {
+    expect(zoomAround({ x: 0, y: 0, k: 1 }, 0, 0, 100).k).toBe(2.5)
+  })
+})
+
+describe('locales', () => {
+  const keys = (o: object, prefix = ''): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`]))
+  it('have the same keys', () => {
+    expect(keys(en).sort()).toEqual(keys(fr).sort())
+  })
+})

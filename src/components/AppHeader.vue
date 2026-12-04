@@ -1,0 +1,148 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { LOCALE_LABELS, LOCALES } from '@/i18n'
+import { displayName, lifespan } from '@/lib/format'
+import { searchPersons } from '@/lib/search'
+import { useSettingsStore } from '@/stores/settings'
+import { useTreeStore } from '@/stores/tree'
+import { APPEARANCES, THEMES } from '@/themes'
+
+const { t } = useI18n()
+const router = useRouter()
+const settings = useSettingsStore()
+const store = useTreeStore()
+
+const query = ref('')
+const results = computed(() => (store.tree ? searchPersons(store.tree.persons, query.value).slice(0, 8) : []))
+function open(id: string) {
+  query.value = ''
+  void router.push({ name: 'person', params: { id } })
+}
+</script>
+
+<template>
+  <header class="bar">
+    <h1>{{ store.tree?.title || t('app.title') }}</h1>
+    <span v-if="store.origin === 'demo'" class="demo" :title="t('app.demoHint')">{{ t('app.demo') }}</span>
+
+    <form class="search" role="search" @submit.prevent="results[0] && open(results[0].id)">
+      <label class="visually-hidden" for="search">{{ t('app.search') }}</label>
+      <input id="search" v-model="query" class="field" type="search" autocomplete="off" :placeholder="t('app.search')" @keydown.esc="query = ''">
+      <ul v-if="query.trim()" class="results">
+        <li v-for="p in results" :key="p.id">
+          <button type="button" @click="open(p.id)">
+            {{ displayName(p, t('person.unknown')) }} <span class="muted">{{ lifespan(p) }}</span>
+          </button>
+        </li>
+        <li v-if="!results.length" class="muted empty">{{ t('app.noResult') }}</li>
+      </ul>
+    </form>
+
+    <button type="button" class="btn" popovertarget="settings" :aria-label="t('app.settings')" :title="t('app.settings')">⚙</button>
+    <div id="settings" popover class="settings">
+      <label>
+        {{ t('settings.language') }}
+        <select v-model="settings.localeChoice" class="field">
+          <option value="">{{ t('settings.languageAuto') }}</option>
+          <option v-for="l in LOCALES" :key="l" :value="l">{{ LOCALE_LABELS[l] }}</option>
+        </select>
+      </label>
+      <label>
+        {{ t('settings.appearance') }}
+        <select v-model="settings.appearance" class="field">
+          <option v-for="a in APPEARANCES" :key="a" :value="a">{{ t(`appearance.${a}`) }}</option>
+        </select>
+      </label>
+      <label>
+        {{ t('settings.theme') }}
+        <select v-model="settings.theme" class="field">
+          <option v-for="th in THEMES" :key="th" :value="th">{{ t(`theme.${th}`) }}</option>
+        </select>
+      </label>
+    </div>
+  </header>
+</template>
+
+<style scoped>
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+h1 {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-title);
+  font-size: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.demo {
+  padding: 1px 9px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.search {
+  position: relative;
+  width: min(280px, 40vw);
+  margin-left: auto;
+
+  input { width: 100%; }
+}
+
+.results {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 20%);
+  list-style: none;
+
+  button {
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    text-align: left;
+
+    &:hover, &:focus-visible { background: var(--surface-2); }
+  }
+}
+.empty { padding: 6px 8px; }
+.muted { color: var(--muted); font-size: 13px; }
+
+.settings {
+  inset: 54px 12px auto auto;
+  width: 240px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 20%);
+
+  &:popover-open { display: grid; gap: 12px; }
+
+  label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+  select { color: var(--text); font-size: 15px; }
+}
+</style>

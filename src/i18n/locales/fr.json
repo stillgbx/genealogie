@@ -1,0 +1,65 @@
+{
+  "app": {
+    "title": "Généalogie",
+    "demo": "Données de démonstration",
+    "demoHint": "Aucun fichier data/tree.json : l'arbre affiché est fictif.",
+    "search": "Rechercher une personne",
+    "noResult": "Aucun résultat",
+    "settings": "Réglages",
+    "loading": "Chargement de l'arbre…",
+    "loadError": "L'arbre n'a pas pu être chargé.",
+    "invalid": "Le fichier de l'arbre contient des erreurs :"
+  },
+  "settings": {
+    "language": "Langue",
+    "languageAuto": "Automatique",
+    "appearance": "Apparence",
+    "theme": "Thème"
+  },
+  "appearance": { "system": "Système", "light": "Clair", "dark": "Sombre" },
+  "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt" },
+  "tree": {
+    "label": "Arbre généalogique",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Tout afficher",
+    "union": "Union"
+  },
+  "person": {
+    "unknown": "Inconnu",
+    "close": "Fermer",
+    "living": "En vie",
+    "givenNames": "Prénoms",
+    "events": "Événements",
+    "parents": "Parents",
+    "unions": "Unions",
+    "children": "Enfants",
+    "siblings": "Frères et sœurs",
+    "half": "demi",
+    "unknownPartner": "Autre parent inconnu",
+    "with": "avec {name}",
+    "notes": "Récits et anecdotes",
+    "media": "Photos et documents",
+    "sources": "Sources",
+    "noSource": "Sans source"
+  },
+  "event": {
+    "birth": "Naissance", "baptism": "Baptême", "death": "Décès", "burial": "Inhumation", "residence": "Résidence",
+    "occupation": "Profession", "military": "Service militaire", "naturalization": "Naturalisation", "other": "Autre",
+    "marriage": "Mariage", "pacs": "PACS", "engagement": "Fiançailles", "divorce": "Divorce", "separation": "Séparation"
+  },
+  "union": { "marriage": "Mariage", "pacs": "PACS", "cohabitation": "Union libre", "unknown": "Union" },
+  "relation": { "biological": "", "adopted": "adoption", "foster": "accueil", "unknown": "lien à préciser" },
+  "date": { "about": "vers {date}", "before": "avant {date}", "after": "après {date}", "between": "entre {from} et {to}" },
+  "source": {
+    "open": "Voir la source",
+    "accessed": "Consultée le {date}",
+    "transcription": "Transcription",
+    "type": {
+      "civil-record": "État civil", "parish-record": "Registre paroissial", "census": "Recensement", "military": "Archives militaires",
+      "death-index": "Fichier des décès", "notarial": "Acte notarié", "press": "Presse", "grave": "Sépulture", "family": "Famille",
+      "online-tree": "Arbre en ligne", "other": "Autre"
+    },
+    "confidence": { "primary": "Acte consulté", "secondary": "Index ou relevé", "unverified": "À vérifier" }
+  }
+}
