@@ -37,7 +37,12 @@ export function formatPlace(place: Place): string {
   return [place.name + region, place.country].filter(Boolean).join(', ')
 }
 
-const year = (p: Person, type: 'birth' | 'death') => p.events.find((e) => e.type === type)?.date?.value.slice(0, 4)
+/** The year of the event, or `?` when the date is only a bound ("after 1927" is not the year of death). */
+const year = (p: Person, type: 'birth' | 'death') => {
+  const date = p.events.find((e) => e.type === type)?.date
+  if (!date) return undefined
+  return date.qualifier === 'exact' || date.qualifier === 'about' ? date.value.slice(0, 4) : '?'
+}
 
 /** `1908 – 1979`, `° 1960` for someone with no recorded death, `† 1916` when only the death is known. */
 export function lifespan(p: Person): string {

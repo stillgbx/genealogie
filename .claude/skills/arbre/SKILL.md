@@ -19,10 +19,10 @@ The tree is one JSON file, `data/tree.json`. Its format is defined by `src/model
 ## New tree
 
 ```json
-{ "version": 1, "title": "", "root": "", "persons": [], "unions": [], "sources": [], "media": [] }
+{ "version": 1, "title": "", "persons": [], "unions": [], "sources": [], "media": [] }
 ```
 
-Ask for the title, set `root` to the person the view should open on (usually the user), then add people starting from the user and going up.
+Ask for the title, then add people starting from the user and going up. Once the person the view should open on exists (usually the user), set `root` to their id; an empty `root` does not validate.
 
 ## Records
 

@@ -37,6 +37,8 @@ describe('format', () => {
   it('summarises a life', () => {
     expect(lifespan(person('marcel'))).toBe('1908 – 1979')
     expect(lifespan(person('claire'))).toBe('° 1960')
+    // "after 1970" bounds the death, it does not date it
+    expect(lifespan(person('jeanne'))).toBe('1886 – ?')
   })
 })
 
