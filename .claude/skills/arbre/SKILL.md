@@ -26,7 +26,7 @@ Ask for the title, then add people starting from the user and going up. Once the
 
 ## Records
 
-**Ids** are stable, lower case, ASCII, hyphenated, and never renamed once used:
+**Ids** are lower case, ASCII and hyphenated. They show in the address of a person's page, so they stay true to the record: when a name or a birth year built into an id turns out to be wrong, rename the id in the same edit, everywhere it is referenced (unions, children, `root`), and let `npm run check:data` confirm that no reference is left dangling. Do not rename for any other reason (a newly found middle name, a year that is only approximate):
 
 - person: `p-<given>-<surname>-<birth year>` (omit the year if unknown; add `-2` on collision)
 - union: `u-<partner id tail>-<partner id tail>`, or `u-<partner id tail>-seul` for a single parent
