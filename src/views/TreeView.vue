@@ -82,6 +82,8 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
 .state { margin: auto; padding: 24px; color: var(--muted); }
 .stage {
   position: relative;
+  /* Its own stacking: nothing of the canvas or the map (points, place card) rises over the panel. */
+  isolation: isolate;
   display: flex;
   flex: 1;
   min-width: 0;
