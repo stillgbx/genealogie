@@ -10,6 +10,8 @@ Le dépôt ne contient que la technique. Les données de la famille restent sur 
 - Familles recomposées : unions multiples, demi-frères et sœurs, parent seul, adoption.
 - Fiche par personne : événements, parents, unions, enfants, fratrie, récits, photos, sources numérotées avec dépôt, cote, lien et niveau de confiance.
 - Recherche par nom, insensible aux accents.
+- Outils de vue : recentrer sur la personne sélectionnée (⌖), n'afficher que sa lignée directe, ascendants et descendants (⇅), colorer ses côtés paternel et maternel (◐, réglage mémorisé).
+- Badges sur les cases : décorations (🎖) et pupilles de la Nation (⚑), tirés des événements `decoration` et `ward`.
 - Langue (français, anglais), apparence (système, clair, sombre) et thème au choix.
 
 ## Démarrer
@@ -26,12 +28,32 @@ Sans fichier `data/tree.json`, l'application affiche l'arbre fictif de `public/d
 | Commande | Rôle |
 | --- | --- |
 | `npm run dev` | serveur de développement |
+| `DEMO=1 npm run dev` | le même, sur l'arbre fictif même si `data/tree.json` existe |
 | `npm run build` | build statique dans `dist/` (sans les données réelles) |
 | `npm test` | tests (Vitest) |
 | `npm run typecheck` | vérification des types |
 | `npm run lint` | ESLint |
 | `npm run check:data` | valide `data/tree.json` et l'arbre de démonstration |
 | `npm run check:private` | cherche des données personnelles dans les fichiers versionnés |
+| `npm start` | serveur de partage, avec connexion (voir plus bas) |
+| `npm run user -- add <nom>` | crée un compte ou change son mot de passe ; aussi `remove <nom>`, `list` |
+
+## Partager l'arbre à la maison
+
+`npm start` lance un petit serveur Node, sans dépendance de plus, qui sert le build et l'arbre réel derrière une page de connexion.
+
+```sh
+npm run build
+npm run user -- add invite     # demande le mot de passe (8 caractères au moins)
+npm start                      # http://<machine>:8080
+```
+
+- Les comptes sont dans `data/users.json` (mots de passe hachés avec scrypt, jamais versionné). Retirer un compte ou changer son mot de passe ferme aussitôt ses sessions.
+- La session est un cookie signé, valable 30 jours. La clé de signature est créée au premier lancement dans `data/.session-secret` (ou fournie par `SESSION_SECRET`).
+- Seuls `data/tree.json` et `data/media/` sont servis, jamais les comptes ni les sauvegardes.
+- Après cinq échecs de connexion en 15 minutes, une adresse attend 15 minutes.
+- Variables : `PORT` (8080), `HOST` (0.0.0.0), `USERS_FILE`, `SESSION_SECRET`, `TRUST_PROXY=1`.
+- Pour un accès depuis l'extérieur, placer le serveur derrière un reverse proxy en HTTPS (celui du NAS, Caddy…) avec `TRUST_PROXY=1` et `HOST=127.0.0.1` si le proxy tourne sur la même machine : le cookie devient alors `Secure`. En HTTP simple, réserver l'accès au réseau local.
 
 ## Les données
 
@@ -39,7 +61,7 @@ L'arbre réel est un fichier JSON unique, `data/tree.json`, accompagné de `data
 
 | Bloc | Contenu |
 | --- | --- |
-| `persons` | identité, événements (naissance, décès, profession…), récits, médias |
+| `persons` | identité, événements (naissance, décès, profession, décoration, pupille de la Nation…), récits, médias |
 | `unions` | un ou deux partenaires, type (mariage, PACS, union libre), événements, enfants avec la nature du lien |
 | `sources` | type, titre, dépôt, cote, URL, date de consultation, niveau de confiance, transcription |
 | `media` | fichiers de `data/media/` |
@@ -55,7 +77,7 @@ Le skill `arbre` ([.claude/skills/arbre/SKILL.md](.claude/skills/arbre/SKILL.md)
 ## Confidentialité
 
 - `data/` est ignoré par git, à l'exception de son README.
-- Le serveur de développement sert `data/` sous `/data/` ; le build ne le copie jamais dans `dist/`.
+- Le serveur de développement sert `data/tree.json` et `data/media/` sous `/data/` ; le build ne copie jamais `data/` dans `dist/`.
 - Un hook de pre-commit ([scripts/check-private.mjs](scripts/check-private.mjs)) refuse tout fichier de `data/`, tout nom de famille présent dans `data/tree.json`, et toute valeur listée dans `.private-denylist` (fichier local, ignoré par git). Un second hook vérifie le message de commit.
 - Les hooks s'activent avec `npm run hooks`, une fois par clone.
 - Les exemples, tests et documents n'utilisent que des noms inventés.
@@ -64,12 +86,13 @@ Le skill `arbre` ([.claude/skills/arbre/SKILL.md](.claude/skills/arbre/SKILL.md)
 
 ```
 src/model/        format de l'arbre (schéma zod) et sa validation
-src/lib/          placement de l'arbre (ELK), relations, formats, recherche
+src/lib/          placement de l'arbre (ELK), relations, lignée et côtés, formats, recherche
 src/components/   canevas, fiche d'une personne, en-tête
 src/composables/  pan et zoom
-src/stores/       arbre chargé, réglages (Pinia)
+src/stores/       arbre chargé, vue, réglages (Pinia)
 src/i18n/         langues
 src/themes/       thèmes (variables CSS dans src/styles/app.css)
+server/           serveur de partage : connexion, comptes
 scripts/          validation des données, garde-fou anti-fuite
 public/demo/      arbre fictif
 data/             données réelles, non versionnées

@@ -14,7 +14,9 @@
     "language": "Langue",
     "languageAuto": "Automatique",
     "appearance": "Apparence",
-    "theme": "Thème"
+    "theme": "Thème",
+    "signedIn": "Connecté : {name}",
+    "signOut": "Se déconnecter"
   },
   "appearance": { "system": "Système", "light": "Clair", "dark": "Sombre" },
   "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt" },
@@ -23,7 +25,14 @@
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
     "fit": "Tout afficher",
-    "union": "Union"
+    "union": "Union",
+    "center": "Recentrer sur la personne",
+    "lineage": "Lignée directe seule",
+    "lineageOf": "Lignée directe de {name}",
+    "showAll": "Tout afficher",
+    "sides": "Côtés paternel et maternel",
+    "paternal": "Côté paternel",
+    "maternal": "Côté maternel"
   },
   "person": {
     "unknown": "Inconnu",
@@ -45,7 +54,7 @@
   },
   "event": {
     "birth": "Naissance", "baptism": "Baptême", "death": "Décès", "burial": "Inhumation", "residence": "Résidence",
-    "occupation": "Profession", "military": "Service militaire", "naturalization": "Naturalisation", "other": "Autre",
+    "occupation": "Profession", "military": "Service militaire", "decoration": "Décoration", "ward": "Pupille de la Nation", "naturalization": "Naturalisation", "other": "Autre",
     "marriage": "Mariage", "pacs": "PACS", "engagement": "Fiançailles", "divorce": "Divorce", "separation": "Séparation"
   },
   "union": { "marriage": "Mariage", "pacs": "PACS", "cohabitation": "Union libre", "unknown": "Union" },

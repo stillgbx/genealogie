@@ -4,24 +4,38 @@ import { useI18n } from 'vue-i18n'
 import PersonPanel from '@/components/PersonPanel.vue'
 import TreeCanvas from '@/components/TreeCanvas.vue'
 import { layoutTree, type TreeLayout } from '@/lib/layout'
+import { lineageTree } from '@/lib/lineage'
 import { useTreeStore } from '@/stores/tree'
+import { useViewStore } from '@/stores/view'
 
 const props = defineProps<{ id?: string }>()
 const { t } = useI18n()
 const store = useTreeStore()
+const view = useViewStore()
 
+/** The tree as drawn: whole, or the direct line of one person. */
+const shown = computed(() => {
+  const tree = store.tree
+  return tree && view.lineage && store.persons.has(view.lineage) ? lineageTree(tree, view.lineage) : tree
+})
 const layout = shallowRef<TreeLayout | null>(null)
-watch(() => store.tree, async (tree) => {
-  layout.value = tree ? await layoutTree(tree) : null
+watch(shown, async (tree) => {
+  const next = tree ? await layoutTree(tree) : null
+  // A slower layout of an earlier tree must not replace the one of the latest.
+  if (tree === shown.value) layout.value = next
 }, { immediate: true })
 
 const person = computed(() => (props.id ? store.persons.get(props.id) : undefined))
+// Opening someone outside the line shown (from the search, a link of the panel) shows the whole tree again.
+watch(person, (p) => {
+  if (p && shown.value && !shown.value.persons.some((q) => q.id === p.id)) view.lineage = null
+})
 </script>
 
 <template>
   <main class="view">
     <template v-if="store.tree && layout">
-      <TreeCanvas :tree="store.tree" :layout="layout" :selected="person?.id" />
+      <TreeCanvas v-if="shown" :tree="shown" :layout="layout" :selected="person?.id" />
       <PersonPanel v-if="person" :key="person.id" :tree="store.tree" :person="person" />
     </template>
     <div v-else-if="store.status === 'error'" class="state" role="alert">

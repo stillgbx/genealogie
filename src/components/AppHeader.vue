@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { LOCALE_LABELS, LOCALES } from '@/i18n'
@@ -16,6 +16,17 @@ const store = useTreeStore()
 
 const query = ref('')
 const results = computed(() => (store.tree ? searchPersons(store.tree.persons, query.value).slice(0, 8) : []))
+/** The signed-in account, when the app is served by the home server (server/); none in dev. */
+const account = ref<string | null>(null)
+onMounted(async () => {
+  try {
+    const res = await fetch('/auth/me', { cache: 'no-store' })
+    if (res.ok && res.headers.get('content-type')?.includes('json')) account.value = ((await res.json()) as { name?: string }).name ?? null
+  } catch {
+    // No server behind the app: nothing to show.
+  }
+})
+
 function open(id: string) {
   query.value = ''
   void router.push({ name: 'person', params: { id } })
@@ -61,6 +72,10 @@ function open(id: string) {
           <option v-for="th in THEMES" :key="th" :value="th">{{ t(`theme.${th}`) }}</option>
         </select>
       </label>
+      <form v-if="account" class="account" method="post" action="/logout">
+        <span>{{ t('settings.signedIn', { name: account }) }}</span>
+        <button class="btn">{{ t('settings.signOut') }}</button>
+      </form>
     </div>
   </header>
 </template>
@@ -144,5 +159,13 @@ h1 {
 
   label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
   select { color: var(--text); font-size: 15px; }
+}
+.account {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
 }
 </style>

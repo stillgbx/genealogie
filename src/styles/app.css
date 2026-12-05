@@ -12,6 +12,10 @@
   --male: light-dark(#3b6ea8, #7fb0e6);
   --female: light-dark(#a8456b, #e690b0);
   --other: light-dark(#6b6b6b, #a8a8a8);
+  /* Sides of the selected person's ancestry: kept apart from the man/woman tints of the cards. */
+  --paternal: light-dark(#17806f, #5fd0bd);
+  --maternal: light-dark(#8a4fc4, #c7a2f2);
+  --both-sides: light-dark(#a87400, #e8c062);
 }
 
 /* parchment (default) */

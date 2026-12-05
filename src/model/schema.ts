@@ -27,7 +27,8 @@ export const placeSchema = z.object({
   insee: z.string().optional(),
 })
 
-export const PERSON_EVENT_TYPES = ['birth', 'baptism', 'death', 'burial', 'residence', 'occupation', 'military', 'naturalization', 'other'] as const
+/** `decoration`: a medal or an order, named in `detail`. `ward`: pupille de la Nation. Both show as a badge on the card. */
+export const PERSON_EVENT_TYPES = ['birth', 'baptism', 'death', 'burial', 'residence', 'occupation', 'military', 'decoration', 'ward', 'naturalization', 'other'] as const
 export const UNION_EVENT_TYPES = ['marriage', 'pacs', 'engagement', 'divorce', 'separation', 'other'] as const
 
 const eventBase = {

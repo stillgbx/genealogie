@@ -31,8 +31,10 @@ Nothing that identifies the owner or their family goes into anything versioned: 
 | `npm run build` | static build in `dist/` |
 | `npm run check:data` | validate `data/tree.json` and the demo tree |
 | `npm run check:private` | scan tracked files for personal data |
+| `npm start` | home server: `dist/` and the real tree behind a sign-in (`server/`) |
+| `npm run user -- add <name>` | create an account of the home server, or change its password |
 
-Before calling a change done: `npm run typecheck && npm run lint && npm test`. A UI change is also checked in the browser on the demo tree.
+Before calling a change done: `npm run typecheck && npm run lint && npm test`. A UI change is also checked in the browser on the demo tree: `DEMO=1` (launch configuration `genealogie-demo`) keeps the dev server from serving `data/`.
 
 ## 3. Architecture
 
@@ -42,6 +44,8 @@ Before calling a change done: `npm run typecheck && npm run lint && npm test`. A
 - `src/components/TreeCanvas.vue` + `src/composables/usePanZoom.ts`: an HTML layer (cards are links) over an SVG of edges, moved by one CSS transform.
 - `src/components/PersonPanel.vue`: the detail of a person, addressed by the route `/person/:id`.
 - `src/stores/tree.ts`: loads `/data/tree.json` (served by the dev server only, see `vite.config.ts`), else the demo tree.
+- `src/lib/lineage.ts` + `src/stores/view.ts`: the direct-line view and the paternal/maternal sides.
+- `server/`: the home server (Node `http`, no framework). Accounts in `data/users.json` (scrypt), sessions as signed cookies; it serves `data/tree.json` and `data/media/` only. Files there are erasable TypeScript run by Node directly.
 - `src/stores/settings.ts`, `src/themes/`, `src/styles/app.css`, `index.html`: language, appearance and theme. Colours are `light-dark()` pairs; the appearance is pinned through `<meta name="color-scheme">`, set before the first paint by the inline script of `index.html`.
 
 ## 4. Conventions

@@ -4,19 +4,50 @@ import { useI18n } from 'vue-i18n'
 import { usePanZoom } from '@/composables/usePanZoom'
 import { displayName, formatDate, initials, lifespan } from '@/lib/format'
 import { CARD_H, CARD_W, type TreeLayout } from '@/lib/layout'
-import type { Tree } from '@/model/schema'
+import { sidesOf } from '@/lib/lineage'
+import type { Person, Tree } from '@/model/schema'
+import { useViewStore } from '@/stores/view'
 
 const props = defineProps<{ tree: Tree; layout: TreeLayout; selected?: string }>()
 const { t, locale } = useI18n()
+const view = useViewStore()
 
 const viewport = ref<HTMLElement | null>(null)
 const { x, y, k, dragging, zoomBy, fit, centerOn, shows } = usePanZoom(viewport)
 
 const persons = computed(() => new Map(props.tree.persons.map((p) => [p.id, p])))
 const unions = computed(() => new Map(props.tree.unions.map((u) => [u.id, u])))
+/** The person the view is about: the one selected, else the root of the tree. */
+const subject = computed(() => props.selected ?? props.tree.root)
+const sides = computed(() => (view.sides && subject.value ? sidesOf(props.tree, subject.value) : null))
+const lineageName = computed(() => {
+  const p = view.lineage ? persons.value.get(view.lineage) : undefined
+  return p && displayName(p, t('person.unknown'))
+})
+
+/** The distinctions shown on a card, one badge per kind, its tooltip listing them. */
+const BADGES = { decoration: '🎖', ward: '⚑' } as const
+function badges(person: Person) {
+  return (Object.keys(BADGES) as (keyof typeof BADGES)[]).flatMap((type) => {
+    const found = person.events.filter((e) => e.type === type)
+    if (!found.length) return []
+    const title = found.map((e) => [t(`event.${type}`), e.detail, e.date && formatDate(e.date, locale.value, t)].filter(Boolean).join(' · ')).join('\n')
+    return [{ type, icon: BADGES[type], title }]
+  })
+}
+
 const cards = computed(() => props.layout.persons.flatMap((n) => {
   const person = persons.value.get(n.id)
-  return person ? [{ ...n, person, name: displayName(person, t('person.unknown')), years: lifespan(person), initials: initials(person) }] : []
+  return person ? [{
+    ...n, person, side: sides.value?.persons.get(n.id), badges: badges(person),
+    name: displayName(person, t('person.unknown')), years: lifespan(person), initials: initials(person),
+  }] : []
+}))
+const edges = computed(() => props.layout.edges.map((e) => {
+  // An edge of a side's union to one of the line: its partners and the child that carries the line
+  // on (not the aunts and uncles).
+  const side = sides.value?.persons.has(e.person) ? sides.value.unions.get(e.union) : undefined
+  return { ...e, side }
 }))
 const markers = computed(() => props.layout.unions.map((n) => {
   const union = unions.value.get(n.id)
@@ -26,6 +57,7 @@ const markers = computed(() => props.layout.unions.map((n) => {
 }))
 
 function fitAll() { fit(props.layout.width, props.layout.height) }
+function toggleLineage() { view.lineage = view.lineage ? null : (subject.value ?? null) }
 function focus(id: string | undefined, always = false) {
   const n = props.layout.persons.find((p) => p.id === id)
   if (!n) return false
@@ -46,11 +78,11 @@ watch(() => props.selected, (id) => focus(id))
   <div ref="viewport" class="viewport" :class="{ dragging }" tabindex="0" role="group" :aria-label="t('tree.label')">
     <div class="world" :style="{ transform: `translate(${x}px, ${y}px) scale(${k})`, width: `${layout.width}px`, height: `${layout.height}px` }">
       <svg class="edges" :width="layout.width" :height="layout.height" aria-hidden="true">
-        <path v-for="e in layout.edges" :key="e.id" :d="e.d" :class="e.kind" />
+        <path v-for="e in edges" :key="e.id" :d="e.d" :class="[e.kind, e.side && `side-${e.side}`]" />
       </svg>
       <span v-for="m in markers" :key="m.id" class="union" :class="{ ended: m.ended }" :style="{ left: `${m.x}px`, top: `${m.y}px` }" :title="m.label" />
       <RouterLink
-        v-for="c in cards" :key="c.id" class="card" :class="[`sex-${c.person.sex ?? 'X'}`, { selected: c.id === selected }]"
+        v-for="c in cards" :key="c.id" class="card" :class="[`sex-${c.person.sex ?? 'X'}`, c.side && `side-${c.side}`, { selected: c.id === selected }]"
         :to="{ name: 'person', params: { id: c.id } }" draggable="false"
         :aria-current="c.id === selected ? 'true' : undefined"
         :style="{ left: `${c.x}px`, top: `${c.y}px`, width: `${CARD_W}px`, height: `${CARD_H}px` }"
@@ -60,12 +92,32 @@ watch(() => props.selected, (id) => focus(id))
           <span class="name">{{ c.name }}</span>
           <span class="years">{{ c.years }}</span>
         </span>
+        <span v-if="c.badges.length" class="badges">
+          <span v-for="b in c.badges" :key="b.type" class="badge" :class="b.type" :title="b.title" role="img" :aria-label="b.title">{{ b.icon }}</span>
+        </span>
       </RouterLink>
     </div>
+    <p v-if="lineageName" class="chip">
+      {{ t('tree.lineageOf', { name: lineageName }) }}
+      <button type="button" class="link" @click="view.lineage = null">{{ t('tree.showAll') }}</button>
+    </p>
+    <p v-if="sides?.persons.size" class="legend" aria-hidden="true">
+      <span class="side-paternal">{{ t('tree.paternal') }}</span>
+      <span class="side-maternal">{{ t('tree.maternal') }}</span>
+    </p>
     <div class="controls">
       <button type="button" class="btn" :title="t('tree.zoomIn')" :aria-label="t('tree.zoomIn')" @click="zoomBy(1.25)">+</button>
       <button type="button" class="btn" :title="t('tree.zoomOut')" :aria-label="t('tree.zoomOut')" @click="zoomBy(0.8)">−</button>
       <button type="button" class="btn" :title="t('tree.fit')" :aria-label="t('tree.fit')" @click="fitAll">⤢</button>
+      <button type="button" class="btn" :title="t('tree.center')" :aria-label="t('tree.center')" :disabled="!subject" @click="focus(subject, true)">⌖</button>
+      <button
+        type="button" class="btn" :class="{ on: view.lineage }" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
+        :title="t('tree.lineage')" :aria-label="t('tree.lineage')" @click="toggleLineage"
+      >⇅</button>
+      <button
+        type="button" class="btn" :class="{ on: view.sides }" :aria-pressed="view.sides"
+        :title="t('tree.sides')" :aria-label="t('tree.sides')" @click="view.sides = !view.sides"
+      >◐</button>
     </div>
   </div>
 </template>
@@ -75,7 +127,8 @@ watch(() => props.selected, (id) => focus(id))
   position: relative;
   flex: 1;
   min-width: 0;
-  overflow: hidden;
+  /* clip, not hidden: focusing a card half out of view must not scroll the viewport itself. */
+  overflow: clip;
   cursor: grab;
   /* Pan and pinch are handled here, not by the browser. */
   touch-action: none;
@@ -106,6 +159,10 @@ watch(() => props.selected, (id) => focus(id))
     stroke-linejoin: round;
   }
   .partner-ended, .child-other { stroke-dasharray: 5 4; }
+  .side-paternal, .side-maternal, .side-both { stroke-width: 3; }
+  .side-paternal { stroke: var(--paternal); }
+  .side-maternal { stroke: var(--maternal); }
+  .side-both { stroke: var(--both-sides); }
 }
 
 .union {
@@ -139,6 +196,14 @@ watch(() => props.selected, (id) => focus(id))
   &.sex-M { --tint: var(--male); }
   &.sex-F { --tint: var(--female); }
   &:hover { background: var(--surface-2); }
+  &.side-paternal, &.side-maternal, &.side-both {
+    border-width: 2px;
+    border-color: var(--side);
+    background: color-mix(in oklab, var(--side) 10%, var(--surface));
+  }
+  &.side-paternal { --side: var(--paternal); }
+  &.side-maternal { --side: var(--maternal); }
+  &.side-both { --side: var(--both-sides); }
   &.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 }
 
@@ -157,6 +222,28 @@ watch(() => props.selected, (id) => focus(id))
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.02em;
+}
+
+.badges {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  display: flex;
+  gap: 3px;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 11px;
+  line-height: 1;
+  cursor: help;
+
+  &.ward { color: var(--accent); }
 }
 
 .text {
@@ -180,5 +267,35 @@ watch(() => props.selected, (id) => focus(id))
   display: flex;
   flex-direction: column;
   gap: 6px;
+
+  .on { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
 }
+
+.chip, .legend {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+}
+.chip + .legend { top: 52px; }
+.link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &::before { width: 18px; height: 4px; border-radius: 2px; background: var(--side); content: ''; }
+}
+.legend .side-paternal { --side: var(--paternal); }
+.legend .side-maternal { --side: var(--maternal); }
 </style>

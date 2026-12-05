@@ -18,7 +18,8 @@ export interface TreeLayout {
   persons: { id: string; x: number; y: number }[]
   /** Centre of each union marker. */
   unions: { id: string; x: number; y: number; ended: boolean }[]
-  edges: { id: string; kind: EdgeKind; d: string }[]
+  /** Each edge joins a person (partner or child) and a union. */
+  edges: { id: string; kind: EdgeKind; person: string; union: string; d: string }[]
 }
 
 const birth = (tree: Tree, id: string) => tree.persons.find((p) => p.id === id)?.events.find((e) => e.type === 'birth')?.date?.value ?? '9999'
@@ -28,10 +29,11 @@ export async function layoutTree(tree: Tree): Promise<TreeLayout> {
   const { default: ELK } = await import('elkjs/lib/elk.bundled.js')
 
   const ended = new Map(tree.unions.map((u) => [u.id, u.events.some((e) => e.type === 'divorce' || e.type === 'separation')]))
-  const kinds = new Map<string, EdgeKind>()
+  const ends = new Map<string, { kind: EdgeKind; person: string; union: string }>()
   const edges: ElkExtendedEdge[] = []
   const edge = (id: string, from: string, to: string, kind: EdgeKind) => {
-    kinds.set(id, kind)
+    const [person, union] = from.startsWith('p:') ? [from, to] : [to, from]
+    ends.set(id, { kind, person: person.slice(2), union: union.slice(2) })
     edges.push({ id, sources: [from], targets: [to] })
   }
   for (const u of tree.unions) {
@@ -71,7 +73,7 @@ export async function layoutTree(tree: Tree): Promise<TreeLayout> {
   }
   for (const e of (out.edges ?? []) as ElkExtendedEdge[]) {
     const d = (e.sections ?? []).map((s) => [s.startPoint, ...(s.bendPoints ?? []), s.endPoint].map((pt, i) => `${i ? 'L' : 'M'}${pt.x} ${pt.y}`).join(' ')).join(' ')
-    layout.edges.push({ id: e.id, kind: kinds.get(e.id) ?? 'child', d })
+    layout.edges.push({ id: e.id, ...ends.get(e.id)!, d })
   }
   return layout
 }

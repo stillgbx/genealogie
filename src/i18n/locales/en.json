@@ -14,7 +14,9 @@
     "language": "Language",
     "languageAuto": "Automatic",
     "appearance": "Appearance",
-    "theme": "Theme"
+    "theme": "Theme",
+    "signedIn": "Signed in as {name}",
+    "signOut": "Sign out"
   },
   "appearance": { "system": "System", "light": "Light", "dark": "Dark" },
   "theme": { "parchment": "Parchment", "slate": "Slate", "forest": "Forest" },
@@ -23,7 +25,14 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Show everything",
-    "union": "Union"
+    "union": "Union",
+    "center": "Center on the person",
+    "lineage": "Direct line only",
+    "lineageOf": "Direct line of {name}",
+    "showAll": "Show everything",
+    "sides": "Paternal and maternal sides",
+    "paternal": "Paternal side",
+    "maternal": "Maternal side"
   },
   "person": {
     "unknown": "Unknown",
@@ -45,7 +54,7 @@
   },
   "event": {
     "birth": "Birth", "baptism": "Baptism", "death": "Death", "burial": "Burial", "residence": "Residence",
-    "occupation": "Occupation", "military": "Military service", "naturalization": "Naturalisation", "other": "Other",
+    "occupation": "Occupation", "military": "Military service", "decoration": "Decoration", "ward": "Ward of the Nation", "naturalization": "Naturalisation", "other": "Other",
     "marriage": "Marriage", "pacs": "Civil union (PACS)", "engagement": "Engagement", "divorce": "Divorce", "separation": "Separation"
   },
   "union": { "marriage": "Marriage", "pacs": "Civil union (PACS)", "cohabitation": "Cohabitation", "unknown": "Union" },
