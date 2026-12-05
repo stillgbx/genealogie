@@ -229,6 +229,9 @@ const marked = computed(() => {
         </button>
       </div>
       <div class="toolbar-group">
+        <button type="button" class="tool" :aria-pressed="prune.editing" :title="t('tree.prune')" @click="prune.editing = !prune.editing">
+          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.pruneShort') }}</span><span class="label-tiny">{{ t('tree.pruneTiny') }}</span>
+        </button>
         <button
           type="button" class="tool" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
           :title="t('tree.lineage')" @click="view.toggleLineage()"
@@ -237,9 +240,6 @@ const marked = computed(() => {
         </button>
         <button type="button" class="tool" :aria-pressed="view.sides" :title="t('tree.sides')" @click="view.sides = !view.sides">
           <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.sidesShort') }}</span><span class="label-tiny">{{ t('tree.sidesTiny') }}</span>
-        </button>
-        <button type="button" class="tool" :aria-pressed="prune.editing" :title="t('tree.prune')" @click="prune.editing = !prune.editing">
-          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.pruneShort') }}</span><span class="label-tiny">{{ t('tree.pruneTiny') }}</span>
         </button>
       </div>
     </div>
