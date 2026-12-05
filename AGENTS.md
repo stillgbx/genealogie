@@ -32,7 +32,7 @@ Nothing that identifies the owner or their family goes into anything versioned: 
 | `npm run check:data` | validate `data/tree.json` and the demo tree |
 | `npm run geocode` | fill `lat`/`lon` of places from their INSEE code (sends only the codes to geo.api.gouv.fr) |
 | `npm run check:private` | scan tracked files for personal data |
-| `npm start` | home server: `dist/` and the real tree behind a sign-in (`server/`) |
+| `npm start` | home server: `dist/` and the real tree behind a sign-in (`server/`); started with Windows by `scripts/install-task.ps1` |
 | `npm run user -- add <name>` | create an account of the home server, or change its password |
 
 Before calling a change done: `npm run typecheck && npm run lint && npm test`. A UI change is also checked in the browser on the demo tree: `DEMO=1` (launch configuration `genealogie-demo`) keeps the dev server from serving `data/`.

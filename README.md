@@ -57,6 +57,52 @@ npm start                      # http://<machine>:8789
 - Variables : `PORT` (8789), `HOST` (0.0.0.0), `USERS_FILE`, `SESSION_SECRET`, `TRUST_PROXY=1`.
 - Pour un accès depuis l'extérieur, placer le serveur derrière un reverse proxy en HTTPS (celui du NAS, Caddy…) avec `TRUST_PROXY=1` et `HOST=127.0.0.1` si le proxy tourne sur la même machine : le cookie devient alors `Secure`. En HTTP simple, réserver l'accès au réseau local.
 
+### Démarrer avec la machine
+
+Le serveur sert le `data/` du clone où il tourne : on l'installe là où l'arbre est tenu à jour. Après `npm run build` et un premier compte :
+
+**Windows : tâche planifiée.** Dans un PowerShell ouvert **en administrateur** (seul l'enregistrement de la tâche le demande) :
+
+```powershell
+Set-Location <dossier du clone>
+.\scripts\install-task.ps1              # ou -Port 8790, -TaskName <nom>
+```
+
+- La tâche démarre avec Windows, même sans ouverture de session, sous le compte de l'utilisateur et sans élévation. Le script demande pour cela le mot de passe Windows du compte (celui du compte Microsoft, pas le code PIN), que Windows conserve.
+- Elle n'a pas de limite de durée (le Planificateur arrête sinon une tâche au bout de 72 h) et repart toutes les minutes si elle s'arrête.
+- Le pare-feu reçoit une règle pour le port, sur les réseaux **privés** seulement : une tâche n'a pas de fenêtre où Windows pourrait demander l'autorisation.
+- Relancer le script remplace la tâche.
+
+| Action | Commande |
+| --- | --- |
+| suivre le journal | `Get-Content logs\server.log -Wait -Tail 50` |
+| arrêter, relancer | `Stop-ScheduledTask -TaskName Genealogie`, `Start-ScheduledTask -TaskName Genealogie` |
+| état | `Get-ScheduledTask -TaskName Genealogie` (`Running`) |
+| retirer | `Unregister-ScheduledTask -TaskName Genealogie` (en administrateur) |
+
+Un nouveau build (`npm run build`) est servi aussitôt, sans relancer la tâche. Une modification de `server/` demande un arrêt puis une relance.
+
+**Linux : service systemd.** Fichier `/etc/systemd/system/genealogie.service`, l'utilisateur du service possédant le clone :
+
+```ini
+[Unit]
+Description=Arbre généalogique
+After=network-online.target
+
+[Service]
+User=<utilisateur>
+WorkingDirectory=<dossier du clone>
+ExecStart=/usr/bin/node server/index.ts
+Environment=PORT=8789
+Restart=always
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Puis `sudo systemctl enable --now genealogie` ; le journal : `journalctl -u genealogie -f`.
+
 ## Les données
 
 L'arbre réel est un fichier JSON unique, `data/tree.json`, accompagné de `data/media/` pour les photos et documents. Son format est décrit et validé par [src/model/schema.ts](src/model/schema.ts) ; [public/demo/tree.json](public/demo/tree.json) en est un exemple complet.
@@ -95,7 +141,7 @@ src/stores/       arbre chargé, vue, réglages (Pinia)
 src/i18n/         langues
 src/themes/       thèmes (variables CSS dans src/styles/app.css)
 server/           serveur de partage : connexion, comptes
-scripts/          validation des données, garde-fou anti-fuite
+scripts/          validation des données, géocodage, garde-fou anti-fuite, tâche planifiée Windows
 public/demo/      arbre fictif
 data/             données réelles, non versionnées
 ```
