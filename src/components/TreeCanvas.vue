@@ -25,8 +25,8 @@ const lineageName = computed(() => {
   return p && displayName(p, t('person.unknown'))
 })
 
-/** The distinctions shown on a card, one badge per kind, its tooltip listing them. */
-const BADGES = { decoration: '🎖', ward: '⚑' } as const
+/** The distinctions shown on a card, one badge per kind, its tooltip listing them. Mort pour la France is a cockade, drawn in CSS. */
+const BADGES = { 'died-for-france': '', decoration: '🎖', ward: '⚑' } as const
 function badges(person: Person) {
   return (Object.keys(BADGES) as (keyof typeof BADGES)[]).flatMap((type) => {
     const found = person.events.filter((e) => e.type === type)
@@ -244,6 +244,8 @@ watch(() => props.selected, (id) => focus(id))
   cursor: help;
 
   &.ward { color: var(--accent); }
+  /* The tricolour cockade, the same in light and dark. */
+  &.died-for-france { background: radial-gradient(circle, #0055a4 0 30%, #fff 31% 62%, #ef4135 63%); }
 }
 
 .text {

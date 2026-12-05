@@ -54,7 +54,7 @@
   },
   "event": {
     "birth": "Naissance", "baptism": "Baptême", "death": "Décès", "burial": "Inhumation", "residence": "Résidence",
-    "occupation": "Profession", "military": "Service militaire", "decoration": "Décoration", "ward": "Pupille de la Nation", "naturalization": "Naturalisation", "other": "Autre",
+    "occupation": "Profession", "military": "Service militaire", "died-for-france": "Mort pour la France", "decoration": "Décoration", "ward": "Pupille de la Nation", "naturalization": "Naturalisation", "other": "Autre",
     "marriage": "Mariage", "pacs": "PACS", "engagement": "Fiançailles", "divorce": "Divorce", "separation": "Séparation"
   },
   "union": { "marriage": "Mariage", "pacs": "PACS", "cohabitation": "Union libre", "unknown": "Union" },

@@ -11,7 +11,7 @@ Le dépôt ne contient que la technique. Les données de la famille restent sur 
 - Fiche par personne : événements, parents, unions, enfants, fratrie, récits, photos, sources numérotées avec dépôt, cote, lien et niveau de confiance.
 - Recherche par nom, insensible aux accents.
 - Outils de vue : recentrer sur la personne sélectionnée (⌖), n'afficher que sa lignée directe, ascendants et descendants (⇅), colorer ses côtés paternel et maternel (◐, réglage mémorisé).
-- Badges sur les cases : décorations (🎖) et pupilles de la Nation (⚑), tirés des événements `decoration` et `ward`.
+- Badges sur les cases : mort pour la France (cocarde), décorations (🎖) et pupilles de la Nation (⚑), tirés des événements `died-for-france`, `decoration` et `ward`.
 - Langue (français, anglais), apparence (système, clair, sombre) et thème au choix.
 
 ## Démarrer
@@ -61,7 +61,7 @@ L'arbre réel est un fichier JSON unique, `data/tree.json`, accompagné de `data
 
 | Bloc | Contenu |
 | --- | --- |
-| `persons` | identité, événements (naissance, décès, profession, décoration, pupille de la Nation…), récits, médias |
+| `persons` | identité, événements (naissance, décès, profession, mort pour la France, décoration, pupille de la Nation…), récits, médias |
 | `unions` | un ou deux partenaires, type (mariage, PACS, union libre), événements, enfants avec la nature du lien |
 | `sources` | type, titre, dépôt, cote, URL, date de consultation, niveau de confiance, transcription |
 | `media` | fichiers de `data/media/` |

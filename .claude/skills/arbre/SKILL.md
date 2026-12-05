@@ -47,7 +47,7 @@ Ask for the title, then add people starting from the user and going up. Once the
 - a child is listed in the union of their parents. A child adopted by a step-parent ALSO appears in the union of the parent and step-parent, with `"relation": "adopted"`;
 - a step-parent who did not adopt is not linked to the child: the relationship shows through the parent's unions.
 
-**Distinctions** are person events and show as a badge on the card: `decoration` for a medal or an order (its name in `detail`, the date of the award), `ward` for a pupille de la Nation (the date of the judgment, the court in `detail`). Both need a source like any event: the military register, the Base Léonore, the margin of the birth record.
+**Distinctions** are person events and show as a badge on the card: `died-for-france` for the mention « Mort pour la France » (margin of the death record, Mémoire des hommes; not a word in the death's `detail`), `decoration` for a medal or an order (its name in `detail`, the date of the award), `ward` for a pupille de la Nation (the date of the judgment, the court in `detail`). Both need a source like any event: the military register, the Base Léonore, the margin of the birth record.
 
 **Notes** (stories, anecdotes) go in the person's `notes`. **Media** files go in `data/media/`, are declared in `media`, and are referenced from the person's `media` list.
 

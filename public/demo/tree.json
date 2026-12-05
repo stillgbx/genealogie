@@ -24,7 +24,8 @@
         { "type": "birth", "date": { "value": "1879-07-30" }, "place": { "name": "Saint-Modèle", "region": "00" }, "sources": ["s-matricule-emile"] },
         { "type": "military", "detail": "Classe 1899, 999e régiment d'infanterie", "sources": ["s-matricule-emile"] },
         { "type": "decoration", "detail": "Croix de guerre 1914-1918 (exemple)", "sources": ["s-matricule-emile"] },
-        { "type": "death", "date": { "value": "1916-06-18" }, "place": { "name": "Front fictif" }, "detail": "Mort pour la France", "sources": ["s-matricule-emile"] }
+        { "type": "death", "date": { "value": "1916-06-18" }, "place": { "name": "Front fictif" }, "sources": ["s-matricule-emile"] },
+        { "type": "died-for-france", "sources": ["s-matricule-emile"] }
       ],
       "notes": [
         { "title": "La lettre de 1916", "text": "Exemple d'anecdote : la famille conserve une lettre écrite quelques jours avant sa mort.", "sources": ["s-famille"] }
