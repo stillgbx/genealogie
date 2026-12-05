@@ -107,7 +107,7 @@ export function familyOrder(tree: Tree): string[] {
 }
 
 /** How the canvas arranges the tree: the user's choice (settings). */
-export const LAYOUT_ORDERS = ['families', 'compact'] as const
+export const LAYOUT_ORDERS = ['compact', 'families'] as const
 export type LayoutOrder = (typeof LAYOUT_ORDERS)[number]
 export const LAYOUT_DIRECTIONS = ['down', 'right'] as const
 export type LayoutDirection = (typeof LAYOUT_DIRECTIONS)[number]
@@ -118,7 +118,7 @@ export interface LayoutOptions {
   direction: LayoutDirection
 }
 
-export async function layoutTree(full: Tree, options: LayoutOptions = { order: 'families', direction: 'down' }): Promise<TreeLayout> {
+export async function layoutTree(full: Tree, options: LayoutOptions = { order: 'compact', direction: 'down' }): Promise<TreeLayout> {
   // The bundled build runs the algorithm in-process (no web worker to host), and is loaded on demand.
   const { default: ELK } = await import('elkjs/lib/elk.bundled.js')
   const tree = canvasTree(full)
