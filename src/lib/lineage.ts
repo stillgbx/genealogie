@@ -51,7 +51,14 @@ export interface Sides {
   persons: Map<string, Side>
   /** The unions that join two generations of one side. */
   unions: Map<string, Side>
+  /** The union the person was born of: its father's link is paternal, its mother's maternal. */
+  birth?: string
 }
+
+/** The union a person was born of, biological first. */
+const birthUnion = (tree: Tree, id: string) =>
+  tree.unions.find((u) => u.children.some((c) => c.person === id && c.relation === 'biological'))
+    ?? tree.unions.find((u) => u.children.some((c) => c.person === id))
 
 /**
  * The father and the mother of a person, from the union they were born of (biological first). The
@@ -59,8 +66,7 @@ export interface Sides {
  * partners in the union.
  */
 export function fatherAndMother(tree: Tree, id: string): { father?: string; mother?: string } {
-  const birth = tree.unions.find((u) => u.children.some((c) => c.person === id && c.relation === 'biological'))
-    ?? tree.unions.find((u) => u.children.some((c) => c.person === id))
+  const birth = birthUnion(tree, id)
   if (!birth) return {}
   const sex = (pid?: string) => tree.persons.find((p) => p.id === pid)?.sex
   const [first, second] = birth.partners
@@ -115,5 +121,5 @@ export function sidesOf(tree: Tree, id: string): Sides {
       if (u.children.some((c) => line.has(c.person)) && u.partners.some((p) => line.has(p))) mark(unions, u.id, side)
     }
   }
-  return { persons, unions }
+  return { persons, unions, birth: father || mother ? birthUnion(tree, id)?.id : undefined }
 }

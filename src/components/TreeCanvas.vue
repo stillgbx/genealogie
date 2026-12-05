@@ -5,7 +5,7 @@ import { usePanZoom } from '@/composables/usePanZoom'
 import { displayName, formatDate, initials, lifespan } from '@/lib/format'
 import { badgesOf } from '@/lib/badges'
 import { CARD_H, CARD_W, type TreeLayout } from '@/lib/layout'
-import { sidesOf } from '@/lib/lineage'
+import { type Side, sidesOf } from '@/lib/lineage'
 import type { Person, Tree } from '@/model/schema'
 import { useViewStore } from '@/stores/view'
 
@@ -42,9 +42,14 @@ const cards = computed(() => props.layout.persons.flatMap((n) => {
   }] : []
 }))
 const edges = computed(() => props.layout.edges.map((e) => {
+  const s = sides.value
+  let side: Side | undefined
+  // The union the person was born of: the father's link paternal, the mother's maternal, and the
+  // person's own link both (not that of its brothers and sisters).
+  if (s && e.union === s.birth) side = e.kind.startsWith('partner') ? s.persons.get(e.person) : e.person === subject.value ? 'both' : undefined
   // An edge of a side's union to one of the line: its partners and the child that carries the line
   // on (not the aunts and uncles).
-  const side = sides.value?.persons.has(e.person) ? sides.value.unions.get(e.union) : undefined
+  else if (s?.persons.has(e.person)) side = s.unions.get(e.union)
   return { ...e, side }
 }))
 const markers = computed(() => props.layout.unions.map((n) => {

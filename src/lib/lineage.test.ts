@@ -26,8 +26,9 @@ describe('lineage', () => {
     expect(persons.get('auguste')).toBe('paternal')
     expect(persons.get('monique')).toBe('maternal')
     expect(unions.get('u-marcel-suzanne')).toBe('paternal')
-    // The union that gave birth to the person belongs to neither side.
+    // The union that gave birth to the person belongs to neither side: it is named apart.
     expect(unions.has('u-paul-monique')).toBe(false)
+    expect(sidesOf(tree, 'claire').birth).toBe('u-paul-monique')
   })
 
   it('marks an ancestor reached through both parents', () => {
