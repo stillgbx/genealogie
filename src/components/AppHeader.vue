@@ -6,6 +6,7 @@ import { LOCALE_LABELS, LOCALES } from '@/i18n'
 import { displayName, lifespan } from '@/lib/format'
 import { searchPersons } from '@/lib/search'
 import { useSettingsStore } from '@/stores/settings'
+import { useViewStore } from '@/stores/view'
 import { useTreeStore } from '@/stores/tree'
 import { APPEARANCES, THEMES } from '@/themes'
 
@@ -13,6 +14,7 @@ const { t } = useI18n()
 const router = useRouter()
 const settings = useSettingsStore()
 const store = useTreeStore()
+const view = useViewStore()
 
 const query = ref('')
 const results = computed(() => (store.tree ? searchPersons(store.tree.persons, query.value).slice(0, 8) : []))
@@ -37,6 +39,11 @@ function open(id: string) {
   <header class="bar">
     <h1>{{ store.tree?.title || t('app.title') }}</h1>
     <span v-if="store.origin === 'demo'" class="demo" :title="t('app.demoHint')">{{ t('app.demo') }}</span>
+
+    <div class="modes" role="group" :aria-label="t('map.mode')">
+      <button type="button" :aria-pressed="view.mode === 'tree'" @click="view.mode = 'tree'">{{ t('map.tree') }}</button>
+      <button type="button" :aria-pressed="view.mode === 'map'" @click="view.mode = 'map'">{{ t('map.map') }}</button>
+    </div>
 
     <form class="search" role="search" @submit.prevent="results[0] && open(results[0].id)">
       <label class="visually-hidden" for="search">{{ t('app.search') }}</label>
@@ -108,10 +115,31 @@ h1 {
   white-space: nowrap;
 }
 
+/* Tree or map: a segmented control. */
+.modes {
+  display: flex;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+
+  button {
+    min-height: 30px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--muted);
+    font-weight: 600;
+
+    &[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 20%); }
+  }
+}
+
 .search {
   position: relative;
   width: min(280px, 40vw);
-  margin-left: auto;
 
   input { width: 100%; }
 }

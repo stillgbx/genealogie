@@ -7,8 +7,8 @@ export const MAX_ZOOM = 2.5
 const DRAG_THRESHOLD = 4
 
 /** Where a point of the screen stays put while the scale changes by `factor`. */
-export function zoomAround(view: { x: number; y: number; k: number }, px: number, py: number, factor: number) {
-  const k = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.k * factor))
+export function zoomAround(view: { x: number; y: number; k: number }, px: number, py: number, factor: number, min = MIN_ZOOM, max = MAX_ZOOM) {
+  const k = Math.min(max, Math.max(min, view.k * factor))
   const ratio = k / view.k
   return { x: px - (px - view.x) * ratio, y: py - (py - view.y) * ratio, k }
 }
@@ -17,7 +17,8 @@ export function zoomAround(view: { x: number; y: number; k: number }, px: number
  * Pan (drag, arrow keys) and zoom (wheel, pinch, +/-) of a surface inside `viewport`. The caller
  * applies `translate(x, y) scale(k)` with `transform-origin: 0 0` to the surface.
  */
-export function usePanZoom(viewport: Ref<HTMLElement | null>) {
+export function usePanZoom(viewport: Ref<HTMLElement | null>, limits: { min?: number; max?: number } = {}) {
+  const { min = MIN_ZOOM, max = MAX_ZOOM } = limits
   const x = ref(0)
   const y = ref(0)
   const k = ref(1)
@@ -31,7 +32,7 @@ export function usePanZoom(viewport: Ref<HTMLElement | null>) {
     const r = viewport.value!.getBoundingClientRect()
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
-  const zoomAt = (px: number, py: number, factor: number) => set(zoomAround({ x: x.value, y: y.value, k: k.value }, px, py, factor))
+  const zoomAt = (px: number, py: number, factor: number) => set(zoomAround({ x: x.value, y: y.value, k: k.value }, px, py, factor, min, max))
   const zoomBy = (factor: number) => {
     const el = viewport.value
     if (el) zoomAt(el.clientWidth / 2, el.clientHeight / 2, factor)
@@ -100,8 +101,16 @@ export function usePanZoom(viewport: Ref<HTMLElement | null>) {
   function fit(width: number, height: number) {
     const el = viewport.value
     if (!el || !width || !height) return
-    const scale = Math.max(MIN_ZOOM, Math.min(el.clientWidth / width, el.clientHeight / height, 1))
+    const scale = Math.max(min, Math.min(el.clientWidth / width, el.clientHeight / height, 1))
     set({ k: scale, x: (el.clientWidth - width * scale) / 2, y: (el.clientHeight - height * scale) / 2 })
+  }
+  /** Shows a rectangle of the surface whole and centred, with a margin, never beyond `maxScale`. */
+  function fitBox(left: number, top: number, width: number, height: number, maxScale = max, margin = 40) {
+    const el = viewport.value
+    if (!el) return
+    const room = (size: number) => Math.max(size - 2 * margin, 1)
+    const scale = Math.max(min, Math.min(maxScale, room(el.clientWidth) / Math.max(width, 1), room(el.clientHeight) / Math.max(height, 1)))
+    set({ k: scale, x: el.clientWidth / 2 - (left + width / 2) * scale, y: el.clientHeight / 2 - (top + height / 2) * scale })
   }
   /** Brings a point of the surface to the centre of the viewport, at the current or the given scale. */
   function centerOn(cx: number, cy: number, scale = k.value) {
@@ -118,5 +127,5 @@ export function usePanZoom(viewport: Ref<HTMLElement | null>) {
     return sx >= 0 && sy >= 0 && sx + width * k.value <= el.clientWidth && sy + height * k.value <= el.clientHeight
   }
 
-  return { x, y, k, dragging, zoomBy, fit, centerOn, shows }
+  return { x, y, k, dragging, zoomBy, fit, fitBox, centerOn, shows }
 }

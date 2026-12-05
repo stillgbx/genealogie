@@ -30,6 +30,7 @@ Nothing that identifies the owner or their family goes into anything versioned: 
 | `npm run lint` | ESLint |
 | `npm run build` | static build in `dist/` |
 | `npm run check:data` | validate `data/tree.json` and the demo tree |
+| `npm run geocode` | fill `lat`/`lon` of places from their INSEE code (sends only the codes to geo.api.gouv.fr) |
 | `npm run check:private` | scan tracked files for personal data |
 | `npm start` | home server: `dist/` and the real tree behind a sign-in (`server/`) |
 | `npm run user -- add <name>` | create an account of the home server, or change its password |
@@ -44,7 +45,8 @@ Before calling a change done: `npm run typecheck && npm run lint && npm test`. A
 - `src/components/TreeCanvas.vue` + `src/composables/usePanZoom.ts`: an HTML layer (cards are links) over an SVG of edges, moved by one CSS transform.
 - `src/components/PersonPanel.vue`: the detail of a person, addressed by the route `/person/:id`.
 - `src/stores/tree.ts`: loads `/data/tree.json` (served by the dev server only, see `vite.config.ts`), else the demo tree.
-- `src/lib/lineage.ts` + `src/stores/view.ts`: the direct-line view and the paternal/maternal sides.
+- `src/lib/lineage.ts` + `src/stores/view.ts`: the direct-line view, the paternal/maternal sides, Sosa numbers.
+- `src/lib/geo.ts`, `src/components/PlaceMap.vue`, `PlacesView.vue`: the maps. The basemap (`world-atlas`) is bundled and drawn in SVG with the theme's colours; nothing is fetched from a map service.
 - `server/`: the home server (Node `http`, no framework). Accounts in `data/users.json` (scrypt), sessions as signed cookies; it serves `data/tree.json` and `data/media/` only. Files there are erasable TypeScript run by Node directly.
 - `src/stores/settings.ts`, `src/themes/`, `src/styles/app.css`, `index.html`: language, appearance and theme. Colours are `light-dark()` pairs; the appearance is pinned through `<meta name="color-scheme">`, set before the first paint by the inline script of `index.html`.
 

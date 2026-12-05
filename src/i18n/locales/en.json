@@ -42,6 +42,8 @@
     "maternal": "Maternal side"
   },
   "person": {
+    "seeOnMap": "See on the map",
+    "centerMap": "Frame their places",
     "dateUnknown": "date unknown",
     "center": "Center the tree here",
     "lineage": "Show the direct line",
@@ -60,6 +62,20 @@
     "media": "Photos and documents",
     "sources": "Sources",
     "noSource": "No source"
+  },
+  "map": {
+    "label": "Map of the places",
+    "mode": "View",
+    "tree": "Tree",
+    "map": "Map",
+    "tools": "Map tools",
+    "fit": "All the places",
+    "center": "Frame the person's places",
+    "signs": "° birth · ⚭ union · † death",
+    "empty": "No place has coordinates yet. Run npm run geocode to find them from the INSEE codes.",
+    "unlocated": "no place without coordinates | 1 place without coordinates | {n} places without coordinates",
+    "events": "no event | 1 event | {n} events",
+    "kind": { "birth": "Births", "death": "Deaths", "union": "Unions", "other": "Others" }
   },
   "kin": {
     "root": "Reference person",

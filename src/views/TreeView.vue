@@ -2,6 +2,7 @@
 import { computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PersonPanel from '@/components/PersonPanel.vue'
+import PlacesView from '@/components/PlacesView.vue'
 import TreeCanvas from '@/components/TreeCanvas.vue'
 import { layoutTree, type TreeLayout } from '@/lib/layout'
 import { lineageTree } from '@/lib/lineage'
@@ -35,7 +36,10 @@ watch(person, (p) => {
 <template>
   <main class="view">
     <template v-if="store.tree && layout">
-      <TreeCanvas v-if="shown" :tree="shown" :layout="layout" :selected="person?.id" />
+      <template v-if="shown">
+        <PlacesView v-if="view.mode === 'map'" :tree="shown" :selected="person?.id" />
+        <TreeCanvas v-else :tree="shown" :layout="layout" :selected="person?.id" />
+      </template>
       <PersonPanel v-if="person" :key="person.id" :tree="store.tree" :person="person" />
     </template>
     <div v-else-if="store.status === 'error'" class="state" role="alert">

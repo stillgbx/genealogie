@@ -36,7 +36,7 @@ Ask for the title, then add people starting from the user and going up. Once the
 
 **Dates** are `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, exactly as precise as the evidence. Uncertainty uses `qualifier` (`about`, `before`, `after`, `between` with `to`), never a made-up day or month.
 
-**Places** use the commune's current name, the department number in `region`, and `insee` when known.
+**Places** use the commune's current name, the department number in `region`, and `insee` when known. After the edit, `npm run geocode` adds `lat` / `lon` to the places that have an `insee` (it sends only the codes to geo.api.gouv.fr). A place without an INSEE code (abroad, a front) gets `lat` / `lon` by hand, from a gazetteer, rounded to 4 decimals; leave them out rather than guess.
 
 **Unions** carry the children:
 

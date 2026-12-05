@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "check:data": "node scripts/check-data.mjs",
+    "geocode": "node scripts/geocode.mjs",
     "check:private": "node scripts/check-private.mjs --all",
     "hooks": "git config core.hooksPath .githooks",
     "prepare": "git config core.hooksPath .githooks || true"
@@ -23,16 +24,21 @@
   },
   "dependencies": {
     "@vueuse/core": "^15.1.0",
+    "d3-geo": "^3.1.2",
     "elkjs": "^0.12.2",
     "pinia": "^4.1.0",
+    "topojson-client": "^3.1.0",
     "vue": "^3.5.47",
     "vue-i18n": "^11.4.25",
     "vue-router": "^5.6.1",
+    "world-atlas": "^2.0.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/d3-geo": "^3.1.1",
     "@types/node": "^22.20.7",
+    "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
     "eslint": "^10.16.0",

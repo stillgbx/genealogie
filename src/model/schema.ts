@@ -25,7 +25,10 @@ export const placeSchema = z.object({
   country: z.string().optional(),
   /** INSEE commune code, when known: it survives renames and mergers. */
   insee: z.string().optional(),
-})
+  /** Where it is on the maps, in degrees (WGS 84); `npm run geocode` fills them from `insee`. */
+  lat: z.number().min(-90).max(90).optional(),
+  lon: z.number().min(-180).max(180).optional(),
+}).refine((p) => (p.lat === undefined) === (p.lon === undefined), { message: 'lat and lon go together' })
 
 /**
  * Shown as a badge on the card: `died-for-france` (the mention "Mort pour la France"), `decoration`

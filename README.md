@@ -11,6 +11,7 @@ Le dépôt ne contient que la technique. Les données de la famille restent sur 
 - Fiche par personne : événements, parents, unions, enfants, fratrie, récits, photos, sources numérotées avec dépôt, cote, lien et niveau de confiance.
 - Recherche par nom, insensible aux accents.
 - Outils de vue : recentrer sur la personne sélectionnée (⌖), n'afficher que sa lignée directe, ascendants et descendants (⇅), colorer ses côtés paternel et maternel (◐, réglage mémorisé).
+- Lieux sur une carte, dessinée en local aux couleurs du thème (frontières Natural Earth, aucun service extérieur à la consultation) : mini-carte des lieux de la personne dans sa fiche (° naissance, ⚭ union, † décès, un seul point pour un même lieu), et vue « Carte » de tous les lieux de l'arbre, filtrables par type d'événement, ceux de la personne sélectionnée reliés dans l'ordre de sa vie.
 - Badges sur les cases : mort pour la France (cocarde), décorations (🎖) et pupilles de la Nation (⚑), tirés des événements `died-for-france`, `decoration` et `ward`.
 - Langue (français, anglais), apparence (système, clair, sombre) et thème au choix.
 
@@ -34,6 +35,7 @@ Sans fichier `data/tree.json`, l'application affiche l'arbre fictif de `public/d
 | `npm run typecheck` | vérification des types |
 | `npm run lint` | ESLint |
 | `npm run check:data` | valide `data/tree.json` et l'arbre de démonstration |
+| `npm run geocode` | ajoute les coordonnées des lieux à partir de leur code INSEE (envoie les seuls codes à geo.api.gouv.fr ; sauvegarde l'arbre avant) |
 | `npm run check:private` | cherche des données personnelles dans les fichiers versionnés |
 | `npm start` | serveur de partage, avec connexion (voir plus bas) |
 | `npm run user -- add <nom>` | crée un compte ou change son mot de passe ; aussi `remove <nom>`, `list` |
@@ -86,8 +88,8 @@ Le skill `arbre` ([.claude/skills/arbre/SKILL.md](.claude/skills/arbre/SKILL.md)
 
 ```
 src/model/        format de l'arbre (schéma zod) et sa validation
-src/lib/          placement de l'arbre (ELK), relations, lignée et côtés, formats, recherche
-src/components/   canevas, fiche d'une personne, en-tête
+src/lib/          placement de l'arbre (ELK), relations, lignée et côtés, lieux, formats, recherche
+src/components/   canevas, cartes, fiche d'une personne, en-tête
 src/composables/  pan et zoom
 src/stores/       arbre chargé, vue, réglages (Pinia)
 src/i18n/         langues

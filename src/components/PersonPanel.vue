@@ -2,7 +2,10 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PersonCard from '@/components/PersonCard.vue'
+import PlaceMap, { type MapPoint } from '@/components/PlaceMap.vue'
 import { displayName, formatDate, formatPartial, formatPlace, initials } from '@/lib/format'
+import { badgesOf } from '@/lib/badges'
+import { placesOfPerson, signsOf } from '@/lib/geo'
 import { sosaNumbers, sosaPlace } from '@/lib/lineage'
 import { relationsOf } from '@/lib/relations'
 import type { PartialDate, Person, Place, Source, Tree } from '@/model/schema'
@@ -72,6 +75,21 @@ const host = (url: string) => {
     return ''
   }
 }
+/** The located places of the person, a place used twice (born and died there) being one point. */
+const mapPoints = computed<MapPoint[]>(() => placesOfPerson(props.tree, props.person.id).map((s) => ({
+  key: s.key, lat: s.place.lat, lon: s.place.lon, label: s.place.name, mark: signsOf(s.visits), tone: 'active',
+})))
+function openMap() {
+  view.mode = 'map'
+  view.centerOn(props.person.id)
+}
+/** One pill per distinction: what it is (the decoration's name), and when. */
+const distinctions = computed(() => badgesOf(props.person).flatMap((b) => b.events.map((e) => ({
+  type: b.type,
+  icon: b.icon,
+  label: b.type === 'decoration' && e.detail ? e.detail : t(`event.${b.type}`),
+  date: e.date ? formatDate(e.date, locale.value, t) : '',
+}))))
 const relationTag = (r: string) => t(`relation.${r}`) || undefined
 const inLineage = computed(() => view.lineage === props.person.id)
 </script>
@@ -87,7 +105,13 @@ const inLineage = computed(() => view.lineage === props.person.id)
       <h2>
         {{ heading.given }}<span v-if="heading.others" class="more-given">{{ ' ' + heading.others }}</span><span class="surname">{{ ' ' + heading.surname }}</span>
       </h2>
-      <span v-if="person.living" class="pill">{{ t('person.living') }}</span>
+      <ul v-if="distinctions.length || person.living" class="distinctions">
+        <li v-for="(d, i) in distinctions" :key="i" class="distinction" :class="d.type">
+          <span class="distinction-icon" :class="{ cockade: d.type === 'died-for-france' }" aria-hidden="true">{{ d.icon }}</span>
+          {{ d.label }}<span v-if="d.date" class="muted"> · {{ d.date }}</span>
+        </li>
+        <li v-if="person.living" class="pill">{{ t('person.living') }}</li>
+      </ul>
     </header>
 
     <dl v-if="person.events.length || deathUnknown" class="facts">
@@ -109,8 +133,16 @@ const inLineage = computed(() => view.lineage === props.person.id)
       </template>
     </dl>
 
+    <figure v-if="mapPoints.length" class="places">
+      <PlaceMap class="minimap" :points="mapPoints" :route="mapPoints.length > 1 ? mapPoints.map((p) => p.key) : []" />
+      <figcaption>
+        <span class="muted">{{ t('map.signs') }}</span>
+        <button v-if="view.mode !== 'map'" type="button" class="link" @click="openMap">{{ t('person.seeOnMap') }}</button>
+      </figcaption>
+    </figure>
+
     <div class="actions">
-      <button type="button" class="action primary" @click="view.centerOn(person.id)">{{ t('person.center') }}</button>
+      <button type="button" class="action primary" @click="view.centerOn(person.id)">{{ view.mode === 'map' ? t('person.centerMap') : t('person.center') }}</button>
       <button type="button" class="action" :aria-pressed="inLineage" @click="view.lineage = inLineage ? null : person.id">
         {{ inLineage ? t('tree.showAll') : t('person.lineage') }}
       </button>
@@ -255,7 +287,40 @@ h2 {
 .more-given { font-weight: 400; }
 .surname { font-variant: small-caps; letter-spacing: 0.03em; }
 
+.distinctions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.distinction {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 11px 3px 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.distinction-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background-color: var(--surface);
+  font-size: 11px;
+  line-height: 1;
+}
+.ward .distinction-icon { color: var(--accent); }
+
 .pill {
+  align-self: center;
   padding: 0 9px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -273,6 +338,19 @@ h2 {
   dd { margin: 0; }
 }
 .sign { color: var(--muted); }
+
+.places {
+  margin: 20px 0 0;
+
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+  }
+}
+.minimap { height: 190px; border: 1px solid var(--border); }
+.link { padding: 0; border: 0; background: none; color: var(--accent); font-size: 13.5px; text-decoration: underline; }
 
 .actions {
   display: flex;

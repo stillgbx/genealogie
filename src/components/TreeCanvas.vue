@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePanZoom } from '@/composables/usePanZoom'
 import { displayName, formatDate, initials, lifespan } from '@/lib/format'
+import { badgesOf } from '@/lib/badges'
 import { CARD_H, CARD_W, type TreeLayout } from '@/lib/layout'
 import { sidesOf } from '@/lib/lineage'
 import type { Person, Tree } from '@/model/schema'
@@ -25,15 +26,12 @@ const lineageName = computed(() => {
   return p && displayName(p, t('person.unknown'))
 })
 
-/** The distinctions shown on a card, one badge per kind, its tooltip listing them. Mort pour la France is a cockade, drawn in CSS. */
-const BADGES = { 'died-for-france': '', decoration: '🎖', ward: '⚑' } as const
+/** The distinctions of a card, one badge per kind, its tooltip listing them. */
 function badges(person: Person) {
-  return (Object.keys(BADGES) as (keyof typeof BADGES)[]).flatMap((type) => {
-    const found = person.events.filter((e) => e.type === type)
-    if (!found.length) return []
-    const title = found.map((e) => [t(`event.${type}`), e.detail, e.date && formatDate(e.date, locale.value, t)].filter(Boolean).join(' · ')).join('\n')
-    return [{ type, icon: BADGES[type], title }]
-  })
+  return badgesOf(person).map((b) => ({
+    ...b,
+    title: b.events.map((e) => [t(`event.${b.type}`), e.detail, e.date && formatDate(e.date, locale.value, t)].filter(Boolean).join(' · ')).join('\n'),
+  }))
 }
 
 const cards = computed(() => props.layout.persons.flatMap((n) => {
@@ -102,7 +100,7 @@ const marked = computed(() => {
           <span class="years">{{ c.years }}</span>
         </span>
         <span v-if="c.badges.length" class="badges">
-          <span v-for="b in c.badges" :key="b.type" class="badge" :class="b.type" :title="b.title" role="img" :aria-label="b.title">{{ b.icon }}</span>
+          <span v-for="b in c.badges" :key="b.type" class="badge" :class="[b.type, { cockade: b.type === 'died-for-france' }]" :title="b.title" role="img" :aria-label="b.title">{{ b.icon }}</span>
         </span>
       </RouterLink>
     </div>
@@ -115,7 +113,7 @@ const marked = computed(() => {
       <span class="side-maternal">{{ t('tree.maternal') }}</span>
     </p>
     <div class="toolbar" role="toolbar" :aria-label="t('tree.tools')">
-      <div class="group">
+      <div class="toolbar-group">
         <button type="button" class="tool" :title="t('tree.zoomOut')" :aria-label="t('tree.zoomOut')" @click="zoomBy(0.8)">−</button>
         <button type="button" class="tool" :title="t('tree.zoomIn')" :aria-label="t('tree.zoomIn')" @click="zoomBy(1.25)">+</button>
         <button type="button" class="tool" :title="t('tree.fit')" @click="fitAll">
@@ -125,14 +123,14 @@ const marked = computed(() => {
           <span class="icon" aria-hidden="true">⌖</span><span class="label">{{ t('tree.centerShort') }}</span>
         </button>
       </div>
-      <div class="group">
+      <div class="toolbar-group">
         <button
-          type="button" class="tool toggle" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
+          type="button" class="tool" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
           :title="t('tree.lineage')" @click="toggleLineage"
         >
           <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.lineageShort') }}</span>
         </button>
-        <button type="button" class="tool toggle" :aria-pressed="view.sides" :title="t('tree.sides')" @click="view.sides = !view.sides">
+        <button type="button" class="tool" :aria-pressed="view.sides" :title="t('tree.sides')" @click="view.sides = !view.sides">
           <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.sidesShort') }}</span>
         </button>
       </div>
@@ -277,14 +275,12 @@ const marked = computed(() => {
   height: 20px;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--surface);
+  background-color: var(--surface);
   font-size: 11px;
   line-height: 1;
   cursor: help;
 
   &.ward { color: var(--accent); }
-  /* The tricolour cockade, the same in light and dark. */
-  &.died-for-france { background: radial-gradient(circle, #0055a4 0 30%, #fff 31% 62%, #ef4135 63%); }
 }
 
 .text {
@@ -301,81 +297,6 @@ const marked = computed(() => {
 .name { font-weight: 600; }
 .years { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 
-.toolbar {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  max-width: calc(100% - 32px);
-}
-.group {
-  display: flex;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
-}
-.tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  background: none;
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-
-  & + & { border-left: 1px solid var(--border); }
-  &:hover:not(:disabled) { background: var(--surface-2); }
-  &:disabled { opacity: 0.45; cursor: default; }
-  &:focus-visible { outline-offset: -3px; }
-}
-.icon { font-size: 17px; }
-
-/* A switch: grey when off, in the accent colour when on. */
-.switch {
-  position: relative;
-  width: 30px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--border);
-  transition: background 0.15s;
-
-  &::after {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--surface);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
-    content: '';
-    transition: translate 0.15s;
-  }
-}
-.toggle[aria-pressed='true'] {
-  color: var(--accent);
-
-  .switch { background: var(--accent); }
-  .switch::after { translate: 12px 0; }
-}
-
-@media (width < 760px) {
-  .toolbar { top: 12px; bottom: auto; left: 12px; }
-  .tool:not(.toggle) .label { display: none; }
-  .toggle .label { font-size: 13px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .switch, .switch::after { transition: none; }
-}
 
 .chip, .legend {
   position: absolute;
