@@ -66,6 +66,16 @@ Every event, child link and note lists the ids of its sources. One record of `so
 - When sources disagree, keep the value of the most reliable one, and say in that source's `note` what the other one states.
 - Never invent a fact, a date, a place or a source to fill a gap. Unknown stays absent.
 
+## Where to search
+
+| Need | Resource | Notes |
+| --- | --- | --- |
+| Deaths since 1970 | INSEE death file via matchID, `https://deces.matchid.io/deces/api/v1/search?firstName=…&lastName=…` (add `birthDate=DD/MM/YYYY` to narrow) | JSON with birth and death date, place, INSEE code, file year and certificate number. An index: `death-index`, `secondary`. |
+| Civil and parish records, Nord | Archives départementales du Nord, form "Actes paroissiaux et d'état civil" (`/search/form/dc4e871d-0b62-41fb-9921-5ded573781b8`, commune + year) | Each view of a register has the address `…/ark:/33518/<register>/<uuid>`, and its full-resolution image is `/images/<uuid>.jpg`. To read a hand, draw a crop of that image on a canvas in the page and take a screenshot: the viewer's own zoom is too coarse. |
+| Soldiers who died for France (1914-1918, 1939-1945…) | MemorialGenWeb, `https://www.memorialgenweb.org/memorial3/html/fr/complementter.php?id=<n>` (search by surname, given name) | Gives the Mémoire des hommes data: unit, birth, death, cause, date of transcription in the home commune. A relevé: `military`, `secondary`. The site asks for an anti-bot code: ask the user to type it, never solve it yourself. |
+
+Online delivery delays: births after 100 years, marriages after 75, deaths after 25. A register that mixes births with marriages or deaths waits the full 100 years, so a recent marriage or death is often still at the town hall (a full copy of a death record can be requested by anyone). A margin note on a birth record (marriage, adoption by the nation) often points to the next record to find. A "pupille de la nation" mention often means a parent died in a war: check the war dead.
+
 ## Privacy
 
 Real names, dates and places exist only in `data/` and in this conversation. Never copy them into a versioned file, a test, a commit message or a file name outside `data/`. Examples in this skill and in the repository use the invented family of the demo tree. See `AGENTS.md`, section 1.
