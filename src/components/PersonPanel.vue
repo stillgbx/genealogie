@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import PersonCard from '@/components/PersonCard.vue'
 import PlaceMap, { type MapPoint } from '@/components/PlaceMap.vue'
 import { displayName, formatDate, formatPartial, formatPlace, initials } from '@/lib/format'
@@ -9,6 +10,7 @@ import { placesOfPerson, signsOf } from '@/lib/geo'
 import { sosaNumbers, sosaPlace } from '@/lib/lineage'
 import { relationsOf } from '@/lib/relations'
 import type { PartialDate, Person, Place, Source, Tree, Union } from '@/model/schema'
+import { useSwipeToClose } from '@/composables/useSwipeToClose'
 import { useTreeStore } from '@/stores/tree'
 import { useViewStore } from '@/stores/view'
 
@@ -16,6 +18,16 @@ const props = defineProps<{ tree: Tree; person: Person }>()
 const { t, locale } = useI18n()
 const store = useTreeStore()
 const view = useViewStore()
+const router = useRouter()
+
+// On a small screen the panel is a bottom sheet: a swipe down closes it, as the cross does.
+const sheet = ref<HTMLElement | null>(null)
+const closing = ref(false)
+const { offset, dragging } = useSwipeToClose(sheet, () => {
+  closing.value = true
+  window.setTimeout(() => void router.push({ name: 'tree' }), 180)
+})
+const sheetStyle = computed(() => (closing.value ? { transform: 'translateY(100%)' } : offset.value ? { transform: `translateY(${offset.value}px)` } : undefined))
 
 const relations = computed(() => relationsOf(props.tree, props.person.id))
 
@@ -97,7 +109,8 @@ const inLineage = computed(() => view.lineage === props.person.id)
 </script>
 
 <template>
-  <aside class="panel" :aria-label="displayName(person, t('person.unknown'))">
+  <aside ref="sheet" class="panel" :class="{ dragging }" :style="sheetStyle" data-covers-canvas :aria-label="displayName(person, t('person.unknown'))">
+    <span class="grip" aria-hidden="true" />
     <RouterLink class="close btn" :to="{ name: 'tree' }" :aria-label="t('person.close')" :title="t('person.close')">✕</RouterLink>
 
     <header :class="`sex-${person.sex ?? 'X'}`">
@@ -245,6 +258,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
 }
 
 .close { position: absolute; top: 12px; right: 12px; text-decoration: none; }
+.grip { display: none; }
 
 header {
   --tint: var(--other);
@@ -477,6 +491,26 @@ figure img { max-width: 100%; border-radius: 6px; }
     border-left: 0;
     border-radius: 14px 14px 0 0;
     box-shadow: 0 -6px 24px rgb(0 0 0 / 25%);
+    /* A swipe that pulls the sheet down must not scroll the page behind or reload it. */
+    overscroll-behavior: contain;
+    transition: transform 0.18s ease-out;
+
+    &.dragging { transition: none; }
   }
+  /* The sign that the sheet can be pulled down. */
+  .grip {
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    translate: -50% 0;
+  }
+}
+@media (width < 760px) and (prefers-reduced-motion: reduce) {
+  .panel { transition: none; }
 }
 </style>

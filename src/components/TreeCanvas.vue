@@ -61,10 +61,19 @@ const markers = computed(() => props.layout.unions.map((n) => {
 
 function fitAll() { fit(props.layout.width, props.layout.height) }
 function toggleLineage() { view.lineage = view.lineage ? null : (subject.value ?? null) }
+/** The bottom of the canvas hidden by a panel laid over it (the person's, on a small screen); 0 beside it. */
+function covered(): number {
+  const panel = document.querySelector('[data-covers-canvas]')
+  if (!viewport.value || !panel) return 0
+  const a = viewport.value.getBoundingClientRect()
+  const b = panel.getBoundingClientRect()
+  return b.left < a.right && b.right > a.left && b.top > a.top && b.top < a.bottom ? a.bottom - b.top : 0
+}
 function focus(id: string | undefined, always = false) {
   const n = props.layout.persons.find((p) => p.id === id)
   if (!n) return false
-  if (always || !shows(n.x, n.y, CARD_W, CARD_H)) centerOn(n.x + CARD_W / 2, n.y + CARD_H / 2, Math.max(k.value, 0.8))
+  const hidden = covered()
+  if (always || !shows(n.x, n.y, CARD_W, CARD_H, hidden)) centerOn(n.x + CARD_W / 2, n.y + CARD_H / 2, Math.max(k.value, 0.8), hidden)
   return true
 }
 
@@ -74,7 +83,8 @@ watch(() => props.layout, async () => {
   fitAll()
   if (k.value < 0.55) focus(props.selected ?? props.tree.root ?? props.layout.persons[0]?.id, true)
 }, { immediate: true })
-watch(() => props.selected, (id) => focus(id))
+// After the render: the person's panel that opens with the selection is then in place.
+watch(() => props.selected, async (id) => { await nextTick(); focus(id) })
 watch(() => view.focus, (req) => { if (req) focus(req.id, true) })
 
 /** The card the view starts from, and how it is named on the card: the selection, or the root when a tool works from it. */

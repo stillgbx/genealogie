@@ -112,19 +112,22 @@ export function usePanZoom(viewport: Ref<HTMLElement | null>, limits: { min?: nu
     const scale = Math.max(min, Math.min(maxScale, room(el.clientWidth) / Math.max(width, 1), room(el.clientHeight) / Math.max(height, 1)))
     set({ k: scale, x: el.clientWidth / 2 - (left + width / 2) * scale, y: el.clientHeight / 2 - (top + height / 2) * scale })
   }
-  /** Brings a point of the surface to the centre of the viewport, at the current or the given scale. */
-  function centerOn(cx: number, cy: number, scale = k.value) {
+  /**
+   * Brings a point of the surface to the centre of the viewport, at the current or the given scale.
+   * `covered`: pixels at the bottom of the viewport hidden by something laid over it.
+   */
+  function centerOn(cx: number, cy: number, scale = k.value, covered = 0) {
     const el = viewport.value
     if (!el) return
-    set({ k: scale, x: el.clientWidth / 2 - cx * scale, y: el.clientHeight / 2 - cy * scale })
+    set({ k: scale, x: el.clientWidth / 2 - cx * scale, y: (el.clientHeight - covered) / 2 - cy * scale })
   }
-  /** Whether a rectangle of the surface is entirely visible. */
-  function shows(left: number, top: number, width: number, height: number): boolean {
+  /** Whether a rectangle of the surface is entirely visible, above the `covered` bottom pixels. */
+  function shows(left: number, top: number, width: number, height: number, covered = 0): boolean {
     const el = viewport.value
     if (!el) return false
     const sx = left * k.value + x.value
     const sy = top * k.value + y.value
-    return sx >= 0 && sy >= 0 && sx + width * k.value <= el.clientWidth && sy + height * k.value <= el.clientHeight
+    return sx >= 0 && sy >= 0 && sx + width * k.value <= el.clientWidth && sy + height * k.value <= el.clientHeight - covered
   }
 
   return { x, y, k, dragging, zoomBy, fit, fitBox, centerOn, shows }
