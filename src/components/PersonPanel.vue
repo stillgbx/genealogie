@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import BadgeIcon from '@/components/BadgeIcon.vue'
 import PersonCard from '@/components/PersonCard.vue'
 import PlaceMap, { type MapPoint } from '@/components/PlaceMap.vue'
 import { displayName, formatDate, formatPartial, formatPlace, initials } from '@/lib/format'
@@ -103,7 +104,6 @@ function openMap() {
 /** One pill per distinction: what it is (the decoration's name), and when. */
 const distinctions = computed(() => badgesOf(props.person).flatMap((b) => b.events.map((e) => ({
   type: b.type,
-  icon: b.icon,
   label: b.type === 'decoration' && e.detail ? e.detail : t(`event.${b.type}`),
   date: e.date ? formatDate(e.date, locale.value, t) : '',
 }))))
@@ -123,12 +123,11 @@ const inLineage = computed(() => view.lineage === props.person.id)
       <h2>
         {{ heading.given }}<span v-if="heading.others" class="more-given">{{ ' ' + heading.others }}</span><span class="surname">{{ ' ' + heading.surname }}</span>
       </h2>
-      <ul v-if="distinctions.length || person.living" class="distinctions">
+      <ul v-if="distinctions.length" class="distinctions">
         <li v-for="(d, i) in distinctions" :key="i" class="distinction" :class="d.type">
-          <span class="distinction-icon" :class="{ cockade: d.type === 'died-for-france' }" aria-hidden="true">{{ d.icon }}</span>
+          <span class="distinction-icon" :class="{ cockade: d.type === 'died-for-france' }" aria-hidden="true"><BadgeIcon :type="d.type" /></span>
           {{ d.label }}<span v-if="d.date" class="muted"> · {{ d.date }}</span>
         </li>
-        <li v-if="person.living" class="pill">{{ t('person.living') }}</li>
       </ul>
     </header>
 
@@ -344,15 +343,6 @@ h2 {
   line-height: 1;
 }
 .ward .distinction-icon { color: var(--accent); }
-
-.pill {
-  align-self: center;
-  padding: 0 9px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 12px;
-}
 
 .facts {
   display: grid;

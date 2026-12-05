@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useElementSize } from '@vueuse/core'
+import BadgeIcon from '@/components/BadgeIcon.vue'
 import { usePanZoom } from '@/composables/usePanZoom'
 import { displayName, formatDate, initials, lifespan } from '@/lib/format'
 import { badgesOf } from '@/lib/badges'
@@ -224,7 +225,7 @@ const marked = computed(() => {
             <span class="years">{{ c.years }}</span>
           </span>
           <span v-if="c.badges.length" class="badges">
-            <span v-for="b in c.badges" :key="b.type" class="badge" :class="[b.type, { cockade: b.type === 'died-for-france' }]" :title="b.title" role="img" :aria-label="b.title">{{ b.icon }}</span>
+            <span v-for="b in c.badges" :key="b.type" class="badge" :class="[b.type, { cockade: b.type === 'died-for-france' }]" :title="b.title" role="img" :aria-label="b.title"><BadgeIcon :type="b.type" /></span>
           </span>
         </RouterLink>
         <button
