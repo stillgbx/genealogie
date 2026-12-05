@@ -47,6 +47,12 @@ export const usePruneStore = defineStore('prune', () => {
     if (!res?.ok) console.warn('[prune] the pruned links could not be saved on the server')
   }
 
+  /** On signing out: nothing of the tree stays in this browser. */
+  function forget() {
+    local.value = []
+    cuts.value = []
+  }
+
   const hide = (cut: Cut) => save([...cuts.value.filter((c) => cutKey(c) !== cutKey(cut)), cut])
   const restore = (...lift: Cut[]) => {
     const keys = new Set(lift.map(cutKey))
@@ -76,5 +82,5 @@ export const usePruneStore = defineStore('prune', () => {
     return tree && id && tree.persons.some((p) => p.id === id) ? lineageTree(tree, id) : tree ?? null
   })
 
-  return { cuts, backend, editing, load, hide, restore, unverified, pruned, shown, toReveal, filtered }
+  return { cuts, backend, editing, load, forget, hide, restore, unverified, pruned, shown, toReveal, filtered }
 })

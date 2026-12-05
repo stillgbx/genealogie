@@ -5,6 +5,7 @@
     "persons": "{n} personne | {n} personnes",
     "personsShown": "{shown}/{n} personne | {shown}/{n} personnes",
     "generations": "{n} génération | {n} générations",
+    "generationsShown": "{shown}/{n} génération | {shown}/{n} générations",
     "demo": "Données de démonstration",
     "demoHint": "Aucun fichier data/tree.json : l'arbre affiché est fictif.",
     "search": "Rechercher une personne",

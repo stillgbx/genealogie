@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { LOCALE_LABELS, LOCALES } from '@/i18n'
 import { displayName, lifespan } from '@/lib/format'
 import { LAYOUT_DIRECTIONS, LAYOUT_ORDERS } from '@/lib/layout'
+import { clearLayouts } from '@/lib/layoutCache'
 import { searchPersons } from '@/lib/search'
 import { treeStats } from '@/lib/stats'
 import { useSettingsStore } from '@/stores/settings'
@@ -21,6 +22,14 @@ const store = useTreeStore()
 const view = useViewStore()
 const prune = usePruneStore()
 
+/** Signing out also empties what this browser keeps of the tree (layouts, pruned links). */
+async function signOut(e: Event) {
+  const form = e.target as HTMLFormElement
+  prune.forget()
+  await clearLayouts().catch(() => undefined)
+  form.submit()
+}
+
 /** The file's title, else the family of the starting person, else the app's name. */
 const title = computed(() => {
   const tree = store.tree
@@ -32,12 +41,13 @@ const title = computed(() => {
 const stats = computed(() => {
   if (!store.tree) return []
   const s = treeStats(store.tree)
+  // What is drawn out of what the file holds, once filters, cuts or the direct line leave some out.
+  const d = prune.shown ? treeStats(prune.shown) : s
   return [
-    // The persons drawn out of those in the file, once filters, cuts or the direct line leave some out.
-    prune.shown && prune.shown.persons.length < s.persons
-      ? t('app.personsShown', { shown: prune.shown.persons.length, n: s.persons }, s.persons)
-      : t('app.persons', s.persons),
-    s.generations ? t('app.generations', s.generations) : '',
+    d.persons < s.persons ? t('app.personsShown', { shown: d.persons, n: s.persons }, s.persons) : t('app.persons', s.persons),
+    !s.generations ? '' : d.generations < s.generations
+      ? t('app.generationsShown', { shown: d.generations, n: s.generations }, s.generations)
+      : t('app.generations', s.generations),
     s.years ? (s.years.from === s.years.to ? String(s.years.from) : `${s.years.from} – ${s.years.to}`) : '',
   ].filter(Boolean)
 })
@@ -123,7 +133,7 @@ function open(id: string) {
         </select>
       </label>
       <ServerVersion v-if="account" :open="settingsOpen" />
-      <form v-if="account" class="account" method="post" action="/logout">
+      <form v-if="account" class="account" method="post" action="/logout" @submit.prevent="signOut">
         <span>{{ t('settings.signedIn', { name: account }) }}</span>
         <button class="btn">{{ t('settings.signOut') }}</button>
       </form>
