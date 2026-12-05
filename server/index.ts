@@ -7,7 +7,7 @@ import { createHandler } from './app.ts'
 
 // Starts the home server:   npm run build && npm start
 //
-//   PORT=8080            listening port
+//   PORT=8789            listening port
 //   HOST=0.0.0.0         listening address (127.0.0.1 behind a reverse proxy on the same machine)
 //   TRUST_PROXY=1        behind a reverse proxy (HTTPS): trust its X-Forwarded-For / -Proto
 //   USERS_FILE           accounts file, default data/users.json (npm run user)
@@ -32,7 +32,7 @@ const usersFile = resolve(process.env.USERS_FILE ?? join(dataDir, 'users.json'))
 if (!existsSync(usersFile)) console.warn(`[server] no accounts file (${usersFile}): create one with npm run user -- add <name>`)
 
 const handle = createHandler({ distDir, dataDir, usersFile, secret: secret(), trustProxy: process.env.TRUST_PROXY === '1' })
-const port = Number(process.env.PORT ?? 8080)
+const port = Number(process.env.PORT ?? 8789)
 const host = process.env.HOST ?? '0.0.0.0'
 
 createServer((req, res) => {

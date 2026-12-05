@@ -47,14 +47,14 @@ Sans fichier `data/tree.json`, l'application affiche l'arbre fictif de `public/d
 ```sh
 npm run build
 npm run user -- add invite     # demande le mot de passe (8 caractères au moins)
-npm start                      # http://<machine>:8080
+npm start                      # http://<machine>:8789
 ```
 
 - Les comptes sont dans `data/users.json` (mots de passe hachés avec scrypt, jamais versionné). Retirer un compte ou changer son mot de passe ferme aussitôt ses sessions.
 - La session est un cookie signé, valable 30 jours. La clé de signature est créée au premier lancement dans `data/.session-secret` (ou fournie par `SESSION_SECRET`).
 - Seuls `data/tree.json` et `data/media/` sont servis, jamais les comptes ni les sauvegardes.
 - Après cinq échecs de connexion en 15 minutes, une adresse attend 15 minutes.
-- Variables : `PORT` (8080), `HOST` (0.0.0.0), `USERS_FILE`, `SESSION_SECRET`, `TRUST_PROXY=1`.
+- Variables : `PORT` (8789), `HOST` (0.0.0.0), `USERS_FILE`, `SESSION_SECRET`, `TRUST_PROXY=1`.
 - Pour un accès depuis l'extérieur, placer le serveur derrière un reverse proxy en HTTPS (celui du NAS, Caddy…) avec `TRUST_PROXY=1` et `HOST=127.0.0.1` si le proxy tourne sur la même machine : le cookie devient alors `Secure`. En HTTP simple, réserver l'accès au réseau local.
 
 ## Les données
