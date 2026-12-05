@@ -41,13 +41,13 @@ Before calling a change done: `npm run typecheck && npm run lint && npm test`. A
 ## 3. Architecture
 
 - `src/model/schema.ts`: the tree format (zod) and `parseTree`, which also checks references, duplicate ids and ancestry cycles. The single source of truth for the format; scripts import it directly (Node strips the types, so the file uses erasable TypeScript only).
-- `src/lib/layout.ts`: positions computed by ELK (layered) on a graph where unions are nodes: partner → union → child. Blended families need no special case.
+- `src/lib/layout.ts`: positions computed by ELK (layered) on a graph where unions are nodes: partner → union → child. Blended families need no special case. In the browser ELK runs in a web worker; `src/lib/layoutCache.ts` keeps the last layouts in IndexedDB (bump `LAYOUT_VERSION` when a change moves the cards). `TreeCanvas` renders only the cards and links near the screen.
 - `src/lib/relations.ts`: parents, unions, children and siblings of a person, derived from the unions.
 - `src/components/TreeCanvas.vue` + `src/composables/usePanZoom.ts`: an HTML layer (cards are links) over an SVG of edges, moved by one CSS transform.
 - `src/components/PersonPanel.vue`: the detail of a person, addressed by the route `/person/:id`.
 - `src/stores/tree.ts`: loads `/data/tree.json` (served by the dev server only, see `vite.config.ts`), else the demo tree.
 - `src/lib/lineage.ts` + `src/stores/view.ts`: the direct-line view, the paternal/maternal sides, Sosa numbers.
-- `src/lib/prune.ts` + `src/stores/prune.ts`: pruning, the links each reader hides (a cut is a person and a union); what they part from the root is hidden from the canvas, the map and the search. Kept per account in `data/prefs/` through `/api/prefs` (`server/prefs.ts`), in localStorage without the home server.
+- `src/lib/prune.ts` + `src/stores/prune.ts`: pruning, the links each reader hides (a cut is a person and a union); what they part from the root is hidden from the canvas, the map and the search. `unverifiedPersons` + `withoutPersons` drive the "Unverified" switch (other people's trees; family memory does not count). Cuts are kept per account in `data/prefs/` through `/api/prefs` (`server/prefs.ts`), in localStorage without the home server.
 - `src/lib/geo.ts`, `src/components/PlaceMap.vue`, `PlacesView.vue`: the maps. The basemap (`world-atlas`) is bundled and drawn in SVG with the theme's colours; nothing is fetched from a map service.
 - `server/`: the home server (Node `http`, no framework). Accounts in `data/users.json` (scrypt), sessions as signed cookies; it serves `data/tree.json` and `data/media/` only. Files there are erasable TypeScript run by Node directly.
 - `server/supervisor.ts`, `server/system.ts`, `src/components/ServerVersion.vue`: the running commit and the update from the app. The server asks its supervisor over IPC; the supervisor fetches, fast-forwards, builds, restarts, rolls back on failure, and writes its progress to `.state/update-status.json`.

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PersonPanel from '@/components/PersonPanel.vue'
 import PlacesView from '@/components/PlacesView.vue'
 import TreeCanvas from '@/components/TreeCanvas.vue'
-import { layoutTree, type TreeLayout } from '@/lib/layout'
-import { lineageTree } from '@/lib/lineage'
+import type { TreeLayout } from '@/lib/layout'
+import { cachedLayout } from '@/lib/layoutCache'
 import { displayName } from '@/lib/format'
 import { usePruneStore } from '@/stores/prune'
 import { useSettingsStore } from '@/stores/settings'
@@ -19,23 +19,20 @@ const view = useViewStore()
 const settings = useSettingsStore()
 const prune = usePruneStore()
 
-/**
- * The tree as drawn, on the canvas and the map: pruned by the reader (never the hidden persons),
- * whole or the direct line of one person. Nothing until the pruned links are known: no flash of
- * the whole tree.
- */
+/** The tree as drawn (prune store), and the traces of the cuts. */
+const shown = computed(() => prune.shown)
 const pruned = computed(() => (prune.backend ? prune.pruned : null))
-const shown = computed(() => {
-  const tree = pruned.value?.tree
-  const id = view.lineage
-  return tree && id && tree.persons.some((p) => p.id === id) ? lineageTree(tree, id) : tree ?? null
-})
 const layout = shallowRef<TreeLayout | null>(null)
 const options = computed(() => ({ order: settings.layoutOrder, direction: settings.layoutDirection }))
+/** A layout is being computed (in a web worker: the page stays usable). */
+const computing = ref(false)
 watch([shown, options], async ([tree, opts]) => {
-  const next = tree ? await layoutTree(tree, opts) : null
+  computing.value = true
+  const next = tree ? await cachedLayout(tree, opts) : null
   // A slower layout of an earlier tree or choice must not replace the one of the latest.
-  if (tree === shown.value && opts === options.value) layout.value = next
+  if (tree !== shown.value || opts !== options.value) return
+  layout.value = next
+  computing.value = false
 }, { immediate: true })
 
 const person = computed(() => (props.id ? store.persons.get(props.id) : undefined))
@@ -51,10 +48,17 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
       <div v-if="shown" class="stage">
         <PlacesView v-if="view.mode === 'map'" :tree="shown" :selected="person?.id" />
         <TreeCanvas v-else :tree="shown" :layout="layout" :selected="person?.id" :stubs="pruned?.stubs ?? []" />
-        <p v-if="person && reveal.length" class="pruned-note" role="status">
-          {{ t('prune.hiddenPerson', { name: displayName(person, t('person.unknown')) }) }}
-          <button type="button" class="link" @click="prune.restore(...reveal)">{{ t('prune.reveal') }}</button>
-        </p>
+        <div class="notes">
+          <p v-if="computing" class="note muted" role="status">{{ t('tree.computing') }}</p>
+          <p v-if="person && prune.filtered(person.id)" class="note" role="status">
+            {{ t('tree.unverifiedPerson', { name: displayName(person, t('person.unknown')) }) }}
+            <button type="button" class="link" @click="view.unverified = true">{{ t('tree.showUnverified') }}</button>
+          </p>
+          <p v-else-if="person && reveal.length" class="note" role="status">
+            {{ t('prune.hiddenPerson', { name: displayName(person, t('person.unknown')) }) }}
+            <button type="button" class="link" @click="prune.restore(...reveal)">{{ t('prune.reveal') }}</button>
+          </p>
+        </div>
       </div>
       <PersonPanel v-if="person" :key="person.id" :tree="store.tree" :person="person" />
     </template>
@@ -64,7 +68,7 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
         <li v-for="issue in store.issues" :key="issue"><code>{{ issue }}</code></li>
       </ul>
     </div>
-    <p v-else class="state">{{ t('app.loading') }}</p>
+    <p v-else class="state">{{ store.tree ? t('tree.computing') : t('app.loading') }}</p>
   </main>
 </template>
 
@@ -83,14 +87,26 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
   min-width: 0;
   min-height: 0;
 }
-.pruned-note {
+/* Notes over the canvas, at the top: the layout under way, a person opened that the view leaves out. */
+.notes {
   position: absolute;
   top: 12px;
   left: 50%;
   z-index: 2;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.note {
+  display: flex;
   align-items: center;
   gap: 10px;
+  width: max-content;
+  max-width: 100%;
   margin: 0;
   padding: 4px 12px;
   border: 1px solid var(--border);
@@ -98,9 +114,9 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
   background: var(--surface);
   font-size: 13px;
   box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
-  width: max-content;
-  max-width: calc(100% - 24px);
-  transform: translateX(-50%);
+  pointer-events: auto;
+
+  &.muted { color: var(--muted); }
 }
 .link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
 </style>

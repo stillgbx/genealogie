@@ -33,7 +33,10 @@ const stats = computed(() => {
   if (!store.tree) return []
   const s = treeStats(store.tree)
   return [
-    t('app.persons', s.persons),
+    // The persons drawn out of those in the file, once filters, cuts or the direct line leave some out.
+    prune.shown && prune.shown.persons.length < s.persons
+      ? t('app.personsShown', { shown: prune.shown.persons.length, n: s.persons }, s.persons)
+      : t('app.persons', s.persons),
     s.generations ? t('app.generations', s.generations) : '',
     s.years ? (s.years.from === s.years.to ? String(s.years.from) : `${s.years.from} – ${s.years.to}`) : '',
   ].filter(Boolean)

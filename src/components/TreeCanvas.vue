@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useElementSize } from '@vueuse/core'
 import { usePanZoom } from '@/composables/usePanZoom'
 import { displayName, formatDate, initials, lifespan } from '@/lib/format'
 import { badgesOf } from '@/lib/badges'
@@ -20,6 +21,31 @@ const settings = useSettingsStore()
 
 const viewport = ref<HTMLElement | null>(null)
 const { x, y, k, dragging, zoomBy, fit, centerOn, shows } = usePanZoom(viewport)
+const { width: vw, height: vh } = useElementSize(viewport)
+
+// Only what is on screen, or next to it, is in the page: a large tree has hundreds of cards and
+// links, and moving them all made panning slow. The area is counted in cells, so the lists change
+// only when the view crosses one.
+const CELL = 400
+const area = computed(() => {
+  const cell = (v: number) => Math.floor(v / CELL)
+  return [cell(-x.value / k.value) - 1, cell(-y.value / k.value) - 1, cell((vw.value - x.value) / k.value) + 1, cell((vh.value - y.value) / k.value) + 1].join(',')
+})
+const inArea = computed(() => {
+  const [l = 0, t = 0, r = 0, b = 0] = area.value.split(',').map(Number)
+  return (x0: number, y0: number, x1 = x0, y1 = y0) => x1 >= l * CELL && x0 <= (r + 1) * CELL && y1 >= t * CELL && y0 <= (b + 1) * CELL
+})
+/** The box around each link, to tell whether it crosses the area. */
+const boxes = computed(() => new Map(props.layout.edges.map((e) => {
+  const n = e.d.match(/-?[\d.]+/g)?.map(Number) ?? []
+  const xs = n.filter((_, i) => i % 2 === 0)
+  const ys = n.filter((_, i) => i % 2 === 1)
+  return [e.id, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as const]
+})))
+const onScreen = (id: string) => {
+  const box = boxes.value.get(id)
+  return !!box && inArea.value(...box)
+}
 
 const persons = computed(() => new Map(props.tree.persons.map((p) => [p.id, p])))
 const unions = computed(() => new Map(props.tree.unions.map((u) => [u.id, u])))
@@ -131,6 +157,12 @@ const traces = computed(() => {
   }))
 })
 
+const shownCards = computed(() => cards.value.filter((c) => inArea.value(c.x, c.y, c.x + CARD_W, c.y + CARD_H)))
+const shownEdges = computed(() => edges.value.filter((e) => onScreen(e.id)))
+const shownMarkers = computed(() => markers.value.filter((m) => inArea.value(m.x, m.y)))
+const shownEyes = computed(() => eyes.value.filter((e) => onScreen(e.id)))
+const shownTraces = computed(() => traces.value.filter((t) => inArea.value(t.x, t.y)))
+
 function fitAll() { fit(props.layout.width, props.layout.height) }
 /** The bottom of the canvas hidden by a panel laid over it (the person's, on a small screen); 0 beside it. */
 function covered(): number {
@@ -172,15 +204,15 @@ const marked = computed(() => {
     <div ref="viewport" class="viewport" :class="{ dragging }" tabindex="0" role="group" :aria-label="t('tree.label')">
       <div class="world" :style="{ transform: `translate(${x}px, ${y}px) scale(${k})`, width: `${layout.width}px`, height: `${layout.height}px`, '--k': k }">
         <svg class="edges" :width="layout.width" :height="layout.height" aria-hidden="true">
-          <path v-for="e in edges" :key="e.id" :d="e.d" :class="[e.kind, e.side && `side-${e.side}`, { hot: e.id === hot }]" />
-          <path v-for="s in traces" :key="s.key" :d="s.d" class="trace" />
+          <path v-for="e in shownEdges" :key="e.id" :d="e.d" :class="[e.kind, e.side && `side-${e.side}`, { hot: e.id === hot }]" />
+          <path v-for="s in shownTraces" :key="s.key" :d="s.d" class="trace" />
           <template v-if="prune.editing">
-            <path v-for="e in layout.edges" :key="e.id" :d="e.d" class="hit" @pointerenter="hot = e.id" @pointerleave="hot = null" />
+            <path v-for="e in shownEdges" :key="e.id" :d="e.d" class="hit" @pointerenter="hot = e.id" @pointerleave="hot = null" />
           </template>
         </svg>
-        <span v-for="m in markers" :key="m.id" class="union" :class="{ ended: m.ended }" :style="{ left: `${m.x}px`, top: `${m.y}px` }" :title="m.label" />
+        <span v-for="m in shownMarkers" :key="m.id" class="union" :class="{ ended: m.ended }" :style="{ left: `${m.x}px`, top: `${m.y}px` }" :title="m.label" />
         <RouterLink
-          v-for="c in cards" :key="c.id" class="card" :class="[`sex-${c.person.sex ?? 'X'}`, c.side && `side-${c.side}`, { selected: c.id === selected, marked: c.id === marked?.id }]"
+          v-for="c in shownCards" :key="c.id" class="card" :class="[`sex-${c.person.sex ?? 'X'}`, c.side && `side-${c.side}`, { selected: c.id === selected, marked: c.id === marked?.id, unverified: prune.unverified.has(c.id) }]"
           :to="{ name: 'person', params: { id: c.id } }" draggable="false"
           :aria-current="c.id === selected ? 'true' : undefined"
           :style="{ left: `${c.x}px`, top: `${c.y}px`, width: `${CARD_W}px`, height: `${CARD_H}px` }"
@@ -196,13 +228,13 @@ const marked = computed(() => {
           </span>
         </RouterLink>
         <button
-          v-for="e in eyes" :key="e.id" type="button" class="eye" :class="{ hot: e.id === hot }" :style="{ left: `${e.x}px`, top: `${e.y}px` }"
+          v-for="e in shownEyes" :key="e.id" type="button" class="eye" :class="{ hot: e.id === hot }" :style="{ left: `${e.x}px`, top: `${e.y}px` }"
           :title="e.label" :aria-label="e.label" @click="prune.hide(e.cut)" @pointerenter="hot = e.id" @pointerleave="hot = null"
         >
           <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
         </button>
         <button
-          v-for="s in traces" :key="s.key" type="button" class="restore" :style="{ left: `${s.x}px`, top: `${s.y}px` }"
+          v-for="s in shownTraces" :key="s.key" type="button" class="restore" :style="{ left: `${s.x}px`, top: `${s.y}px` }"
           :title="s.label" :aria-label="s.label" @click="prune.restore(s.stub)"
         >
           <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6" /><path d="M9.9 14.1a3 3 0 0 1 4.2-4.2" /><path d="M3 3l18 18" /></svg><span v-if="s.stub.hidden">+{{ s.stub.hidden }}</span>
@@ -231,6 +263,9 @@ const marked = computed(() => {
       <div class="toolbar-group">
         <button type="button" class="tool" :aria-pressed="prune.editing" :title="t('tree.prune')" @click="prune.editing = !prune.editing">
           <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.pruneShort') }}</span><span class="label-tiny">{{ t('tree.pruneTiny') }}</span>
+        </button>
+        <button type="button" class="tool" :aria-pressed="view.unverified" :title="t('tree.unverified')" @click="view.unverified = !view.unverified">
+          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.unverifiedShort') }}</span><span class="label-tiny">{{ t('tree.unverifiedTiny') }}</span>
         </button>
         <button
           type="button" class="tool" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
@@ -389,6 +424,8 @@ const marked = computed(() => {
     box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 28%, transparent), 0 8px 22px rgb(0 0 0 / 30%);
   }
   &.selected { background: color-mix(in oklab, var(--accent) 14%, var(--surface)); }
+  /* Known only from other people's trees: a dashed outline, at a glance. */
+  &.unverified { border-style: dashed; border-color: var(--muted); }
 }
 
 .mark {

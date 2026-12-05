@@ -133,3 +133,25 @@ export function cutsToReveal(tree: Tree, cuts: Cut[], person: string): Cut[] {
   }
   return out
 }
+
+/**
+ * The persons known only from unverified sources such as other people's online trees: every source
+ * of their facts and of their filiation is `unverified`, and none is family memory (the close
+ * family is known that way). A person with no source at all is not counted.
+ */
+export function unverifiedPersons(tree: Tree): Set<string> {
+  const byId = new Map(tree.sources.map((s) => [s.id, s]))
+  const filiation = new Map<string, string[]>()
+  for (const u of tree.unions) for (const c of u.children) filiation.set(c.person, [...(filiation.get(c.person) ?? []), ...c.sources])
+  return new Set(tree.persons.filter((p) => {
+    const ids = [...p.events.flatMap((e) => e.sources), ...p.notes.flatMap((n) => n.sources), ...(filiation.get(p.id) ?? [])]
+    return ids.length > 0 && ids.every((id) => byId.get(id)?.confidence === 'unverified' && byId.get(id)?.type !== 'family')
+  }).map((p) => p.id))
+}
+
+/** The tree without these persons and what was joined to the root only through them. */
+export function withoutPersons(tree: Tree, ids: Set<string>): Tree {
+  if (!ids.size) return tree
+  const cuts = tree.unions.flatMap((u) => [...u.partners, ...u.children.map((c) => c.person)].filter((p) => ids.has(p)).map((person) => ({ person, union: u.id })))
+  return pruneTree(tree, cuts).tree
+}

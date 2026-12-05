@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import demo from '../../public/demo/tree.json'
 import { parseTree, type Tree } from '@/model/schema'
-import { cutsToReveal, pruneTree } from './prune'
+import { cutsToReveal, pruneTree, unverifiedPersons, withoutPersons } from './prune'
 
 const tree = parseTree(demo).tree as Tree
 const ids = (t: Tree) => t.persons.map((p) => p.id).sort()
@@ -47,5 +47,24 @@ describe('prune', () => {
     expect(cutsToReveal(tree, cuts, 'leonie')).toEqual([cuts[0]])
     expect(cutsToReveal(tree, cuts, 'camille')).toEqual([cuts[1]])
     expect(cutsToReveal(tree, cuts, 'claire')).toEqual([])
+  })
+
+  it('finds the persons known only from unverified sources, and drops what hangs from them', () => {
+    // Auguste's birth and filiation rest only on someone else's tree; Léonie has no source at all.
+    const shaky: Tree = {
+      ...tree,
+      sources: [...tree.sources, { id: 's-online', type: 'online-tree', title: 'Arbre en ligne (exemple)', confidence: 'unverified' }],
+      persons: tree.persons.map((p) => (p.id === 'auguste' ? { ...p, events: [{ type: 'birth', sources: ['s-online'] }], notes: [] }
+        : p.id === 'leonie' ? { ...p, events: [], notes: [] } : p)),
+    }
+    expect(unverifiedPersons(shaky).has('auguste')).toBe(true)
+    expect(unverifiedPersons(shaky).has('leonie')).toBe(false)
+    // Family memory is not counted as unverified: only the demo's branch from an online tree is.
+    expect([...unverifiedPersons(tree)].sort()).toEqual(['anatole', 'sophie'])
+    const kept = ids(withoutPersons(shaky, unverifiedPersons(shaky)))
+    // Léonie stays: still the mother of Marcel, who is joined to the root.
+    expect(kept).not.toContain('auguste')
+    expect(kept).toContain('leonie')
+    expect(kept).toContain('marcel')
   })
 })

@@ -1,4 +1,4 @@
-import type { ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk-api'
+import type { ELK, ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk-api'
 import type { Tree } from '@/model/schema'
 
 // Positions of the tree, computed by ELK's layered algorithm on a graph where UNIONS ARE NODES:
@@ -106,9 +106,27 @@ export interface LayoutOptions {
   direction: LayoutDirection
 }
 
+/** Bump when a change here moves the cards: the layouts kept by the browser (layoutCache.ts) are then dropped. */
+export const LAYOUT_VERSION = 1
+
+let running: ELK | null = null
+/**
+ * The layout engine, loaded on demand. In the browser it runs in a web worker: a large tree takes
+ * seconds and the page must stay responsive. A new layout stops the one still running (its result
+ * would be dropped anyway). Without workers (the tests) it runs in-process.
+ */
+async function engine(): Promise<ELK> {
+  if (typeof Worker === 'undefined') {
+    const { default: Bundled } = await import('elkjs/lib/elk.bundled.js')
+    return new Bundled()
+  }
+  const [{ default: Api }, { default: ElkWorker }] = await Promise.all([import('elkjs/lib/elk-api.js'), import('elkjs/lib/elk-worker.min.js?worker')])
+  running?.terminateWorker()
+  running = new Api({ workerFactory: () => new ElkWorker() })
+  return running
+}
+
 export async function layoutTree(tree: Tree, options: LayoutOptions = { order: 'compact', direction: 'down' }): Promise<TreeLayout> {
-  // The bundled build runs the algorithm in-process (no web worker to host), and is loaded on demand.
-  const { default: ELK } = await import('elkjs/lib/elk.bundled.js')
 
   const ended = new Map(tree.unions.map((u) => [u.id, isEnded(u)]))
   const ends = new Map<string, { kind: EdgeKind; person: string; union: string }>()
@@ -150,7 +168,12 @@ export async function layoutTree(tree: Tree, options: LayoutOptions = { order: '
     children: order.map((id) => (id.startsWith('p:') ? { id, width: CARD_W, height: CARD_H } : { id, width: UNION_SIZE, height: UNION_SIZE })),
     edges,
   }
-  const out = await new ELK().layout(graph)
+  const elk = await engine()
+  const out = await elk.layout(graph)
+  if (elk === running) {
+    elk.terminateWorker()
+    running = null
+  }
 
   const layout: TreeLayout = { width: out.width ?? 0, height: out.height ?? 0, persons: [], unions: [], edges: [] }
   for (const n of out.children ?? []) {

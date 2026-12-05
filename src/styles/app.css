@@ -181,6 +181,13 @@ a { color: var(--accent); }
 
 .label-tiny { display: none; }
 
+/* The tree and the map size their toolbar by their own width: beside an open panel, the short labels. */
+.tree-canvas, .places-view { container-type: inline-size; }
+@container (width < 720px) {
+  .tool .label { display: none; }
+  .tool .label-tiny { display: inline; font-size: 14px; }
+}
+
 /* A small screen, upright or on its side: the toolbar leaves the canvas and docks below it, one
    opaque bar (two rows if it must), icons only, the switches under a one-word label. */
 @media (width < 760px), (height < 500px) {

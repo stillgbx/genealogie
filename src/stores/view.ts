@@ -16,8 +16,10 @@ export const useViewStore = defineStore('view', () => {
   const mode = useLocalStorage<'tree' | 'map'>('genealogie.mode', 'tree')
   /** Colour the paternal and maternal ancestors of the selected person. */
   const sides = useLocalStorage('genealogie.sides', false)
+  /** Show the persons known only from unverified sources (other people's online trees). */
+  const unverified = useLocalStorage('genealogie.unverified', true)
   /** The last request to bring a person into view, on the tree or on the map (from the person panel). */
   const focus = ref<{ id: string; at: number } | null>(null)
   const centerOn = (id: string) => { focus.value = { id, at: Date.now() } }
-  return { lineageOn, anchor, lineage, toggleLineage, mode, sides, focus, centerOn }
+  return { lineageOn, anchor, lineage, toggleLineage, mode, sides, unverified, focus, centerOn }
 })

@@ -95,6 +95,14 @@
     {
       "id": "camille", "sex": "F", "given": ["Camille"], "surname": "Démo", "living": true, "hidden": true,
       "events": [{ "type": "birth", "date": { "value": "1977" }, "sources": ["s-famille"] }]
+    },
+    {
+      "id": "anatole", "sex": "M", "given": ["Anatole"], "surname": "Hypothèse",
+      "events": [{ "type": "birth", "date": { "value": "1935", "qualifier": "about" }, "sources": ["s-arbre-en-ligne"] }]
+    },
+    {
+      "id": "sophie", "sex": "F", "given": ["Sophie"], "surname": "Hypothèse", "living": true,
+      "events": [{ "type": "birth", "date": { "value": "1965" }, "sources": ["s-arbre-en-ligne"] }]
     }
   ],
   "unions": [
@@ -138,6 +146,11 @@
       "id": "u-julien-camille", "type": "pacs", "partners": ["julien", "camille"],
       "events": [{ "type": "pacs", "date": { "value": "2004" }, "sources": ["s-famille"] }],
       "children": []
+    },
+    {
+      "id": "u-helene-anatole", "type": "marriage", "partners": ["helene", "anatole"],
+      "events": [{ "type": "marriage", "date": { "value": "1962" }, "sources": ["s-arbre-en-ligne"] }],
+      "children": [{ "person": "sophie", "sources": ["s-arbre-en-ligne"] }]
     }
   ],
   "sources": [
@@ -169,6 +182,10 @@
     {
       "id": "s-famille", "type": "family", "title": "Mémoire familiale", "confidence": "unverified",
       "note": "À confirmer par un acte."
+    },
+    {
+      "id": "s-arbre-en-ligne", "type": "online-tree", "title": "Arbre d'un autre généalogiste (exemple)", "confidence": "unverified",
+      "url": "https://example.org/arbre/hypothese", "accessed": "2026-11-30", "note": "Non vérifié : aucun acte consulté."
     }
   ],
   "media": []
