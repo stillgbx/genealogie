@@ -293,16 +293,29 @@ h2 {
   &[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
 }
 
+/* A story: a quotation, opened by a large quotation mark rather than a coloured edge. */
 .note {
+  position: relative;
   margin: 18px 0 0;
-  padding: 14px 16px;
+  padding: 14px 16px 14px 44px;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
   border-radius: var(--radius);
   background: var(--surface-2);
   font-family: var(--font-title);
   font-style: italic;
   line-height: 1.55;
+
+  &::before {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    color: color-mix(in oklab, var(--accent) 70%, transparent);
+    font-family: var(--font-title);
+    font-size: 40px;
+    font-style: normal;
+    line-height: 1;
+    content: '“';
+  }
 
   h4 { margin: 0 0 4px; font-style: normal; }
   p { margin: 0; }
