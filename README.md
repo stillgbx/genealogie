@@ -120,7 +120,7 @@ L'arbre réel est un fichier JSON unique, `data/tree.json`, accompagné de `data
 
 | Bloc | Contenu |
 | --- | --- |
-| `persons` | identité, événements (naissance, décès, profession, mort pour la France, décoration, pupille de la Nation…), récits, médias |
+| `persons` | identité, événements (naissance, décès, profession, mort pour la France, décoration, pupille de la Nation…), récits, médias ; `hidden: true` retire la personne de l'arbre, des cartes et de la recherche et la range dans « Autres unions » sur la fiche de ses partenaires |
 | `unions` | un ou deux partenaires, type (mariage, PACS, union libre), événements, enfants avec la nature du lien |
 | `sources` | type, titre, dépôt, cote, URL, date de consultation, niveau de confiance, transcription |
 | `media` | fichiers de `data/media/` |

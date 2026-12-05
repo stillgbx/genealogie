@@ -30,6 +30,9 @@ const { offset, dragging } = useSwipeToClose(sheet, () => {
 const sheetStyle = computed(() => (closing.value ? { transform: 'translateY(100%)' } : offset.value ? { transform: `translateY(${offset.value}px)` } : undefined))
 
 const relations = computed(() => relationsOf(props.tree, props.person.id))
+/** Unions with a hidden partner go to a discreet section of their own, folded. */
+const unions = computed(() => relations.value.unions.filter((u) => !u.partner?.hidden))
+const otherUnions = computed(() => relations.value.unions.filter((u) => u.partner?.hidden))
 
 /** Where the person stands from the root of the tree: "Grandmother · paternal side · Sosa 5". */
 const KIN = ['root', 'parent', 'grand', 'great', 'great2'] as const
@@ -156,7 +159,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
       </figcaption>
     </figure>
 
-    <div class="actions">
+    <div v-if="!person.hidden" class="actions">
       <button type="button" class="action primary" @click="view.centerOn(person.id)">{{ view.mode === 'map' ? t('person.centerMap') : t('person.center') }}</button>
       <button type="button" class="action" :aria-pressed="inLineage" @click="view.lineage = inLineage ? null : person.id">
         {{ inLineage ? t('tree.showAll') : t('person.lineage') }}
@@ -180,11 +183,14 @@ const inLineage = computed(() => view.lineage === props.person.id)
       </div>
     </section>
 
-    <!-- One section for all the unions, the present one first (lib/relations.ts). Each is a block:
-         what the union is and when, the partner, then their children, set in. -->
-    <section v-if="relations.unions.length">
-      <h3>{{ t('person.unions') }}</h3>
-      <div v-for="u in relations.unions" :key="u.union.id" class="union">
+    <!-- One section for the unions, the present one first (lib/relations.ts), then the unions with a
+         hidden partner, folded. Each is a block: what the union is and when, the partner, then
+         their children, set in. -->
+    <template v-for="group in [{ list: unions, other: false }, { list: otherUnions, other: true }]" :key="String(group.other)">
+    <component :is="group.other ? 'details' : 'section'" v-if="group.list.length" :class="{ 'other-unions': group.other }">
+      <summary v-if="group.other">{{ t('person.otherUnions', { n: group.list.length }) }}</summary>
+      <h3 v-else>{{ t('person.unions') }}</h3>
+      <div v-for="u in group.list" :key="u.union.id" class="union">
         <ul v-if="u.union.events.length || unrecorded(u.union)" class="union-events">
           <li v-if="unrecorded(u.union)">{{ t(`union.${u.union.type}`) }}</li>
           <li v-for="(e, i) in u.union.events" :key="i">
@@ -203,7 +209,8 @@ const inLineage = computed(() => view.lineage === props.person.id)
           </div>
         </div>
       </div>
-    </section>
+    </component>
+    </template>
 
     <section v-if="relations.siblings.length">
       <h3>{{ t('person.siblings') }}</h3>
@@ -437,6 +444,19 @@ p { margin: 2px 0; }
   border-top: 1px solid var(--border);
 }
 .offspring { padding-left: 22px; }
+
+/* Unions with a hidden partner: folded under a quiet line, opened on demand. */
+.other-unions {
+  margin-top: 24px;
+  font-size: 14px;
+
+  > summary {
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  > summary + .union { margin-top: 10px; }
+}
 
 /* What the union is and when, above the partner: "Mariage : 19 août 2023 · Divorce : 1970". */
 .union-events {

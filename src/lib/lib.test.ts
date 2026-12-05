@@ -5,8 +5,8 @@ import fr from '@/i18n/locales/fr.json'
 import { zoomAround } from '@/composables/usePanZoom'
 import { parseTree, type Tree } from '@/model/schema'
 import { displayName, formatDate, formatPartial, initials, lifespan } from './format'
-import { CARD_H, CARD_W, canvasTree, familyOrder, layoutTree } from './layout'
-import { relationsOf } from './relations'
+import { CARD_H, CARD_W, familyOrder, layoutTree } from './layout'
+import { relationsOf, visibleTree } from './relations'
 import { searchPersons } from './search'
 
 const tree = parseTree(demo).tree as Tree
@@ -86,19 +86,26 @@ describe('searchPersons', () => {
 })
 
 describe('layoutTree', () => {
-  it('leaves a childless PACS and a partner tied by it alone off the canvas', () => {
-    const shown = canvasTree(tree)
+  it('leaves a hidden person and their childless union off the canvas', () => {
+    const shown = visibleTree(tree)
     expect(shown.unions.map((u) => u.id)).not.toContain('u-julien-camille')
     expect(shown.unions.map((u) => u.id)).toContain('u-claire-marc')
     expect(shown.persons.map((p) => p.id)).toContain('julien')
     expect(shown.persons.map((p) => p.id)).not.toContain('camille')
   })
 
-  it('treats a childless cohabitation like a childless PACS', () => {
-    const t = parseTree({ version: 1, persons: [{ id: 'a' }, { id: 'b' }], unions: [{ id: 'u', type: 'cohabitation', partners: ['a', 'b'] }] }).tree as Tree
-    const shown = canvasTree(t)
-    expect(shown.unions).toEqual([])
-    expect(shown.persons).toEqual([])
+  it('shows a childless PACS whose partners are not hidden', () => {
+    const t = parseTree({ version: 1, persons: [{ id: 'a' }, { id: 'b' }], unions: [{ id: 'u', type: 'pacs', partners: ['a', 'b'] }] }).tree as Tree
+    expect(visibleTree(t)).toBe(t)
+  })
+
+  it('keeps the union of a hidden partner for its children, as a single-parent one', () => {
+    const t = parseTree({
+      version: 1,
+      persons: [{ id: 'a' }, { id: 'b', hidden: true }, { id: 'c' }],
+      unions: [{ id: 'u', partners: ['a', 'b'], children: [{ person: 'c' }] }],
+    }).tree as Tree
+    expect(visibleTree(t).unions).toEqual([expect.objectContaining({ id: 'u', partners: ['a'] })])
   })
 
   it('orders the rows by families, the current partner beside, the root line last of its siblings', () => {
@@ -116,9 +123,9 @@ describe('layoutTree', () => {
   })
 
   it('lays out compact and from left to right too', async () => {
-    const shown = canvasTree(tree)
+    const shown = visibleTree(tree)
     for (const order of ['families', 'compact'] as const) {
-      const layout = await layoutTree(tree, { order, direction: 'right' })
+      const layout = await layoutTree(shown, { order, direction: 'right' })
       expect(layout.persons).toHaveLength(shown.persons.length)
       // Parents left of their children.
       const x = new Map(layout.persons.map((p) => [p.id, p.x]))
@@ -127,8 +134,8 @@ describe('layoutTree', () => {
   })
 
   it('places everyone, parents above their children, without overlap', async () => {
-    const shown = canvasTree(tree)
-    const layout = await layoutTree(tree)
+    const shown = visibleTree(tree)
+    const layout = await layoutTree(shown)
     expect(layout.persons).toHaveLength(shown.persons.length)
     expect(layout.unions).toHaveLength(shown.unions.length)
     const y = new Map(layout.persons.map((p) => [p.id, p.y]))

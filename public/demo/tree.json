@@ -93,7 +93,7 @@
       "events": [{ "type": "birth", "date": { "value": "2003" }, "sources": ["s-famille"] }]
     },
     {
-      "id": "camille", "sex": "F", "given": ["Camille"], "surname": "Démo", "living": true,
+      "id": "camille", "sex": "F", "given": ["Camille"], "surname": "Démo", "living": true, "hidden": true,
       "events": [{ "type": "birth", "date": { "value": "1977" }, "sources": ["s-famille"] }]
     }
   ],

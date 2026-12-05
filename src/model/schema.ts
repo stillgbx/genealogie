@@ -66,6 +66,11 @@ export const personSchema = z.object({
   surname: z.string().default(''),
   /** Marks the person for any future export; hides nothing here, the file is private. */
   living: z.boolean().default(false),
+  /**
+   * Kept off the tree, the maps and the search (a former partner without children, say): the person shows only
+   * on the panel of their partners, under "Other unions", and on their own panel.
+   */
+  hidden: z.boolean().default(false),
   events: z.array(personEventSchema).default([]),
   notes: z.array(noteSchema).default([]),
   media: z.array(z.string()).default([]),

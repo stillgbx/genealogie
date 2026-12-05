@@ -6,6 +6,7 @@ import PlacesView from '@/components/PlacesView.vue'
 import TreeCanvas from '@/components/TreeCanvas.vue'
 import { layoutTree, type TreeLayout } from '@/lib/layout'
 import { lineageTree } from '@/lib/lineage'
+import { visibleTree } from '@/lib/relations'
 import { useSettingsStore } from '@/stores/settings'
 import { useTreeStore } from '@/stores/tree'
 import { useViewStore } from '@/stores/view'
@@ -16,9 +17,10 @@ const store = useTreeStore()
 const view = useViewStore()
 const settings = useSettingsStore()
 
-/** The tree as drawn: whole, or the direct line of one person. */
+/** The tree as drawn, on the canvas and the map: whole, or the direct line of one person; never the hidden persons. */
+const visible = computed(() => (store.tree ? visibleTree(store.tree) : null))
 const shown = computed(() => {
-  const tree = store.tree
+  const tree = visible.value
   return tree && view.lineage && store.persons.has(view.lineage) ? lineageTree(tree, view.lineage) : tree
 })
 const layout = shallowRef<TreeLayout | null>(null)

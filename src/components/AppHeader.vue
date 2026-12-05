@@ -38,7 +38,7 @@ const stats = computed(() => {
 })
 
 const query = ref('')
-const results = computed(() => (store.tree ? searchPersons(store.tree.persons, query.value).slice(0, 8) : []))
+const results = computed(() => (store.tree ? searchPersons(store.tree.persons.filter((p) => !p.hidden), query.value).slice(0, 8) : []))
 /** The signed-in account, when the app is served by the home server (server/); none in dev. */
 const account = ref<string | null>(null)
 const settingsOpen = ref(false)

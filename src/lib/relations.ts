@@ -32,6 +32,22 @@ function orderUnions(unions: Union[], byId: Map<string, Person>): Union[] {
     .map(({ u }) => u)
 }
 
+/**
+ * The tree as the canvas and the maps show it: without the persons marked `hidden`. A union with a
+ * hidden partner stays only for its children, as a single-parent one.
+ */
+export function visibleTree(tree: Tree): Tree {
+  const hidden = new Set(tree.persons.filter((p) => p.hidden).map((p) => p.id))
+  if (!hidden.size) return tree
+  const unions = tree.unions.flatMap((u) => {
+    const partners = u.partners.filter((p) => !hidden.has(p))
+    const children = u.children.filter((c) => !hidden.has(c.person))
+    if (!partners.length || (partners.length < u.partners.length && !children.length)) return []
+    return [partners.length === u.partners.length && children.length === u.children.length ? u : { ...u, partners, children }]
+  })
+  return { ...tree, persons: tree.persons.filter((p) => !hidden.has(p.id)), unions }
+}
+
 /** Everything the tree says about a person's close family, derived from the unions. */
 export function relationsOf(tree: Tree, id: string): Relations {
   const byId = new Map(tree.persons.map((p) => [p.id, p]))

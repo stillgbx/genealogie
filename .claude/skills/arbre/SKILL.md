@@ -32,7 +32,7 @@ Ask for the title, then add people starting from the user and going up. Once the
 - union: `u-<partner id tail>-<partner id tail>`, or `u-<partner id tail>-seul` for a single parent
 - source: `s-<kind>-<what>-<year>`; media: `m-<what>`
 
-**Person**: `given` holds all given names in record order, `usual` the one used if it is not the first, `surname` the BIRTH surname (never a married name). Set `sex` when known. Set `living: true` for anyone not known to be dead and born less than 100 years ago.
+**Person**: `given` holds all given names in record order, `usual` the one used if it is not the first, `surname` the BIRTH surname (never a married name). Set `sex` when known. Set `living: true` for anyone not known to be dead and born less than 100 years ago.  Set `hidden: true` on a partner who should stay off the tree, the maps and the search (a former partner without children, say): they then show only under "Other unions" on their partners' panel.
 
 **Dates** are `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, exactly as precise as the evidence. Uncertainty uses `qualifier` (`about`, `before`, `after`, `between` with `to`), never a made-up day or month.
 

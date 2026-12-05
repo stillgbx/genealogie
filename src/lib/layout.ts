@@ -29,18 +29,6 @@ const startOf = (tree: Tree, u: Tree['unions'][number]) =>
   [...u.events.map((e) => e.date?.value ?? ''), ...u.children.map((c) => birth(tree, c.person))].filter((d) => d && d !== '9999').sort()[0] ?? ''
 
 /**
- * What the canvas draws: a PACS or a cohabitation without children carries no lineage, so it stays
- * on the person's panel only, and so does a partner whom nothing else ties to the tree.
- */
-export function canvasTree(tree: Tree): Tree {
-  const hidden = (u: Tree['unions'][number]) => (u.type === 'pacs' || u.type === 'cohabitation') && u.children.length === 0
-  const unions = tree.unions.filter((u) => !hidden(u))
-  const linked = new Set(unions.flatMap((u) => [...u.partners, ...u.children.map((c) => c.person)]))
-  const dropped = new Set(tree.unions.filter(hidden).flatMap((u) => u.partners).filter((p) => !linked.has(p)))
-  return { ...tree, unions, persons: tree.persons.filter((p) => !dropped.has(p.id)) }
-}
-
-/**
  * The order ELK keeps within each row (persons and unions, as node ids): families stay together.
  * The walk starts from the top ancestors of the root person, father's side first, and goes down:
  * each person, then each of their partners right beside them, their union, and their children from
@@ -118,10 +106,9 @@ export interface LayoutOptions {
   direction: LayoutDirection
 }
 
-export async function layoutTree(full: Tree, options: LayoutOptions = { order: 'compact', direction: 'down' }): Promise<TreeLayout> {
+export async function layoutTree(tree: Tree, options: LayoutOptions = { order: 'compact', direction: 'down' }): Promise<TreeLayout> {
   // The bundled build runs the algorithm in-process (no web worker to host), and is loaded on demand.
   const { default: ELK } = await import('elkjs/lib/elk.bundled.js')
-  const tree = canvasTree(full)
 
   const ended = new Map(tree.unions.map((u) => [u.id, isEnded(u)]))
   const ends = new Map<string, { kind: EdgeKind; person: string; union: string }>()
