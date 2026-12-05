@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import demo from '../../public/demo/tree.json'
 import { parseTree, type Tree } from '@/model/schema'
-import { directLine, lineageTree, sidesOf } from './lineage'
+import { directLine, lineageTree, sidesOf, sosaNumbers, sosaPlace } from './lineage'
 
 const tree = parseTree(demo).tree as Tree
 const sorted = (ids: Iterable<string>) => [...ids].sort()
@@ -34,6 +34,17 @@ describe('lineage', () => {
     // Monique made a daughter of Émile and Jeanne too: her husband's grandparents become hers.
     const cousins: Tree = { ...tree, unions: tree.unions.map((u) => (u.id === 'u-emile-jeanne' ? { ...u, children: [...u.children, { ...u.children[0]!, person: 'monique' }] } : u)) }
     expect(sidesOf(cousins, 'claire').persons.get('emile')).toBe('both')
+  })
+
+  it('numbers the ancestors of a person', () => {
+    const sosa = sosaNumbers(tree, 'claire')
+    expect(Object.fromEntries(sosa)).toEqual({ claire: 1, paul: 2, monique: 3, marcel: 4, suzanne: 5, auguste: 8, leonie: 9, emile: 10, jeanne: 11 })
+    expect(sosaPlace(1)).toEqual({ generation: 0 })
+    expect(sosaPlace(3)).toEqual({ generation: 1 })
+    expect(sosaPlace(5)).toEqual({ generation: 2, side: 'paternal' })
+    expect(sosaPlace(6)).toEqual({ generation: 2, side: 'maternal' })
+    expect(sosaPlace(11)).toEqual({ generation: 3, side: 'paternal' })
+    expect(sosaPlace(12)).toEqual({ generation: 3, side: 'maternal' })
   })
 
   it('has no side for a person without parents', () => {

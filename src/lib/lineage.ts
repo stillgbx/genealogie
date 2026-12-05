@@ -54,21 +54,54 @@ export interface Sides {
 }
 
 /**
- * The paternal and maternal ancestors of a person. The father is the parent recorded as a man,
- * the mother as a woman; failing that, the order of the partners in the union. An ancestor
- * reached through both (cousins who married) is `both`.
+ * The father and the mother of a person, from the union they were born of (biological first). The
+ * father is the parent recorded as a man, the mother as a woman; failing that, the order of the
+ * partners in the union.
+ */
+export function fatherAndMother(tree: Tree, id: string): { father?: string; mother?: string } {
+  const birth = tree.unions.find((u) => u.children.some((c) => c.person === id && c.relation === 'biological'))
+    ?? tree.unions.find((u) => u.children.some((c) => c.person === id))
+  if (!birth) return {}
+  const sex = (pid?: string) => tree.persons.find((p) => p.id === pid)?.sex
+  const [first, second] = birth.partners
+  const father = birth.partners.find((p) => sex(p) === 'M') ?? (sex(first) === 'F' ? second : first)
+  return { father, mother: birth.partners.find((p) => p !== father) }
+}
+
+/**
+ * Sosa-Stradonitz numbers of the ancestors of `root`: the root is 1, the father of n is 2n, its
+ * mother 2n + 1. An ancestor reached twice (cousins who married) keeps the smallest number.
+ */
+export function sosaNumbers(tree: Tree, root: string): Map<string, number> {
+  const numbers = new Map<string, number>()
+  // Breadth first: the smallest number of an ancestor is met first.
+  const todo: [string, number][] = [[root, 1]]
+  for (let item = todo.shift(); item; item = todo.shift()) {
+    const [id, n] = item
+    if (numbers.has(id)) continue
+    numbers.set(id, n)
+    const { father, mother } = fatherAndMother(tree, id)
+    if (father) todo.push([father, 2 * n])
+    if (mother) todo.push([mother, 2 * n + 1])
+  }
+  return numbers
+}
+
+/** Generation of a Sosa number, the root being 0, and the side of its line from generation 2 on. */
+export function sosaPlace(n: number): { generation: number; side?: 'paternal' | 'maternal' } {
+  const generation = Math.floor(Math.log2(n))
+  if (generation < 2) return { generation }
+  return { generation, side: n < 3 * 2 ** (generation - 1) ? 'paternal' : 'maternal' }
+}
+
+/**
+ * The paternal and maternal ancestors of a person (see `fatherAndMother`). An ancestor reached
+ * through both (cousins who married) is `both`.
  */
 export function sidesOf(tree: Tree, id: string): Sides {
   const persons = new Map<string, Side>()
   const unions = new Map<string, Side>()
-  const birth = tree.unions.find((u) => u.children.some((c) => c.person === id && c.relation === 'biological'))
-    ?? tree.unions.find((u) => u.children.some((c) => c.person === id))
-  if (!birth) return { persons, unions }
-
-  const sex = new Map(tree.persons.map((p) => [p.id, p.sex]))
-  const [first, second] = birth.partners
-  const father = birth.partners.find((p) => sex.get(p) === 'M') ?? (sex.get(first ?? '') === 'F' ? second : first)
-  const mother = birth.partners.find((p) => p !== father)
+  const { father, mother } = fatherAndMother(tree, id)
 
   const mark = (map: Map<string, Side>, key: string, side: Side) => {
     const was = map.get(key)

@@ -1,17 +1,41 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { displayName, formatDate, formatPartial, formatPlace, lifespan } from '@/lib/format'
+import PersonCard from '@/components/PersonCard.vue'
+import { displayName, formatDate, formatPartial, formatPlace, initials } from '@/lib/format'
+import { sosaNumbers, sosaPlace } from '@/lib/lineage'
 import { relationsOf } from '@/lib/relations'
 import type { PartialDate, Person, Place, Source, Tree } from '@/model/schema'
 import { useTreeStore } from '@/stores/tree'
+import { useViewStore } from '@/stores/view'
 
 const props = defineProps<{ tree: Tree; person: Person }>()
 const { t, locale } = useI18n()
 const store = useTreeStore()
+const view = useViewStore()
 
-const name = (p: Person) => displayName(p, t('person.unknown'))
 const relations = computed(() => relationsOf(props.tree, props.person.id))
+
+/** Where the person stands from the root of the tree: "Grandmother · paternal side · Sosa 5". */
+const KIN = ['root', 'parent', 'grand', 'great', 'great2'] as const
+const kinship = computed(() => {
+  const root = props.tree.root
+  if (!root) return ''
+  const n = sosaNumbers(props.tree, root).get(props.person.id)
+  if (!n) return ''
+  const { generation, side } = sosaPlace(n)
+  const sex = props.person.sex ?? 'X'
+  const kin = KIN[generation]
+  const label = kin === 'root' ? t('kin.root') : kin ? t(`kin.${kin}.${sex}`) : t('kin.ancestor', { n: generation })
+  return [label, side && t(`kin.${side}`), n > 1 && t('kin.sosa', { n })].filter(Boolean).join(' · ')
+})
+
+/** The usual given name, the other given names in a lighter weight, the surname in small capitals. */
+const heading = computed(() => {
+  const { given, usual, surname } = props.person
+  const first = usual ?? given[0] ?? ''
+  return { given: first, others: given.filter((g) => g !== first).join(' '), surname: surname || (first ? '' : t('person.unknown')) }
+})
 
 // Sources are numbered in order of first appearance; every fact shows the numbers that back it.
 const cited = computed(() => {
@@ -31,108 +55,111 @@ const numbers = (ids: string[]) => ids.map((id) => cited.value.findIndex((s) => 
 const when = (date?: PartialDate) => (date ? formatDate(date, locale.value, t) : '')
 const where = (place?: Place) => (place ? formatPlace(place) : '')
 const facts = (e: { date?: PartialDate; place?: Place; detail?: string }) => [when(e.date), where(e.place), e.detail].filter(Boolean).join(' · ')
+/** A death not recorded for someone not marked living: said, rather than left out. */
+const deathUnknown = computed(() => !props.person.living && !props.person.events.some((e) => e.type === 'death'))
+
 const media = computed(() => props.person.media.flatMap((id) => {
   const m = store.media.get(id)
   return m ? [{ ...m, url: `/data/media/${m.file.split('/').map(encodeURIComponent).join('/')}`, image: /\.(jpe?g|png|webp|gif)$/i.test(m.file) }] : []
 }))
+const portrait = computed(() => media.value.find((m) => m.image))
+
 const sourceMeta = (s: Source) => [t(`source.type.${s.type}`), s.repository, s.reference].filter(Boolean).join(' · ')
+const host = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+}
+const relationTag = (r: string) => t(`relation.${r}`) || undefined
+const inLineage = computed(() => view.lineage === props.person.id)
 </script>
 
 <template>
-  <aside class="panel" :aria-label="name(person)">
-    <header>
-      <div>
-        <h2>{{ name(person) }}</h2>
-        <p class="muted">
-          {{ lifespan(person) }}
-          <span v-if="person.living" class="badge">{{ t('person.living') }}</span>
-        </p>
-      </div>
-      <RouterLink class="btn" :to="{ name: 'tree' }" :aria-label="t('person.close')" :title="t('person.close')">✕</RouterLink>
+  <aside class="panel" :aria-label="displayName(person, t('person.unknown'))">
+    <RouterLink class="close btn" :to="{ name: 'tree' }" :aria-label="t('person.close')" :title="t('person.close')">✕</RouterLink>
+
+    <header :class="`sex-${person.sex ?? 'X'}`">
+      <img v-if="portrait" class="portrait" :src="portrait.url" :alt="portrait.title ?? ''">
+      <span v-else class="portrait" aria-hidden="true">{{ initials(person) }}</span>
+      <p v-if="kinship" class="kicker">{{ kinship }}</p>
+      <h2>
+        {{ heading.given }}<span v-if="heading.others" class="more-given">{{ ' ' + heading.others }}</span><span class="surname">{{ ' ' + heading.surname }}</span>
+      </h2>
+      <span v-if="person.living" class="pill">{{ t('person.living') }}</span>
     </header>
 
-    <p v-if="person.given.length > 1" class="muted">{{ t('person.givenNames') }} : {{ person.given.join(', ') }}</p>
-
-    <section v-if="person.events.length">
-      <h3>{{ t('person.events') }}</h3>
-      <ul>
-        <li v-for="(e, i) in person.events" :key="i">
-          <strong>{{ t(`event.${e.type}`) }}</strong>
-          <span v-if="facts(e)"> : {{ facts(e) }}</span>
+    <dl v-if="person.events.length || deathUnknown" class="facts">
+      <template v-for="(e, i) in person.events" :key="i">
+        <dt>{{ t(`event.${e.type}`) }}</dt>
+        <dd>
+          <span v-if="e.type === 'birth'" class="sign">°</span>
+          <span v-else-if="e.type === 'death'" class="sign">†</span>
+          {{ facts(e) }}
           <sup v-if="numbers(e.sources).length" class="refs">
             <a v-for="n in numbers(e.sources)" :key="n" :href="`#source-${n}`">[{{ n }}]</a>
           </sup>
           <span v-else class="unsourced" :title="t('person.noSource')">∅</span>
-        </li>
-      </ul>
-    </section>
+        </dd>
+      </template>
+      <template v-if="deathUnknown">
+        <dt>{{ t('event.death') }}</dt>
+        <dd class="muted"><span class="sign">†</span> {{ t('person.dateUnknown') }}</dd>
+      </template>
+    </dl>
+
+    <div class="actions">
+      <button type="button" class="action primary" @click="view.centerOn(person.id)">{{ t('person.center') }}</button>
+      <button type="button" class="action" :aria-pressed="inLineage" @click="view.lineage = inLineage ? null : person.id">
+        {{ inLineage ? t('tree.showAll') : t('person.lineage') }}
+      </button>
+    </div>
+
+    <blockquote v-for="(n, i) in person.notes" :key="i" class="note">
+      <h4 v-if="n.title">{{ n.title }}</h4>
+      <p>
+        {{ n.text }}
+        <sup v-if="numbers(n.sources).length" class="refs">
+          <a v-for="k in numbers(n.sources)" :key="k" :href="`#source-${k}`">[{{ k }}]</a>
+        </sup>
+      </p>
+    </blockquote>
 
     <section v-if="relations.parents.length">
       <h3>{{ t('person.parents') }}</h3>
-      <ul>
-        <li v-for="p in relations.parents" :key="p.person.id">
-          <RouterLink :to="{ name: 'person', params: { id: p.person.id } }">{{ name(p.person) }}</RouterLink>
-          <span class="muted"> {{ lifespan(p.person) }}</span>
-          <span v-if="t(`relation.${p.relation}`)" class="badge">{{ t(`relation.${p.relation}`) }}</span>
-        </li>
-      </ul>
+      <div class="list">
+        <PersonCard v-for="p in relations.parents" :key="p.person.id" :person="p.person" :tag="relationTag(p.relation)" />
+      </div>
     </section>
 
-    <section v-if="relations.unions.length">
-      <h3>{{ t('person.unions') }}</h3>
-      <div v-for="u in relations.unions" :key="u.union.id" class="union">
-        <p>
-          <strong>{{ t(`union.${u.union.type}`) }}</strong>
-          <template v-if="u.partner">
-            <i18n-t keypath="person.with" tag="span" scope="global">
-              <template #name><RouterLink :to="{ name: 'person', params: { id: u.partner.id } }">{{ name(u.partner) }}</RouterLink></template>
-            </i18n-t>
-          </template>
-          <span v-else class="muted">{{ t('person.unknownPartner') }}</span>
-        </p>
-        <ul>
-          <li v-for="(e, i) in u.union.events" :key="i">
-            {{ t(`event.${e.type}`) }}<span v-if="facts(e)"> : {{ facts(e) }}</span>
-            <sup v-if="numbers(e.sources).length" class="refs">
-              <a v-for="n in numbers(e.sources)" :key="n" :href="`#source-${n}`">[{{ n }}]</a>
-            </sup>
-          </li>
-        </ul>
-        <template v-if="u.children.length">
-          <h4>{{ t('person.children') }}</h4>
-          <ul>
-            <li v-for="c in u.children" :key="c.person.id">
-              <RouterLink :to="{ name: 'person', params: { id: c.person.id } }">{{ name(c.person) }}</RouterLink>
-              <span class="muted"> {{ lifespan(c.person) }}</span>
-              <span v-if="t(`relation.${c.relation}`)" class="badge">{{ t(`relation.${c.relation}`) }}</span>
-            </li>
-          </ul>
-        </template>
+    <section v-for="u in relations.unions" :key="u.union.id">
+      <h3>{{ t(`union.${u.union.type}`) }}</h3>
+      <div class="list">
+        <PersonCard v-if="u.partner" :person="u.partner" />
+        <p v-else class="muted">{{ t('person.unknownPartner') }}</p>
       </div>
+      <ul v-if="u.union.events.length" class="union-events">
+        <li v-for="(e, i) in u.union.events" :key="i">
+          {{ t(`event.${e.type}`) }}<span v-if="facts(e)"> : {{ facts(e) }}</span>
+          <sup v-if="numbers(e.sources).length" class="refs">
+            <a v-for="n in numbers(e.sources)" :key="n" :href="`#source-${n}`">[{{ n }}]</a>
+          </sup>
+        </li>
+      </ul>
+      <template v-if="u.children.length">
+        <h4>{{ t('person.children') }}</h4>
+        <div class="list">
+          <PersonCard v-for="c in u.children" :key="c.person.id" :person="c.person" :tag="relationTag(c.relation)" />
+        </div>
+      </template>
     </section>
 
     <section v-if="relations.siblings.length">
       <h3>{{ t('person.siblings') }}</h3>
-      <ul>
-        <li v-for="s in relations.siblings" :key="s.person.id">
-          <RouterLink :to="{ name: 'person', params: { id: s.person.id } }">{{ name(s.person) }}</RouterLink>
-          <span class="muted"> {{ lifespan(s.person) }}</span>
-          <span v-if="s.half" class="badge">{{ t('person.half') }}</span>
-        </li>
-      </ul>
-    </section>
-
-    <section v-if="person.notes.length">
-      <h3>{{ t('person.notes') }}</h3>
-      <article v-for="(n, i) in person.notes" :key="i" class="note">
-        <h4 v-if="n.title">{{ n.title }}</h4>
-        <p>
-          {{ n.text }}
-          <sup v-if="numbers(n.sources).length" class="refs">
-            <a v-for="k in numbers(n.sources)" :key="k" :href="`#source-${k}`">[{{ k }}]</a>
-          </sup>
-        </p>
-      </article>
+      <div class="list">
+        <PersonCard v-for="s in relations.siblings" :key="s.person.id" :person="s.person" :tag="s.half ? t('person.half') : undefined" />
+      </div>
     </section>
 
     <section v-if="media.length">
@@ -145,22 +172,25 @@ const sourceMeta = (s: Source) => [t(`source.type.${s.type}`), s.repository, s.r
     </section>
 
     <section v-if="cited.length">
-      <h3>{{ t('person.sources') }}</h3>
+      <h3>{{ t('person.sources') }} ({{ cited.length }})</h3>
       <ol class="sources">
-        <li v-for="(s, i) in cited" :id="`source-${i + 1}`" :key="s.id">
-          <span class="source-title">{{ s.title }}</span>
-          <span class="badge" :class="s.confidence">{{ t(`source.confidence.${s.confidence}`) }}</span>
-          <p class="muted">{{ sourceMeta(s) }}</p>
-          <p v-if="s.note" class="muted">{{ s.note }}</p>
-          <p v-if="s.url || s.accessed" class="muted">
-            <a v-if="s.url" :href="s.url" target="_blank" rel="noopener noreferrer">{{ t('source.open') }}</a>
-            <span v-if="s.url && s.accessed"> · </span>
-            <span v-if="s.accessed">{{ t('source.accessed', { date: formatPartial(s.accessed, locale) }) }}</span>
-          </p>
-          <details v-if="s.transcription">
-            <summary>{{ t('source.transcription') }}</summary>
-            <p>{{ s.transcription }}</p>
-          </details>
+        <li v-for="(s, i) in cited" :id="`source-${i + 1}`" :key="s.id" class="source">
+          <span class="number">{{ i + 1 }}</span>
+          <div>
+            <a v-if="s.url" class="source-title" :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.title }}</a>
+            <span v-else class="source-title">{{ s.title }}</span>
+            <p class="muted">{{ sourceMeta(s) }}</p>
+            <p class="muted">
+              <span class="confidence" :class="s.confidence">{{ t(`source.confidence.${s.confidence}`) }}</span>
+              <template v-if="s.url && host(s.url)"> · {{ host(s.url) }}</template>
+              <template v-if="s.accessed"> · {{ t('source.accessed', { date: formatPartial(s.accessed, locale) }) }}</template>
+            </p>
+            <p v-if="s.note" class="muted">{{ s.note }}</p>
+            <details v-if="s.transcription">
+              <summary>{{ t('source.transcription') }}</summary>
+              <p>{{ s.transcription }}</p>
+            </details>
+          </div>
         </li>
       </ol>
     </section>
@@ -169,60 +199,162 @@ const sourceMeta = (s: Source) => [t(`source.type.${s.type}`), s.repository, s.r
 
 <style scoped>
 .panel {
-  width: min(400px, 100%);
+  position: relative;
+  width: min(420px, 100%);
   overflow-y: auto;
-  padding: 16px 18px 32px;
+  padding: 24px 22px 40px;
   border-left: 1px solid var(--border);
   background: var(--surface);
 }
 
+.close { position: absolute; top: 12px; right: 12px; text-decoration: none; }
+
 header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  --tint: var(--other);
+
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding-right: 40px;
+
+  &.sex-M { --tint: var(--male); }
+  &.sex-F { --tint: var(--female); }
 }
 
-h2 { margin: 0; font-family: var(--font-title); font-size: 24px; line-height: 1.2; }
-h3 {
-  margin: 22px 0 6px;
-  color: var(--muted);
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 10px;
+  border: 2px solid color-mix(in oklab, var(--tint) 60%, var(--border));
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--tint) 12%, var(--surface));
+  color: var(--tint);
+  font-family: var(--font-title);
+  font-size: 32px;
+  object-fit: cover;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--accent);
   font-size: 12px;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-h4 { margin: 8px 0 2px; font-size: 14px; }
-p { margin: 2px 0; }
-ul, ol { margin: 0; padding-left: 18px; }
-li { margin: 3px 0; }
 
-.muted { color: var(--muted); font-size: 13.5px; }
-li > .muted { margin-left: 6px; }
-.union { margin-bottom: 10px; }
-.union > p > span { margin-left: 5px; }
+h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.more-given { font-weight: 400; }
+.surname { font-variant: small-caps; letter-spacing: 0.03em; }
 
-.badge {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 0 7px;
+.pill {
+  padding: 0 9px;
   border: 1px solid var(--border);
   border-radius: 999px;
   color: var(--muted);
   font-size: 12px;
-  white-space: nowrap;
-
-  &.primary { border-color: var(--accent); color: var(--accent); }
 }
 
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 18px;
+  margin: 22px 0 0;
+
+  dt { color: var(--muted); font-size: 13.5px; }
+  dd { margin: 0; }
+}
+.sign { color: var(--muted); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 6px;
+}
+.action {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-weight: 600;
+
+  &:hover { border-color: var(--accent); }
+  &.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+  &[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+}
+
+.note {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-family: var(--font-title);
+  font-style: italic;
+  line-height: 1.55;
+
+  h4 { margin: 0 0 4px; font-style: normal; }
+  p { margin: 0; }
+}
+
+h3 {
+  margin: 28px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+h4 { margin: 12px 0 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+p { margin: 2px 0; }
+.list { display: grid; gap: 6px; }
+
+.union-events {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.muted { color: var(--muted); font-size: 13.5px; }
 .refs a { margin-left: 2px; text-decoration: none; }
 .unsourced { margin-left: 4px; color: var(--muted); cursor: help; }
 
-.note { margin-bottom: 8px; }
-.sources li { margin-bottom: 10px; scroll-margin-top: 12px; }
-.sources li:target { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-.source-title { font-weight: 600; }
+.sources { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.source {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  scroll-margin-top: 12px;
+
+  &:target { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  > div { min-width: 0; }
+}
+.number { flex: none; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.source-title { font-weight: 600; overflow-wrap: anywhere; }
+.confidence {
+  font-weight: 600;
+
+  &.primary { color: var(--accent); }
+}
+details { margin-top: 4px; font-size: 14px; }
+
 figure { margin: 8px 0; }
-img { max-width: 100%; border-radius: 6px; }
+figure img { max-width: 100%; border-radius: 6px; }
 
 @media (width < 760px) {
   .panel {

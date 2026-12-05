@@ -72,6 +72,14 @@ watch(() => props.layout, async () => {
   if (k.value < 0.55) focus(props.selected ?? props.tree.root ?? props.layout.persons[0]?.id, true)
 }, { immediate: true })
 watch(() => props.selected, (id) => focus(id))
+watch(() => view.focus, (req) => { if (req) focus(req.id, true) })
+
+/** The card the view starts from, and how it is named on the card: the selection, or the root when a tool works from it. */
+const marked = computed(() => {
+  if (props.selected) return { id: props.selected, label: t('tree.selected') }
+  if ((view.sides || view.lineage) && props.tree.root) return { id: props.tree.root, label: t('tree.reference') }
+  return null
+})
 </script>
 
 <template>
@@ -82,11 +90,12 @@ watch(() => props.selected, (id) => focus(id))
       </svg>
       <span v-for="m in markers" :key="m.id" class="union" :class="{ ended: m.ended }" :style="{ left: `${m.x}px`, top: `${m.y}px` }" :title="m.label" />
       <RouterLink
-        v-for="c in cards" :key="c.id" class="card" :class="[`sex-${c.person.sex ?? 'X'}`, c.side && `side-${c.side}`, { selected: c.id === selected }]"
+        v-for="c in cards" :key="c.id" class="card" :class="[`sex-${c.person.sex ?? 'X'}`, c.side && `side-${c.side}`, { selected: c.id === selected, marked: c.id === marked?.id }]"
         :to="{ name: 'person', params: { id: c.id } }" draggable="false"
         :aria-current="c.id === selected ? 'true' : undefined"
         :style="{ left: `${c.x}px`, top: `${c.y}px`, width: `${CARD_W}px`, height: `${CARD_H}px` }"
       >
+        <span v-if="c.id === marked?.id" class="mark">{{ marked.label }}</span>
         <span class="medal" aria-hidden="true">{{ c.initials }}</span>
         <span class="text">
           <span class="name">{{ c.name }}</span>
@@ -105,19 +114,28 @@ watch(() => props.selected, (id) => focus(id))
       <span class="side-paternal">{{ t('tree.paternal') }}</span>
       <span class="side-maternal">{{ t('tree.maternal') }}</span>
     </p>
-    <div class="controls">
-      <button type="button" class="btn" :title="t('tree.zoomIn')" :aria-label="t('tree.zoomIn')" @click="zoomBy(1.25)">+</button>
-      <button type="button" class="btn" :title="t('tree.zoomOut')" :aria-label="t('tree.zoomOut')" @click="zoomBy(0.8)">−</button>
-      <button type="button" class="btn" :title="t('tree.fit')" :aria-label="t('tree.fit')" @click="fitAll">⤢</button>
-      <button type="button" class="btn" :title="t('tree.center')" :aria-label="t('tree.center')" :disabled="!subject" @click="focus(subject, true)">⌖</button>
-      <button
-        type="button" class="btn" :class="{ on: view.lineage }" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
-        :title="t('tree.lineage')" :aria-label="t('tree.lineage')" @click="toggleLineage"
-      >⇅</button>
-      <button
-        type="button" class="btn" :class="{ on: view.sides }" :aria-pressed="view.sides"
-        :title="t('tree.sides')" :aria-label="t('tree.sides')" @click="view.sides = !view.sides"
-      >◐</button>
+    <div class="toolbar" role="toolbar" :aria-label="t('tree.tools')">
+      <div class="group">
+        <button type="button" class="tool" :title="t('tree.zoomOut')" :aria-label="t('tree.zoomOut')" @click="zoomBy(0.8)">−</button>
+        <button type="button" class="tool" :title="t('tree.zoomIn')" :aria-label="t('tree.zoomIn')" @click="zoomBy(1.25)">+</button>
+        <button type="button" class="tool" :title="t('tree.fit')" @click="fitAll">
+          <span class="icon" aria-hidden="true">⤢</span><span class="label">{{ t('tree.fitShort') }}</span>
+        </button>
+        <button type="button" class="tool" :title="t('tree.center')" :disabled="!subject" @click="focus(subject, true)">
+          <span class="icon" aria-hidden="true">⌖</span><span class="label">{{ t('tree.centerShort') }}</span>
+        </button>
+      </div>
+      <div class="group">
+        <button
+          type="button" class="tool toggle" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
+          :title="t('tree.lineage')" @click="toggleLineage"
+        >
+          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.lineageShort') }}</span>
+        </button>
+        <button type="button" class="tool toggle" :aria-pressed="view.sides" :title="t('tree.sides')" @click="view.sides = !view.sides">
+          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.sidesShort') }}</span>
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -204,7 +222,28 @@ watch(() => props.selected, (id) => focus(id))
   &.side-paternal { --side: var(--paternal); }
   &.side-maternal { --side: var(--maternal); }
   &.side-both { --side: var(--both-sides); }
-  &.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  /* The card the view starts from: ringed, lifted, named, whatever the side colours. */
+  &.marked {
+    z-index: 1;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 28%, transparent), 0 8px 22px rgb(0 0 0 / 30%);
+  }
+  &.selected { background: color-mix(in oklab, var(--accent) 14%, var(--surface)); }
+}
+
+.mark {
+  position: absolute;
+  top: -10px;
+  left: 10px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 18px;
+  text-transform: uppercase;
 }
 
 /* Initials today, the portrait once photos are attached. */
@@ -262,15 +301,80 @@ watch(() => props.selected, (id) => focus(id))
 .name { font-weight: 600; }
 .years { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 
-.controls {
+.toolbar {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  bottom: 16px;
+  left: 16px;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+}
+.group {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
+}
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
 
-  .on { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+  & + & { border-left: 1px solid var(--border); }
+  &:hover:not(:disabled) { background: var(--surface-2); }
+  &:disabled { opacity: 0.45; cursor: default; }
+  &:focus-visible { outline-offset: -3px; }
+}
+.icon { font-size: 17px; }
+
+/* A switch: grey when off, in the accent colour when on. */
+.switch {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.15s;
+
+  &::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+    content: '';
+    transition: translate 0.15s;
+  }
+}
+.toggle[aria-pressed='true'] {
+  color: var(--accent);
+
+  .switch { background: var(--accent); }
+  .switch::after { translate: 12px 0; }
+}
+
+@media (width < 760px) {
+  .toolbar { top: 12px; bottom: auto; left: 12px; }
+  .tool:not(.toggle) .label { display: none; }
+  .toggle .label { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch, .switch::after { transition: none; }
 }
 
 .chip, .legend {
@@ -300,4 +404,10 @@ watch(() => props.selected, (id) => focus(id))
 }
 .legend .side-paternal { --side: var(--paternal); }
 .legend .side-maternal { --side: var(--maternal); }
+
+/* Below the toolbar, which sits at the top on a narrow screen. */
+@media (width < 760px) {
+  .chip, .legend { top: 124px; }
+  .chip + .legend { top: 164px; }
+}
 </style>

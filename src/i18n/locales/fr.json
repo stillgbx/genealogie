@@ -21,6 +21,13 @@
   "appearance": { "system": "Système", "light": "Clair", "dark": "Sombre" },
   "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt" },
   "tree": {
+    "tools": "Outils de l'arbre",
+    "fitShort": "Tout voir",
+    "centerShort": "Recentrer",
+    "lineageShort": "Lignée directe",
+    "sidesShort": "Paternel / maternel",
+    "selected": "Sélection",
+    "reference": "Référence",
     "label": "Arbre généalogique",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
@@ -35,10 +42,12 @@
     "maternal": "Côté maternel"
   },
   "person": {
+    "dateUnknown": "date inconnue",
+    "center": "Centrer l'arbre ici",
+    "lineage": "Voir sa lignée directe",
     "unknown": "Inconnu",
     "close": "Fermer",
     "living": "En vie",
-    "givenNames": "Prénoms",
     "events": "Événements",
     "parents": "Parents",
     "unions": "Unions",
@@ -51,6 +60,15 @@
     "media": "Photos et documents",
     "sources": "Sources",
     "noSource": "Sans source"
+  },
+  "kin": {
+    "root": "Personne de référence",
+    "parent": { "M": "Père", "F": "Mère", "X": "Parent" },
+    "grand": { "M": "Grand-père", "F": "Grand-mère", "X": "Grand-parent" },
+    "great": { "M": "Arrière-grand-père", "F": "Arrière-grand-mère", "X": "Arrière-grand-parent" },
+    "great2": { "M": "Trisaïeul", "F": "Trisaïeule", "X": "Trisaïeul" },
+    "ancestor": "Ancêtre, {n}e génération",
+    "paternal": "côté paternel", "maternal": "côté maternel", "sosa": "Sosa {n}"
   },
   "event": {
     "birth": "Naissance", "baptism": "Baptême", "death": "Décès", "burial": "Inhumation", "residence": "Résidence",

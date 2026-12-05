@@ -21,6 +21,13 @@
   "appearance": { "system": "System", "light": "Light", "dark": "Dark" },
   "theme": { "parchment": "Parchment", "slate": "Slate", "forest": "Forest" },
   "tree": {
+    "tools": "Tree tools",
+    "fitShort": "Fit",
+    "centerShort": "Recenter",
+    "lineageShort": "Direct line",
+    "sidesShort": "Paternal / maternal",
+    "selected": "Selected",
+    "reference": "Reference",
     "label": "Family tree",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
@@ -35,10 +42,12 @@
     "maternal": "Maternal side"
   },
   "person": {
+    "dateUnknown": "date unknown",
+    "center": "Center the tree here",
+    "lineage": "Show the direct line",
     "unknown": "Unknown",
     "close": "Close",
     "living": "Living",
-    "givenNames": "Given names",
     "events": "Events",
     "parents": "Parents",
     "unions": "Unions",
@@ -51,6 +60,15 @@
     "media": "Photos and documents",
     "sources": "Sources",
     "noSource": "No source"
+  },
+  "kin": {
+    "root": "Reference person",
+    "parent": { "M": "Father", "F": "Mother", "X": "Parent" },
+    "grand": { "M": "Grandfather", "F": "Grandmother", "X": "Grandparent" },
+    "great": { "M": "Great-grandfather", "F": "Great-grandmother", "X": "Great-grandparent" },
+    "great2": { "M": "Great-great-grandfather", "F": "Great-great-grandmother", "X": "Great-great-grandparent" },
+    "ancestor": "Ancestor, generation {n}",
+    "paternal": "paternal side", "maternal": "maternal side", "sosa": "Sosa {n}"
   },
   "event": {
     "birth": "Birth", "baptism": "Baptism", "death": "Death", "burial": "Burial", "residence": "Residence",
