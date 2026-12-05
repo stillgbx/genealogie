@@ -44,6 +44,8 @@
     "centerShort": "Recentrer",
     "lineageShort": "Lignée directe",
     "sidesShort": "Paternel / maternel",
+    "lineageTiny": "Lignée",
+    "sidesTiny": "Côtés",
     "selected": "Sélection",
     "reference": "Référence",
     "label": "Arbre généalogique",

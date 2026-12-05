@@ -81,37 +81,39 @@ const marked = computed(() => {
 </script>
 
 <template>
-  <div ref="viewport" class="viewport" :class="{ dragging }" tabindex="0" role="group" :aria-label="t('tree.label')">
-    <div class="world" :style="{ transform: `translate(${x}px, ${y}px) scale(${k})`, width: `${layout.width}px`, height: `${layout.height}px` }">
-      <svg class="edges" :width="layout.width" :height="layout.height" aria-hidden="true">
-        <path v-for="e in edges" :key="e.id" :d="e.d" :class="[e.kind, e.side && `side-${e.side}`]" />
-      </svg>
-      <span v-for="m in markers" :key="m.id" class="union" :class="{ ended: m.ended }" :style="{ left: `${m.x}px`, top: `${m.y}px` }" :title="m.label" />
-      <RouterLink
-        v-for="c in cards" :key="c.id" class="card" :class="[`sex-${c.person.sex ?? 'X'}`, c.side && `side-${c.side}`, { selected: c.id === selected, marked: c.id === marked?.id }]"
-        :to="{ name: 'person', params: { id: c.id } }" draggable="false"
-        :aria-current="c.id === selected ? 'true' : undefined"
-        :style="{ left: `${c.x}px`, top: `${c.y}px`, width: `${CARD_W}px`, height: `${CARD_H}px` }"
-      >
-        <span v-if="c.id === marked?.id" class="mark">{{ marked.label }}</span>
-        <span class="medal" aria-hidden="true">{{ c.initials }}</span>
-        <span class="text">
-          <span class="name">{{ c.name }}</span>
-          <span class="years">{{ c.years }}</span>
-        </span>
-        <span v-if="c.badges.length" class="badges">
-          <span v-for="b in c.badges" :key="b.type" class="badge" :class="[b.type, { cockade: b.type === 'died-for-france' }]" :title="b.title" role="img" :aria-label="b.title">{{ b.icon }}</span>
-        </span>
-      </RouterLink>
+  <div class="tree-canvas">
+    <div ref="viewport" class="viewport" :class="{ dragging }" tabindex="0" role="group" :aria-label="t('tree.label')">
+      <div class="world" :style="{ transform: `translate(${x}px, ${y}px) scale(${k})`, width: `${layout.width}px`, height: `${layout.height}px` }">
+        <svg class="edges" :width="layout.width" :height="layout.height" aria-hidden="true">
+          <path v-for="e in edges" :key="e.id" :d="e.d" :class="[e.kind, e.side && `side-${e.side}`]" />
+        </svg>
+        <span v-for="m in markers" :key="m.id" class="union" :class="{ ended: m.ended }" :style="{ left: `${m.x}px`, top: `${m.y}px` }" :title="m.label" />
+        <RouterLink
+          v-for="c in cards" :key="c.id" class="card" :class="[`sex-${c.person.sex ?? 'X'}`, c.side && `side-${c.side}`, { selected: c.id === selected, marked: c.id === marked?.id }]"
+          :to="{ name: 'person', params: { id: c.id } }" draggable="false"
+          :aria-current="c.id === selected ? 'true' : undefined"
+          :style="{ left: `${c.x}px`, top: `${c.y}px`, width: `${CARD_W}px`, height: `${CARD_H}px` }"
+        >
+          <span v-if="c.id === marked?.id" class="mark">{{ marked.label }}</span>
+          <span class="medal" aria-hidden="true">{{ c.initials }}</span>
+          <span class="text">
+            <span class="name">{{ c.name }}</span>
+            <span class="years">{{ c.years }}</span>
+          </span>
+          <span v-if="c.badges.length" class="badges">
+            <span v-for="b in c.badges" :key="b.type" class="badge" :class="[b.type, { cockade: b.type === 'died-for-france' }]" :title="b.title" role="img" :aria-label="b.title">{{ b.icon }}</span>
+          </span>
+        </RouterLink>
+      </div>
+      <p v-if="lineageName" class="chip">
+        {{ t('tree.lineageOf', { name: lineageName }) }}
+        <button type="button" class="link" @click="view.lineage = null">{{ t('tree.showAll') }}</button>
+      </p>
+      <p v-if="sides?.persons.size" class="legend" aria-hidden="true">
+        <span class="side-paternal">{{ t('tree.paternal') }}</span>
+        <span class="side-maternal">{{ t('tree.maternal') }}</span>
+      </p>
     </div>
-    <p v-if="lineageName" class="chip">
-      {{ t('tree.lineageOf', { name: lineageName }) }}
-      <button type="button" class="link" @click="view.lineage = null">{{ t('tree.showAll') }}</button>
-    </p>
-    <p v-if="sides?.persons.size" class="legend" aria-hidden="true">
-      <span class="side-paternal">{{ t('tree.paternal') }}</span>
-      <span class="side-maternal">{{ t('tree.maternal') }}</span>
-    </p>
     <div class="toolbar" role="toolbar" :aria-label="t('tree.tools')">
       <div class="toolbar-group">
         <button type="button" class="tool" :title="t('tree.zoomOut')" :aria-label="t('tree.zoomOut')" @click="zoomBy(0.8)">−</button>
@@ -128,10 +130,10 @@ const marked = computed(() => {
           type="button" class="tool" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
           :title="t('tree.lineage')" @click="toggleLineage"
         >
-          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.lineageShort') }}</span>
+          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.lineageShort') }}</span><span class="label-tiny">{{ t('tree.lineageTiny') }}</span>
         </button>
         <button type="button" class="tool" :aria-pressed="view.sides" :title="t('tree.sides')" @click="view.sides = !view.sides">
-          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.sidesShort') }}</span>
+          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.sidesShort') }}</span><span class="label-tiny">{{ t('tree.sidesTiny') }}</span>
         </button>
       </div>
     </div>
@@ -139,10 +141,19 @@ const marked = computed(() => {
 </template>
 
 <style scoped>
+/* The pan area and, beside it, the toolbar: over it on a large screen, docked below on a small one. */
+.tree-canvas {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .viewport {
   position: relative;
   flex: 1;
-  min-width: 0;
+  min-height: 0;
   /* clip, not hidden: focusing a card half out of view must not scroll the viewport itself. */
   overflow: clip;
   cursor: grab;
@@ -325,10 +336,4 @@ const marked = computed(() => {
 }
 .legend .side-paternal { --side: var(--paternal); }
 .legend .side-maternal { --side: var(--maternal); }
-
-/* Below the toolbar, which sits at the top on a narrow screen. */
-@media (width < 760px) {
-  .chip, .legend { top: 124px; }
-  .chip + .legend { top: 164px; }
-}
 </style>

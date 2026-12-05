@@ -226,6 +226,28 @@ h1 {
   label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
   select { color: var(--text); font-size: 15px; }
 }
+/* A narrow screen: the title and the settings on a first row, the mode and the search on a second. */
+@media (width < 760px) {
+  .bar {
+    display: grid;
+    grid-template-areas: 'heading heading demo settings' 'modes search search search';
+    grid-template-columns: auto 1fr auto auto;
+    gap: 8px 10px;
+    padding: 8px 10px;
+  }
+  .heading { grid-area: heading; }
+  .demo { grid-area: demo; }
+  .bar > .btn { grid-area: settings; }
+  .modes { grid-area: modes; margin-left: 0; }
+  .search { grid-area: search; width: auto; min-width: 0; }
+  .settings { inset-block-start: 100px; }
+}
+/* On its side, a phone keeps one row but a slimmer one. */
+@media (height < 500px) {
+  .bar { padding-block: 4px; }
+  .stats { display: none; }
+}
+
 .account {
   display: grid;
   gap: 6px;

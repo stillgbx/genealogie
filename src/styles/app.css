@@ -179,10 +179,37 @@ a { color: var(--accent); }
   .switch::after { translate: 12px 0; }
 }
 
-@media (width < 760px) {
-  .toolbar { top: 12px; bottom: auto; left: 12px; }
-  .tool:not(:has(.switch)) .label { display: none; }
-  .tool .label { font-size: 13px; }
+.label-tiny { display: none; }
+
+/* A small screen, upright or on its side: the toolbar leaves the canvas and docks below it, one
+   opaque bar (two rows if it must), icons only, the switches under a one-word label. */
+@media (width < 760px), (height < 500px) {
+  .toolbar {
+    position: static;
+    justify-content: center;
+    gap: 0;
+    max-width: none;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .toolbar-group {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    & + & { border-left: 1px solid var(--border); }
+  }
+  .tool {
+    min-width: 42px;
+    padding: 0 10px;
+    border-radius: 8px;
+
+    & + & { border-left: 0; }
+    .label { display: none; }
+    .label-tiny { display: inline; font-size: 14px; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .switch, .switch::after { transition: none; }

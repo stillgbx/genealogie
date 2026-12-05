@@ -44,6 +44,8 @@
     "centerShort": "Recenter",
     "lineageShort": "Direct line",
     "sidesShort": "Paternal / maternal",
+    "lineageTiny": "Line",
+    "sidesTiny": "Sides",
     "selected": "Selected",
     "reference": "Reference",
     "label": "Family tree",

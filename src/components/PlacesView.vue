@@ -126,7 +126,7 @@ function toggleLineage() { view.lineage = view.lineage ? null : (subject.value ?
           type="button" class="tool" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
           :title="t('tree.lineage')" @click="toggleLineage"
         >
-          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.lineageShort') }}</span>
+          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.lineageShort') }}</span><span class="label-tiny">{{ t('tree.lineageTiny') }}</span>
         </button>
       </div>
     </div>
@@ -140,7 +140,7 @@ function toggleLineage() { view.lineage = view.lineage ? null : (subject.value ?
   flex: 1;
   min-width: 0;
 }
-.map { flex: 1; border-radius: 0; }
+.map { flex: 1; min-height: 0; border-radius: 0; }
 
 .chip, .empty {
   position: absolute;
@@ -193,7 +193,8 @@ function toggleLineage() { view.lineage = view.lineage ? null : (subject.value ?
 /* The toolbar itself is shared with the tree (styles/app.css). A filter that is off stays grey. */
 .kind[aria-pressed='false'] { color: var(--muted); }
 
-@media (width < 760px) {
-  .chip { top: 172px; }
+/* The toolbar docks below the map (styles/app.css). */
+@media (width < 760px), (height < 500px) {
+  .places-view { flex-direction: column; }
 }
 </style>
