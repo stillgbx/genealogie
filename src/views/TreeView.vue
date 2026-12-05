@@ -6,6 +6,7 @@ import PlacesView from '@/components/PlacesView.vue'
 import TreeCanvas from '@/components/TreeCanvas.vue'
 import { layoutTree, type TreeLayout } from '@/lib/layout'
 import { lineageTree } from '@/lib/lineage'
+import { useSettingsStore } from '@/stores/settings'
 import { useTreeStore } from '@/stores/tree'
 import { useViewStore } from '@/stores/view'
 
@@ -13,6 +14,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useI18n()
 const store = useTreeStore()
 const view = useViewStore()
+const settings = useSettingsStore()
 
 /** The tree as drawn: whole, or the direct line of one person. */
 const shown = computed(() => {
@@ -20,10 +22,11 @@ const shown = computed(() => {
   return tree && view.lineage && store.persons.has(view.lineage) ? lineageTree(tree, view.lineage) : tree
 })
 const layout = shallowRef<TreeLayout | null>(null)
-watch(shown, async (tree) => {
-  const next = tree ? await layoutTree(tree) : null
-  // A slower layout of an earlier tree must not replace the one of the latest.
-  if (tree === shown.value) layout.value = next
+const options = computed(() => ({ order: settings.layoutOrder, direction: settings.layoutDirection }))
+watch([shown, options], async ([tree, opts]) => {
+  const next = tree ? await layoutTree(tree, opts) : null
+  // A slower layout of an earlier tree or choice must not replace the one of the latest.
+  if (tree === shown.value && opts === options.value) layout.value = next
 }, { immediate: true })
 
 const person = computed(() => (props.id ? store.persons.get(props.id) : undefined))

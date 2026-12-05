@@ -18,6 +18,8 @@
     "languageAuto": "Automatic",
     "appearance": "Appearance",
     "theme": "Theme",
+    "layoutOrder": "Tree layout",
+    "layoutDirection": "Tree direction",
     "signedIn": "Signed in as {name}",
     "signOut": "Sign out"
   },
@@ -36,6 +38,8 @@
     "unsupervised": "The server runs without its supervisor (npm start): it cannot be updated from the app.",
     "steps": { "fetch": "fetch", "deps": "dependencies", "build": "build", "restart": "restart", "rollback": "rollback" }
   },
+  "layoutOrder": { "families": "By families", "compact": "Compact" },
+  "layoutDirection": { "down": "Top to bottom", "right": "Left to right" },
   "appearance": { "system": "System", "light": "Light", "dark": "Dark" },
   "theme": { "parchment": "Parchment", "slate": "Slate", "forest": "Forest" },
   "tree": {

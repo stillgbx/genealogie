@@ -18,6 +18,8 @@
     "languageAuto": "Automatique",
     "appearance": "Apparence",
     "theme": "Thème",
+    "layoutOrder": "Disposition de l'arbre",
+    "layoutDirection": "Orientation de l'arbre",
     "signedIn": "Connecté : {name}",
     "signOut": "Se déconnecter"
   },
@@ -36,6 +38,8 @@
     "unsupervised": "Le serveur tourne sans superviseur (npm start) : mise à jour impossible depuis l'app.",
     "steps": { "fetch": "récupération", "deps": "dépendances", "build": "construction", "restart": "redémarrage", "rollback": "retour arrière" }
   },
+  "layoutOrder": { "families": "Par familles", "compact": "Compacte" },
+  "layoutDirection": { "down": "Verticale", "right": "Horizontale" },
   "appearance": { "system": "Système", "light": "Clair", "dark": "Sombre" },
   "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt" },
   "tree": {

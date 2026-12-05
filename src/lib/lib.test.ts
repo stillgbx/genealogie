@@ -5,7 +5,7 @@ import fr from '@/i18n/locales/fr.json'
 import { zoomAround } from '@/composables/usePanZoom'
 import { parseTree, type Tree } from '@/model/schema'
 import { displayName, formatDate, formatPartial, initials, lifespan } from './format'
-import { CARD_H, canvasTree, familyOrder, layoutTree } from './layout'
+import { CARD_H, CARD_W, canvasTree, familyOrder, layoutTree } from './layout'
 import { relationsOf } from './relations'
 import { searchPersons } from './search'
 
@@ -101,7 +101,7 @@ describe('layoutTree', () => {
     expect(shown.persons).toEqual([])
   })
 
-  it('orders the rows by families, partners side by side, the root line last of its siblings', () => {
+  it('orders the rows by families, the current partner beside, the root line last of its siblings', () => {
     const order = familyOrder(tree)
     expect(new Set(order).size).toBe(order.length)
     expect(order.filter((id) => id.startsWith('u:'))).toHaveLength(tree.unions.length)
@@ -110,7 +110,20 @@ describe('layoutTree', () => {
     // From the root's father's father down; Paul, of the line, after his younger sister Hélène.
     expect(persons.slice(0, 4)).toEqual(['auguste', 'leonie', 'marcel', 'suzanne'])
     expect(at('helene')).toBeLessThan(at('paul'))
-    expect(at('monique')).toBe(at('paul') + 1)
+    // In Paul's row: his current wife beside him, the divorced one after.
+    expect(persons.filter((id) => ['paul', 'annie', 'monique'].includes(id))).toEqual(['paul', 'annie', 'monique'])
+    expect(at('annie')).toBe(at('paul') + 1)
+  })
+
+  it('lays out compact and from left to right too', async () => {
+    const shown = canvasTree(tree)
+    for (const order of ['families', 'compact'] as const) {
+      const layout = await layoutTree(tree, { order, direction: 'right' })
+      expect(layout.persons).toHaveLength(shown.persons.length)
+      // Parents left of their children.
+      const x = new Map(layout.persons.map((p) => [p.id, p.x]))
+      for (const u of shown.unions) for (const c of u.children) for (const p of u.partners) expect(x.get(p)! + CARD_W).toBeLessThan(x.get(c.person)!)
+    }
   })
 
   it('places everyone, parents above their children, without overlap', async () => {

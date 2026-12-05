@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { LOCALE_LABELS, LOCALES } from '@/i18n'
 import { displayName, lifespan } from '@/lib/format'
+import { LAYOUT_DIRECTIONS, LAYOUT_ORDERS } from '@/lib/layout'
 import { searchPersons } from '@/lib/search'
 import { treeStats } from '@/lib/stats'
 import { useSettingsStore } from '@/stores/settings'
@@ -95,6 +96,18 @@ function open(id: string) {
         {{ t('settings.appearance') }}
         <select v-model="settings.appearance" class="field">
           <option v-for="a in APPEARANCES" :key="a" :value="a">{{ t(`appearance.${a}`) }}</option>
+        </select>
+      </label>
+      <label>
+        {{ t('settings.layoutOrder') }}
+        <select v-model="settings.layoutOrder" class="field">
+          <option v-for="o in LAYOUT_ORDERS" :key="o" :value="o">{{ t(`layoutOrder.${o}`) }}</option>
+        </select>
+      </label>
+      <label>
+        {{ t('settings.layoutDirection') }}
+        <select v-model="settings.layoutDirection" class="field">
+          <option v-for="d in LAYOUT_DIRECTIONS" :key="d" :value="d">{{ t(`layoutDirection.${d}`) }}</option>
         </select>
       </label>
       <label>
