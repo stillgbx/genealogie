@@ -36,6 +36,69 @@ export function canvasTree(tree: Tree): Tree {
   return { ...tree, unions, persons: tree.persons.filter((p) => !dropped.has(p.id)) }
 }
 
+/**
+ * The order ELK keeps within each row (persons and unions, as node ids): families stay together.
+ * The walk starts from the top ancestors of the root person, father's side first, and goes down:
+ * each person, then each of their partners right beside them, their union, and their children from
+ * the eldest. Children whose partner has a family of their own go to the end of their brothers and
+ * sisters, the man who carries the root's line on last of all: the families they married into
+ * follow right after the whole family, on that side. Whoever is still left comes after, the same way.
+ */
+export function familyOrder(tree: Tree): string[] {
+  const order: string[] = []
+  const seen = new Set<string>()
+  const add = (id: string) => { if (!seen.has(id)) { seen.add(id); order.push(id) } }
+  const parentsOf = new Map<string, Tree['unions'][number]>()
+  for (const u of tree.unions) for (const c of u.children) if (!parentsOf.has(c.person) || c.relation === 'biological') parentsOf.set(c.person, u)
+  const unionsOf = new Map<string, Tree['unions']>()
+  for (const u of tree.unions) for (const p of u.partners) unionsOf.set(p, [...(unionsOf.get(p) ?? []), u])
+  const male = new Set(tree.persons.filter((p) => p.sex === 'M').map((p) => p.id))
+
+  /** The top ancestors above a person, left to right: a father's before a mother's. */
+  const tops = (id: string, out: string[] = [], path = new Set<string>()): string[] => {
+    if (path.has(id)) return out
+    path.add(id)
+    const birthOf = parentsOf.get(id)
+    if (!birthOf) { if (!out.includes(id)) out.push(id) }
+    else for (const p of [...birthOf.partners].sort((a, b) => Number(male.has(b)) - Number(male.has(a)))) tops(p, out, path)
+    return out
+  }
+  // Men of the root's line who carry it on with a wife.
+  const last = new Set<string>()
+  const sosa = new Set<string>()
+  const up = (id: string) => { if (sosa.has(id)) return; sosa.add(id); parentsOf.get(id)?.partners.forEach(up) }
+  if (tree.root) up(tree.root)
+  for (const p of sosa) if (male.has(p) && unionsOf.get(p)?.some((u) => u.children.some((c) => sosa.has(c.person)))) last.add(p)
+
+  /** 0 stays in birth order; 1 (a partner with a family of their own) and 2 (the root's line) go to the end. */
+  const toEdge = (id: string) => (last.has(id) ? 2 : (unionsOf.get(id) ?? []).some((u) => u.partners.some((q) => q !== id && parentsOf.has(q))) ? 1 : 0)
+  const inLaws: string[] = []
+  const visit = (id: string) => {
+    if (seen.has(`p:${id}`)) return
+    add(`p:${id}`)
+    for (const u of unionsOf.get(id) ?? []) {
+      for (const q of u.partners) add(`p:${q}`)
+      add(`u:${u.id}`)
+      const children = [...u.children]
+        .sort((a, b) => birth(tree, a.person).localeCompare(birth(tree, b.person)))
+        .sort((a, b) => toEdge(a.person) - toEdge(b.person))
+      for (const c of children) visit(c.person)
+      // The families of those who married in come after the whole family, not inside it.
+      for (const c of children) for (const v of unionsOf.get(c.person) ?? []) inLaws.push(...v.partners.filter((q) => q !== c.person))
+    }
+  }
+  const start = tree.root ?? tree.persons[0]?.id
+  const family = (id: string) => {
+    tops(id).forEach(visit)
+    visit(id)
+    for (let q = inLaws.shift(); q; q = inLaws.shift()) tops(q).forEach(visit)
+  }
+  if (start) family(start)
+  tree.persons.forEach((p) => family(p.id))
+  for (const u of tree.unions) add(`u:${u.id}`)
+  return order
+}
+
 export async function layoutTree(full: Tree): Promise<TreeLayout> {
   // The bundled build runs the algorithm in-process (no web worker to host), and is loaded on demand.
   const { default: ELK } = await import('elkjs/lib/elk.bundled.js')
@@ -49,10 +112,13 @@ export async function layoutTree(full: Tree): Promise<TreeLayout> {
     ends.set(id, { kind, person: person.slice(2), union: union.slice(2) })
     edges.push({ id, sources: [from], targets: [to] })
   }
-  for (const u of tree.unions) {
-    for (const p of u.partners) edge(`${p}>${u.id}`, `p:${p}`, `u:${u.id}`, ended.get(u.id) ? 'partner-ended' : 'partner')
-    // Siblings from the eldest to the youngest: ELK keeps the model order when nothing else decides.
-    for (const c of [...u.children].sort((a, b) => birth(tree, a.person).localeCompare(birth(tree, b.person)))) {
+  const order = familyOrder(tree)
+  const rank = new Map(order.map((id, i) => [id, i]))
+  const byOrder = <T>(list: T[], id: (t: T) => string) => [...list].sort((a, b) => (rank.get(id(a)) ?? 0) - (rank.get(id(b)) ?? 0))
+  for (const u of byOrder(tree.unions, (u) => `u:${u.id}`)) {
+    for (const p of byOrder(u.partners, (p) => `p:${p}`)) edge(`${p}>${u.id}`, `p:${p}`, `u:${u.id}`, ended.get(u.id) ? 'partner-ended' : 'partner')
+    // Siblings in the family order (eldest first), which ELK keeps.
+    for (const c of byOrder(u.children, (c) => `p:${c.person}`)) {
       edge(`${u.id}>${c.person}`, `u:${u.id}`, `p:${c.person}`, c.relation === 'biological' ? 'child' : 'child-other')
     }
   }
@@ -68,12 +134,11 @@ export async function layoutTree(full: Tree): Promise<TreeLayout> {
       'elk.layered.spacing.edgeNodeBetweenLayers': '16',
       'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
       'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+      // The family order (familyOrder) is kept within each row, even at the cost of a crossing.
+      'elk.layered.crossingMinimization.forceNodeModelOrder': 'true',
       'elk.padding': '[top=40,left=40,bottom=40,right=40]',
     },
-    children: [
-      ...tree.persons.map((p) => ({ id: `p:${p.id}`, width: CARD_W, height: CARD_H })),
-      ...tree.unions.map((u) => ({ id: `u:${u.id}`, width: UNION_SIZE, height: UNION_SIZE })),
-    ],
+    children: order.map((id) => (id.startsWith('p:') ? { id, width: CARD_W, height: CARD_H } : { id, width: UNION_SIZE, height: UNION_SIZE })),
     edges,
   }
   const out = await new ELK().layout(graph)

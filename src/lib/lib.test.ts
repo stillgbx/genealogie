@@ -5,7 +5,7 @@ import fr from '@/i18n/locales/fr.json'
 import { zoomAround } from '@/composables/usePanZoom'
 import { parseTree, type Tree } from '@/model/schema'
 import { displayName, formatDate, formatPartial, initials, lifespan } from './format'
-import { CARD_H, canvasTree, layoutTree } from './layout'
+import { CARD_H, canvasTree, familyOrder, layoutTree } from './layout'
 import { relationsOf } from './relations'
 import { searchPersons } from './search'
 
@@ -99,6 +99,18 @@ describe('layoutTree', () => {
     const shown = canvasTree(t)
     expect(shown.unions).toEqual([])
     expect(shown.persons).toEqual([])
+  })
+
+  it('orders the rows by families, partners side by side, the root line last of its siblings', () => {
+    const order = familyOrder(tree)
+    expect(new Set(order).size).toBe(order.length)
+    expect(order.filter((id) => id.startsWith('u:'))).toHaveLength(tree.unions.length)
+    const persons = order.filter((id) => id.startsWith('p:')).map((id) => id.slice(2))
+    const at = (id: string) => persons.indexOf(id)
+    // From the root's father's father down; Paul, of the line, after his younger sister Hélène.
+    expect(persons.slice(0, 4)).toEqual(['auguste', 'leonie', 'marcel', 'suzanne'])
+    expect(at('helene')).toBeLessThan(at('paul'))
+    expect(at('monique')).toBe(at('paul') + 1)
   })
 
   it('places everyone, parents above their children, without overlap', async () => {
