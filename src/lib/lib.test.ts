@@ -5,7 +5,7 @@ import fr from '@/i18n/locales/fr.json'
 import { zoomAround } from '@/composables/usePanZoom'
 import { parseTree, type Tree } from '@/model/schema'
 import { displayName, formatDate, formatPartial, initials, lifespan } from './format'
-import { CARD_H, layoutTree } from './layout'
+import { CARD_H, canvasTree, layoutTree } from './layout'
 import { relationsOf } from './relations'
 import { searchPersons } from './search'
 
@@ -86,16 +86,32 @@ describe('searchPersons', () => {
 })
 
 describe('layoutTree', () => {
+  it('leaves a childless PACS and a partner tied by it alone off the canvas', () => {
+    const shown = canvasTree(tree)
+    expect(shown.unions.map((u) => u.id)).not.toContain('u-julien-camille')
+    expect(shown.unions.map((u) => u.id)).toContain('u-claire-marc')
+    expect(shown.persons.map((p) => p.id)).toContain('julien')
+    expect(shown.persons.map((p) => p.id)).not.toContain('camille')
+  })
+
+  it('treats a childless cohabitation like a childless PACS', () => {
+    const t = parseTree({ version: 1, persons: [{ id: 'a' }, { id: 'b' }], unions: [{ id: 'u', type: 'cohabitation', partners: ['a', 'b'] }] }).tree as Tree
+    const shown = canvasTree(t)
+    expect(shown.unions).toEqual([])
+    expect(shown.persons).toEqual([])
+  })
+
   it('places everyone, parents above their children, without overlap', async () => {
+    const shown = canvasTree(tree)
     const layout = await layoutTree(tree)
-    expect(layout.persons).toHaveLength(tree.persons.length)
-    expect(layout.unions).toHaveLength(tree.unions.length)
+    expect(layout.persons).toHaveLength(shown.persons.length)
+    expect(layout.unions).toHaveLength(shown.unions.length)
     const y = new Map(layout.persons.map((p) => [p.id, p.y]))
     for (const u of tree.unions) {
       for (const c of u.children) for (const p of u.partners) expect(y.get(p)! + CARD_H).toBeLessThan(y.get(c.person)!)
     }
     const spots = new Set(layout.persons.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`))
-    expect(spots.size).toBe(tree.persons.length)
+    expect(spots.size).toBe(shown.persons.length)
     expect(layout.edges.find((e) => e.id === 'u-paul-annie>luc')?.kind).toBe('child-other')
     expect(layout.edges.find((e) => e.id === 'paul>u-paul-monique')?.kind).toBe('partner-ended')
     expect(layout.edges.every((e) => e.d.startsWith('M'))).toBe(true)

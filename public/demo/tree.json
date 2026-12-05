@@ -91,6 +91,10 @@
     {
       "id": "lea", "sex": "F", "given": ["Léa"], "surname": "Gabarit", "living": true,
       "events": [{ "type": "birth", "date": { "value": "2003" }, "sources": ["s-famille"] }]
+    },
+    {
+      "id": "camille", "sex": "F", "given": ["Camille"], "surname": "Démo", "living": true,
+      "events": [{ "type": "birth", "date": { "value": "1977" }, "sources": ["s-famille"] }]
     }
   ],
   "unions": [
@@ -129,6 +133,11 @@
       "id": "u-claire-marc", "type": "pacs", "partners": ["claire", "marc"],
       "events": [{ "type": "pacs", "date": { "value": "2001" }, "sources": ["s-famille"] }],
       "children": [{ "person": "lea" }]
+    },
+    {
+      "id": "u-julien-camille", "type": "pacs", "partners": ["julien", "camille"],
+      "events": [{ "type": "pacs", "date": { "value": "2004" }, "sources": ["s-famille"] }],
+      "children": []
     }
   ],
   "sources": [

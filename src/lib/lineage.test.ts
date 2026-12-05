@@ -14,7 +14,7 @@ describe('lineage', () => {
   it('keeps the partners of the descendants, drops the collateral lines', () => {
     const sub = lineageTree(tree, 'paul')
     const ids = sorted(sub.persons.map((p) => p.id))
-    expect(ids).toEqual(['annie', 'auguste', 'claire', 'emile', 'jeanne', 'julien', 'lea', 'leonie', 'luc', 'marc', 'marcel', 'monique', 'paul', 'suzanne'])
+    expect(ids).toEqual(['annie', 'auguste', 'camille', 'claire', 'emile', 'jeanne', 'julien', 'lea', 'leonie', 'luc', 'marc', 'marcel', 'monique', 'paul', 'suzanne'])
     expect(sub.unions.find((u) => u.id === 'u-marcel-suzanne')?.children.map((c) => c.person)).toEqual(['paul'])
     // Still a valid tree: every reference resolves.
     expect(parseTree(sub).issues).toEqual([])

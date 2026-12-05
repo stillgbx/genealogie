@@ -24,9 +24,22 @@ export interface TreeLayout {
 
 const birth = (tree: Tree, id: string) => tree.persons.find((p) => p.id === id)?.events.find((e) => e.type === 'birth')?.date?.value ?? '9999'
 
-export async function layoutTree(tree: Tree): Promise<TreeLayout> {
+/**
+ * What the canvas draws: a PACS or a cohabitation without children carries no lineage, so it stays
+ * on the person's panel only, and so does a partner whom nothing else ties to the tree.
+ */
+export function canvasTree(tree: Tree): Tree {
+  const hidden = (u: Tree['unions'][number]) => (u.type === 'pacs' || u.type === 'cohabitation') && u.children.length === 0
+  const unions = tree.unions.filter((u) => !hidden(u))
+  const linked = new Set(unions.flatMap((u) => [...u.partners, ...u.children.map((c) => c.person)]))
+  const dropped = new Set(tree.unions.filter(hidden).flatMap((u) => u.partners).filter((p) => !linked.has(p)))
+  return { ...tree, unions, persons: tree.persons.filter((p) => !dropped.has(p.id)) }
+}
+
+export async function layoutTree(full: Tree): Promise<TreeLayout> {
   // The bundled build runs the algorithm in-process (no web worker to host), and is loaded on demand.
   const { default: ELK } = await import('elkjs/lib/elk.bundled.js')
+  const tree = canvasTree(full)
 
   const ended = new Map(tree.unions.map((u) => [u.id, u.events.some((e) => e.type === 'divorce' || e.type === 'separation')]))
   const ends = new Map<string, { kind: EdgeKind; person: string; union: string }>()

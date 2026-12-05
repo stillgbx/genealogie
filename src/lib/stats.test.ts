@@ -6,7 +6,7 @@ import { treeStats } from './stats'
 describe('treeStats', () => {
   it('counts persons, generations and the span of years', () => {
     const stats = treeStats(parseTree(demo).tree as Tree)
-    expect(stats.persons).toBe(15)
+    expect(stats.persons).toBe(16)
     expect(stats.years).toEqual({ from: 1879, to: 2010 })
     expect(stats.generations).toBe(5)
   })
