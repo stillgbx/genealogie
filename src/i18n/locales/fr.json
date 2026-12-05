@@ -21,6 +21,21 @@
     "signedIn": "Connecté : {name}",
     "signOut": "Se déconnecter"
   },
+  "server": {
+    "title": "Version",
+    "upToDate": "À jour.",
+    "waiting": "{n} nouveau commit à installer : | {n} nouveaux commits à installer :",
+    "update": "Mettre à jour",
+    "running": "Mise à jour, étape {n} sur {total} : {step}…",
+    "rollingBack": "Échec : retour à la version d'avant…",
+    "failed": "La mise à jour a échoué à l'étape « {step} ».",
+    "rolledBack": "La version d'avant est rétablie.",
+    "reloading": "Mise à jour faite : la page se recharge…",
+    "refused": "Mise à jour refusée ({reason}).",
+    "error": "Impossible de chercher les mises à jour : {reason}",
+    "unsupervised": "Le serveur tourne sans superviseur (npm start) : mise à jour impossible depuis l'app.",
+    "steps": { "fetch": "récupération", "deps": "dépendances", "build": "construction", "restart": "redémarrage", "rollback": "retour arrière" }
+  },
   "appearance": { "system": "Système", "light": "Clair", "dark": "Sombre" },
   "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt" },
   "tree": {

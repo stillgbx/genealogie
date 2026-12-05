@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { TLSSocket } from 'node:tls'
 import { extname, join, normalize, posix, sep } from 'node:path'
 import { checkLogin, LoginGuard, readUsers, SESSION_DAYS, sessionToken, sessionUser } from './auth.ts'
+import type { System } from './system.ts'
 
 // The home server: the built app (`dist/`) and the real tree (`data/tree.json`, `data/media/`),
 // both behind a sign-in. Nothing else of `data/` is ever served (backups, the accounts file).
@@ -16,6 +17,8 @@ export interface ServerConfig {
   secret: string
   /** Behind a reverse proxy: take the client address and the scheme from its X-Forwarded-* headers. */
   trustProxy: boolean
+  /** The running version and the update (/api/system/*); without it, those routes do not exist. */
+  system?: System
 }
 
 const COOKIE = 'genealogie_session'
@@ -184,15 +187,24 @@ export function createHandler(config: ServerConfig) {
       res.writeHead(401, { 'Cache-Control': 'no-store' })
       return void res.end()
     }
+    const json = (status: number, body: unknown) => {
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+      res.end(JSON.stringify(body))
+    }
+    // Any signed-in account may see the version and start an update.
+    if (config.system && path === '/api/system/update' && req.method === 'POST') {
+      if (foreign(req)) return json(403, { error: 'foreign' })
+      const r = await config.system.update()
+      return 'status' in r ? json(202, r) : json(409, { error: r.refused })
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405)
       return void res.end()
     }
+    if (config.system && path === '/api/system/version') return json(200, await config.system.version(url.searchParams.get('refresh') === '1'))
+    if (config.system && path === '/api/system/update') return json(200, { status: await config.system.status() })
 
-    if (path === '/auth/me') {
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
-      return void res.end(JSON.stringify({ name: user }))
-    }
+    if (path === '/auth/me') return json(200, { name: user })
 
     // Decoded, then normalised BEFORE routing: `/data/media/..%2Fusers.json` must not reach data/.
     let rel = ''

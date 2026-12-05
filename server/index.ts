@@ -4,8 +4,9 @@ import { createServer } from 'node:http'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHandler } from './app.ts'
+import { createSystem } from './system.ts'
 
-// Starts the home server:   npm run build && npm start
+// Starts the home server:   npm run build && npm start   (or npm run serve, supervised: updates from the app)
 //
 //   PORT=8789            listening port
 //   HOST=0.0.0.0         listening address (127.0.0.1 behind a reverse proxy on the same machine)
@@ -31,14 +32,30 @@ if (!existsSync(join(distDir, 'index.html'))) {
 const usersFile = resolve(process.env.USERS_FILE ?? join(dataDir, 'users.json'))
 if (!existsSync(usersFile)) console.warn(`[server] no accounts file (${usersFile}): create one with npm run user -- add <name>`)
 
-const handle = createHandler({ distDir, dataDir, usersFile, secret: secret(), trustProxy: process.env.TRUST_PROXY === '1' })
+// Started by server/supervisor.ts (npm run serve): an IPC channel to it, to update and to stop.
+const send = process.send ? (m: object) => void process.send?.(m) : undefined
+const system = createSystem(root, join(root, '.state', 'update-status.json'), send)
+const handle = createHandler({ distDir, dataDir, usersFile, secret: secret(), trustProxy: process.env.TRUST_PROXY === '1', system })
 const port = Number(process.env.PORT ?? 8789)
 const host = process.env.HOST ?? '0.0.0.0'
 
-createServer((req, res) => {
+const server = createServer((req, res) => {
   handle(req, res).catch((e: unknown) => {
     console.error('[server]', req.method, req.url?.split('?')[0], e instanceof Error ? e.message : e)
     if (!res.headersSent) res.writeHead(500)
     res.end()
   })
-}).listen(port, host, () => console.log(`[server] http://${host}:${port}`))
+}).listen(port, host, () => {
+  console.log(`[server] http://${host}:${port}${send ? ' (supervised)' : ''}`)
+  send?.({ type: 'ready' })
+})
+
+function shutdown(reason: string) {
+  console.log(`[server] stopping (${reason})`)
+  server.close(() => process.exit(0))
+  server.closeAllConnections()
+}
+if (send) {
+  process.on('message', (m: { type?: string }) => { if (m?.type === 'shutdown') shutdown('supervisor') })
+  process.on('disconnect', () => shutdown('supervisor gone'))
+}

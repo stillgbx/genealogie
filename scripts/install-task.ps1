@@ -8,7 +8,9 @@
   itself runs with the user's account, without elevation). Run it again to change the task: it is
   replaced. The task:
   - starts at boot, even before anyone signs in, and is restarted every minute if it stops;
-  - runs `node server/index.ts` from this clone, its output appended to logs\server.log;
+  - runs `node server/supervisor.ts` from this clone: the server, restarted if it falls, and the
+    updates started from the app (git and npm must be on the account's PATH); its output is
+    appended to logs\server.log;
   - has no time limit (the Task Scheduler stops a task after 72 h by default).
   The firewall gets a rule for the port on private networks only: a task has no window, so Windows
   cannot ask for it.
@@ -34,7 +36,7 @@ New-Item -ItemType Directory -Force (Join-Path $root 'logs') | Out-Null
 $cred = Get-Credential "$env:USERDOMAIN\$env:USERNAME" -Message 'Windows password of this account (not the PIN)'
 
 # cmd.exe sets the port and appends the output to the log, which a task cannot do by itself.
-$command = "set PORT=$Port&& `"$node`" server\index.ts >> logs\server.log 2>&1"
+$command = "set PORT=$Port&& `"$node`" server\supervisor.ts >> logs\server.log 2>&1"
 $action = New-ScheduledTaskAction -Execute $env:ComSpec -Argument "/d /c `"$command`"" -WorkingDirectory $root
 $trigger = New-ScheduledTaskTrigger -AtStartup
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable

@@ -10,6 +10,8 @@ Thumbs.db
 _generated-ai-doc
 .claude/settings.local.json
 .claude/worktrees/
+# Update status of the home server (server/supervisor.ts)
+.state/
 
 _sources
 

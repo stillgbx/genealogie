@@ -21,6 +21,21 @@
     "signedIn": "Signed in as {name}",
     "signOut": "Sign out"
   },
+  "server": {
+    "title": "Version",
+    "upToDate": "Up to date.",
+    "waiting": "{n} new commit to install: | {n} new commits to install:",
+    "update": "Update",
+    "running": "Updating, step {n} of {total}: {step}…",
+    "rollingBack": "Failed: going back to the previous version…",
+    "failed": "The update failed at the “{step}” step.",
+    "rolledBack": "The previous version is back.",
+    "reloading": "Updated: the page reloads…",
+    "refused": "Update refused ({reason}).",
+    "error": "Cannot look for updates: {reason}",
+    "unsupervised": "The server runs without its supervisor (npm start): it cannot be updated from the app.",
+    "steps": { "fetch": "fetch", "deps": "dependencies", "build": "build", "restart": "restart", "rollback": "rollback" }
+  },
   "appearance": { "system": "System", "light": "Light", "dark": "Dark" },
   "theme": { "parchment": "Parchment", "slate": "Slate", "forest": "Forest" },
   "tree": {

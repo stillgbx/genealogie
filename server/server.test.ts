@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createHandler } from './app'
+import type { System } from './system'
+import { initialStatus, normalizeStatus, parseCommits, STALE_MS } from './update'
 import { checkLogin, deleteUser, hashPassword, LoginGuard, readUsers, saveUser, sessionToken, sessionUser, verifyPassword } from './auth'
 
 const SECRET = 'test-secret'
@@ -46,6 +48,26 @@ describe('auth', () => {
   })
 })
 
+describe('update helpers', () => {
+  it('reads git log lines and recognises an interrupted update', () => {
+    expect(parseCommits('abc\x1fFix it\x1f2026-01-02T03:04:05Z\n')).toEqual([{ sha: 'abc', subject: 'Fix it', date: '2026-01-02T03:04:05Z' }])
+    const s = initialStatus('abc', 0)
+    expect(normalizeStatus(s, 1000).state).toBe('running')
+    expect(normalizeStatus(s, STALE_MS + 1)).toMatchObject({ state: 'failed', failedStep: 'fetch' })
+  })
+})
+
+/** A system that records the update requests, in place of git and the supervisor. */
+const updates: number[] = []
+const system: System = {
+  version: async (refresh) => ({ supervised: true, running: { sha: 'abc', subject: 'Now', date: '' }, available: refresh ? [] : null, error: null }),
+  status: async () => null,
+  update: async () => {
+    updates.push(Date.now())
+    return updates.length > 1 ? { refused: 'running' } : { status: initialStatus('abc', 0) }
+  },
+}
+
 describe('server', () => {
   let dir: string
   let server: Server
@@ -67,7 +89,7 @@ describe('server', () => {
     writeFileSync(join(data, 'backup.json'), '{}')
     const usersFile = join(data, 'users.json')
     await saveUser(usersFile, 'alice', 'secret-1')
-    const handle = createHandler({ distDir: dist, dataDir: data, usersFile, secret: SECRET, trustProxy: false })
+    const handle = createHandler({ distDir: dist, dataDir: data, usersFile, secret: SECRET, trustProxy: false, system })
     server = createServer((req, res) => void handle(req, res))
     await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok))
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
@@ -125,6 +147,19 @@ describe('server', () => {
     expect((await get('/data/media/..%2Fusers.json', cookie)).status).toBe(404)
     expect((await get('/data/media/..%5Cusers.json', cookie)).status).toBe(404)
     expect(await (await get('/auth/me', cookie)).json()).toEqual({ name: 'alice' })
+  })
+
+  it('shows the version and starts an update for a signed-in account only', async () => {
+    expect((await get('/api/system/version', undefined, 'application/json')).status).toBe(401)
+    expect((await fetch(`${base}/api/system/update`, { method: 'POST' })).status).toBe(401)
+    const cookie = (await login('alice', 'secret-1')).headers.get('set-cookie')!.split(';')[0]!
+    expect(await (await get('/api/system/version?refresh=1', cookie)).json()).toMatchObject({ running: { sha: 'abc' }, available: [] })
+    expect(await (await get('/api/system/update', cookie)).json()).toEqual({ status: null })
+    const post = (origin?: string) => fetch(`${base}/api/system/update`, { method: 'POST', headers: { cookie, ...(origin ? { origin } : {}) } })
+    expect((await post('https://evil.example.org')).status).toBe(403)
+    expect(updates).toHaveLength(0)
+    expect((await post()).status).toBe(202)
+    expect((await post()).status).toBe(409)
   })
 
   it('goes back only to a page of the site', async () => {

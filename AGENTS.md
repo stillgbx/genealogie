@@ -32,7 +32,8 @@ Nothing that identifies the owner or their family goes into anything versioned: 
 | `npm run check:data` | validate `data/tree.json` and the demo tree |
 | `npm run geocode` | fill `lat`/`lon` of places from their INSEE code (sends only the codes to geo.api.gouv.fr) |
 | `npm run check:private` | scan tracked files for personal data |
-| `npm start` | home server: `dist/` and the real tree behind a sign-in (`server/`); started with Windows by `scripts/install-task.ps1` |
+| `npm start` | home server: `dist/` and the real tree behind a sign-in (`server/`) |
+| `npm run serve` | the home server under its supervisor (restarts, updates from the app); started with Windows by `scripts/install-task.ps1` |
 | `npm run user -- add <name>` | create an account of the home server, or change its password |
 
 Before calling a change done: `npm run typecheck && npm run lint && npm test`. A UI change is also checked in the browser on the demo tree: `DEMO=1` (launch configuration `genealogie-demo`) keeps the dev server from serving `data/`.
@@ -48,6 +49,7 @@ Before calling a change done: `npm run typecheck && npm run lint && npm test`. A
 - `src/lib/lineage.ts` + `src/stores/view.ts`: the direct-line view, the paternal/maternal sides, Sosa numbers.
 - `src/lib/geo.ts`, `src/components/PlaceMap.vue`, `PlacesView.vue`: the maps. The basemap (`world-atlas`) is bundled and drawn in SVG with the theme's colours; nothing is fetched from a map service.
 - `server/`: the home server (Node `http`, no framework). Accounts in `data/users.json` (scrypt), sessions as signed cookies; it serves `data/tree.json` and `data/media/` only. Files there are erasable TypeScript run by Node directly.
+- `server/supervisor.ts`, `server/system.ts`, `src/components/ServerVersion.vue`: the running commit and the update from the app. The server asks its supervisor over IPC; the supervisor fetches, fast-forwards, builds, restarts, rolls back on failure, and writes its progress to `.state/update-status.json`.
 - `src/stores/settings.ts`, `src/themes/`, `src/styles/app.css`, `index.html`: language, appearance and theme. Colours are `light-dark()` pairs; the appearance is pinned through `<meta name="color-scheme">`, set before the first paint by the inline script of `index.html`.
 
 ## 4. Conventions

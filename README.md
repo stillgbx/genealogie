@@ -38,6 +38,7 @@ Sans fichier `data/tree.json`, l'application affiche l'arbre fictif de `public/d
 | `npm run geocode` | ajoute les coordonnées des lieux à partir de leur code INSEE (envoie les seuls codes à geo.api.gouv.fr ; sauvegarde l'arbre avant) |
 | `npm run check:private` | cherche des données personnelles dans les fichiers versionnés |
 | `npm start` | serveur de partage, avec connexion (voir plus bas) |
+| `npm run serve` | le même, supervisé : relancé s'il tombe, mis à jour depuis l'app |
 | `npm run user -- add <nom>` | crée un compte ou change son mot de passe ; aussi `remove <nom>`, `list` |
 
 ## Partager l'arbre à la maison
@@ -80,7 +81,7 @@ Set-Location <dossier du clone>
 | état | `Get-ScheduledTask -TaskName Genealogie` (`Running`) |
 | retirer | `Unregister-ScheduledTask -TaskName Genealogie` (en administrateur) |
 
-Un nouveau build (`npm run build`) est servi aussitôt, sans relancer la tâche. Une modification de `server/` demande un arrêt puis une relance.
+La tâche lance le superviseur (`npm run serve`) : voir « Mettre à jour depuis l'app ». Un nouveau build (`npm run build`) est servi aussitôt, sans relancer la tâche.
 
 **Linux : service systemd.** Fichier `/etc/systemd/system/genealogie.service`, l'utilisateur du service possédant le clone :
 
@@ -92,7 +93,7 @@ After=network-online.target
 [Service]
 User=<utilisateur>
 WorkingDirectory=<dossier du clone>
-ExecStart=/usr/bin/node server/index.ts
+ExecStart=/usr/bin/node server/supervisor.ts
 Environment=PORT=8789
 Restart=always
 RestartSec=60
@@ -102,6 +103,16 @@ WantedBy=multi-user.target
 ```
 
 Puis `sudo systemctl enable --now genealogie` ; le journal : `journalctl -u genealogie -f`.
+
+### Mettre à jour depuis l'app
+
+Lancé par `npm run serve` (ce que font la tâche Windows et le service systemd), le serveur est l'enfant d'un superviseur, `server/supervisor.ts`, qui le relance s'il tombe et applique les mises à jour.
+
+- Dans les réglages (⚙), tout compte connecté voit le commit servi et ceux qui attendent sur `origin/main`, et peut lancer la mise à jour.
+- La mise à jour : `git fetch`, avance rapide sur `origin/main`, `npm ci` si `package-lock.json` a changé, build, redémarrage. Si une étape échoue, le superviseur revient au commit d'avant, le reconstruit et redémarre. La page suit les étapes et se recharge à la fin.
+- Le clone doit être sur `main`, sans modification locale qui gênerait l'avance rapide. L'avancement s'écrit dans `.state/update-status.json` (non versionné).
+- Lancé par `npm start`, le serveur montre la version mais ne peut pas se mettre à jour.
+- Le superviseur ne se met pas à jour lui-même : une modification de `server/supervisor.ts` demande de relancer la tâche ou le service.
 
 ## Les données
 
@@ -145,3 +156,4 @@ scripts/          validation des données, géocodage, garde-fou anti-fuite, tâ
 public/demo/      arbre fictif
 data/             données réelles, non versionnées
 ```
+

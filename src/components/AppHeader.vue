@@ -10,6 +10,7 @@ import { useSettingsStore } from '@/stores/settings'
 import { useViewStore } from '@/stores/view'
 import { useTreeStore } from '@/stores/tree'
 import { APPEARANCES, THEMES } from '@/themes'
+import ServerVersion from './ServerVersion.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -39,6 +40,7 @@ const query = ref('')
 const results = computed(() => (store.tree ? searchPersons(store.tree.persons, query.value).slice(0, 8) : []))
 /** The signed-in account, when the app is served by the home server (server/); none in dev. */
 const account = ref<string | null>(null)
+const settingsOpen = ref(false)
 onMounted(async () => {
   try {
     const res = await fetch('/auth/me', { cache: 'no-store' })
@@ -81,7 +83,7 @@ function open(id: string) {
     </form>
 
     <button type="button" class="btn" popovertarget="settings" :aria-label="t('app.settings')" :title="t('app.settings')">⚙</button>
-    <div id="settings" popover class="settings">
+    <div id="settings" popover class="settings" @toggle="settingsOpen = ($event as ToggleEvent).newState === 'open'">
       <label>
         {{ t('settings.language') }}
         <select v-model="settings.localeChoice" class="field">
@@ -101,6 +103,7 @@ function open(id: string) {
           <option v-for="th in THEMES" :key="th" :value="th">{{ t(`theme.${th}`) }}</option>
         </select>
       </label>
+      <ServerVersion v-if="account" :open="settingsOpen" />
       <form v-if="account" class="account" method="post" action="/logout">
         <span>{{ t('settings.signedIn', { name: account }) }}</span>
         <button class="btn">{{ t('settings.signOut') }}</button>
@@ -209,7 +212,7 @@ h1 {
 
 .settings {
   inset: 54px 12px auto auto;
-  width: 240px;
+  width: 280px;
   margin: 0;
   padding: 14px;
   border: 1px solid var(--border);
