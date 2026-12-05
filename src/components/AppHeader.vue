@@ -48,7 +48,8 @@ const stats = computed(() => {
     !s.generations ? '' : d.generations < s.generations
       ? t('app.generationsShown', { shown: d.generations, n: s.generations }, s.generations)
       : t('app.generations', s.generations),
-    s.years ? (s.years.from === s.years.to ? String(s.years.from) : `${s.years.from} – ${s.years.to}`) : '',
+    // The span of what is drawn.
+    d.years ? (d.years.from === d.years.to ? String(d.years.from) : `${d.years.from} – ${d.years.to}`) : '',
   ].filter(Boolean)
 })
 
