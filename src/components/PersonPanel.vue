@@ -167,15 +167,11 @@ const inLineage = computed(() => view.lineage === props.person.id)
       </div>
     </section>
 
-    <!-- One section for all the unions, the present one first (lib/relations.ts); the kind of
-         union is a line under the partner, like its events. -->
+    <!-- One section for all the unions, the present one first (lib/relations.ts). Each is a block:
+         what the union is and when, the partner, then their children, set in. -->
     <section v-if="relations.unions.length">
       <h3>{{ t('person.unions') }}</h3>
       <div v-for="u in relations.unions" :key="u.union.id" class="union">
-        <div class="list">
-          <PersonCard v-if="u.partner" :person="u.partner" />
-          <p v-else class="muted">{{ t('person.unknownPartner') }}</p>
-        </div>
         <ul v-if="u.union.events.length || unrecorded(u.union)" class="union-events">
           <li v-if="unrecorded(u.union)">{{ t(`union.${u.union.type}`) }}</li>
           <li v-for="(e, i) in u.union.events" :key="i">
@@ -185,12 +181,14 @@ const inLineage = computed(() => view.lineage === props.person.id)
             </sup>
           </li>
         </ul>
-        <template v-if="u.children.length">
+        <PersonCard v-if="u.partner" :person="u.partner" />
+        <p v-else class="muted">{{ t('person.unknownPartner') }}</p>
+        <div v-if="u.children.length" class="offspring">
           <h4>{{ t('person.children') }}</h4>
           <div class="list">
             <PersonCard v-for="c in u.children" :key="c.person.id" :person="c.person" :tag="relationTag(c.relation)" />
           </div>
-        </template>
+        </div>
       </div>
     </section>
 
@@ -418,13 +416,26 @@ h4 { margin: 12px 0 6px; color: var(--muted); font-size: 13px; font-weight: 600;
 p { margin: 2px 0; }
 .list { display: grid; gap: 6px; }
 
-.union + .union { margin-top: 18px; }
+/* Unions apart from one another; within one, the children set in under the partner. */
+.union + .union {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.offspring { padding-left: 22px; }
 
+/* What the union is and when, above the partner: "Mariage : 19 août 2023 · Divorce : 1970". */
 .union-events {
-  margin: 8px 0 0;
-  padding-left: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 0 0 8px;
+  padding: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13.5px;
+  list-style: none;
+
+  li + li::before { content: ' · '; white-space: pre; }
 }
 
 .muted { color: var(--muted); font-size: 13.5px; }
