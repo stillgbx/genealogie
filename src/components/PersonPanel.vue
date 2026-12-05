@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useResizeObserver } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import BadgeIcon from '@/components/BadgeIcon.vue'
@@ -23,11 +24,20 @@ const router = useRouter()
 
 // On a small screen the panel is a bottom sheet: a swipe down closes it, as the cross does.
 const sheet = ref<HTMLElement | null>(null)
+const content = ref<HTMLElement | null>(null)
+/** What lies beyond the content's edges: it fades out there, to show that it goes on. */
+const more = ref({ above: false, below: false })
+function measure() {
+  const el = content.value
+  if (el) more.value = { above: el.scrollTop > 0, below: el.scrollTop + el.clientHeight < el.scrollHeight - 1 }
+}
+onMounted(measure)
+useResizeObserver(content, measure)
 const closing = ref(false)
 const { offset, dragging } = useSwipeToClose(sheet, () => {
   closing.value = true
   window.setTimeout(() => void router.push({ name: 'tree' }), 180)
-})
+}, { scroller: content })
 const sheetStyle = computed(() => (closing.value ? { transform: 'translateY(100%)' } : offset.value ? { transform: `translateY(${offset.value}px)` } : undefined))
 
 const relations = computed(() => relationsOf(props.tree, props.person.id))
@@ -131,6 +141,8 @@ const inLineage = computed(() => view.lineage === props.person.id)
       </ul>
     </header>
 
+    <!-- Only the content scrolls: the name and the grip of the sheet stay in view. -->
+    <div ref="content" class="content" :class="{ 'more-above': more.above, 'more-below': more.below }" @scroll="measure">
     <dl v-if="person.events.length || deathUnknown" class="facts">
       <template v-for="(e, i) in person.events" :key="i">
         <dt>{{ t(`event.${e.type}`) }}</dt>
@@ -250,17 +262,34 @@ const inLineage = computed(() => view.lineage === props.person.id)
         </li>
       </ol>
     </section>
+    </div>
   </aside>
 </template>
 
 <style scoped>
 .panel {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(420px, 100%);
-  overflow-y: auto;
-  padding: 24px 22px 40px;
+  overflow: hidden;
   border-left: 1px solid var(--border);
   background: var(--surface);
+}
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 22px 40px;
+  /* A scroll that reaches the end must not scroll the page behind, nor pull the sheet. */
+  overscroll-behavior: contain;
+  /* The text fades out at an edge it goes on beyond. */
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+
+  &.more-above { --fade-top: 28px; }
+  &.more-below { --fade-bottom: 28px; }
 }
 
 .close { position: absolute; top: 12px; right: 12px; text-decoration: none; }
@@ -270,9 +299,10 @@ header {
   --tint: var(--other);
 
   display: grid;
+  flex: none;
   justify-items: start;
   gap: 6px;
-  padding-right: 40px;
+  padding: 24px 62px 14px 22px;
 
   &.sex-M { --tint: var(--male); }
   &.sex-F { --tint: var(--female); }
@@ -507,6 +537,9 @@ figure img { max-width: 100%; border-radius: 6px; }
 
     &.dragging { transition: none; }
   }
+  /* The header stays: a smaller portrait leaves room for the content. */
+  header { padding-top: 22px; }
+  .portrait { width: 64px; height: 64px; margin-bottom: 4px; font-size: 22px; }
   /* The sign that the sheet can be pulled down. */
   .grip {
     position: absolute;

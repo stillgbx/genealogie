@@ -9,11 +9,12 @@ const FLICK = 0.6 // px/ms
 
 /**
  * A bottom sheet closed by a swipe down, on a small screen (`media`). The swipe starts only when
- * its content is scrolled to the top, so that a swipe within it still scrolls. Touch events, not
+ * its content (`scroller`, else the sheet) is scrolled to the top, so that a swipe within it still
+ * scrolls; a swipe on the rest of the sheet always starts it. Touch events, not
  * pointer events: the browser would take the gesture for a scroll and cancel the pointer; a touch
  * move can be kept from scrolling. `offset` is how far the sheet follows the finger.
  */
-export function useSwipeToClose(el: Ref<HTMLElement | null>, onClose: () => void, media = '(width < 760px)') {
+export function useSwipeToClose(el: Ref<HTMLElement | null>, onClose: () => void, { scroller, media = '(width < 760px)' }: { scroller?: Ref<HTMLElement | null>; media?: string } = {}) {
   const offset = ref(0)
   const dragging = ref(false)
   let start: { x: number; y: number; at: number } | null = null
@@ -21,7 +22,10 @@ export function useSwipeToClose(el: Ref<HTMLElement | null>, onClose: () => void
 
   useEventListener(el, 'touchstart', (e: TouchEvent) => {
     const touch = e.touches[0]
-    start = e.touches.length === 1 && touch && (el.value?.scrollTop ?? 1) <= 0 && matchMedia(media).matches
+    // From the fixed part of the sheet (grip, header), always; from its content, once scrolled to the top.
+    const box = scroller?.value ?? el.value
+    const atTop = !box || (box !== el.value && !box.contains(e.target as Node)) || box.scrollTop <= 0
+    start = e.touches.length === 1 && touch && atTop && matchMedia(media).matches
       ? { x: touch.clientX, y: touch.clientY, at: e.timeStamp }
       : null
   }, { passive: true })

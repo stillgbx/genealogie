@@ -111,6 +111,9 @@ a { color: var(--accent); }
 /* background-image: it paints over the background colour the badge styles set. */
 .cockade { background-image: radial-gradient(circle, #0055a4 0 30%, #fff 31% 62%, #ef4135 63%); }
 
+/* Every scrollbar thin and in the theme's colours. */
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
 /* Floating toolbar of the tree and of the map: groups of large buttons, switches for the options. */
 .toolbar {
   position: absolute;
