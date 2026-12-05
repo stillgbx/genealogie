@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { LOCALE_LABELS, LOCALES } from '@/i18n'
 import { displayName, lifespan } from '@/lib/format'
 import { searchPersons } from '@/lib/search'
+import { treeStats } from '@/lib/stats'
 import { useSettingsStore } from '@/stores/settings'
 import { useViewStore } from '@/stores/view'
 import { useTreeStore } from '@/stores/tree'
@@ -15,6 +16,24 @@ const router = useRouter()
 const settings = useSettingsStore()
 const store = useTreeStore()
 const view = useViewStore()
+
+/** The file's title, else the family of the starting person, else the app's name. */
+const title = computed(() => {
+  const tree = store.tree
+  if (tree?.title) return tree.title
+  const surname = tree?.root && store.persons.get(tree.root)?.surname
+  return surname ? t('app.family', { surname }) : t('app.title')
+})
+/** Persons, generations and the span of years, under the title. */
+const stats = computed(() => {
+  if (!store.tree) return []
+  const s = treeStats(store.tree)
+  return [
+    t('app.persons', s.persons),
+    s.generations ? t('app.generations', s.generations) : '',
+    s.years ? (s.years.from === s.years.to ? String(s.years.from) : `${s.years.from} – ${s.years.to}`) : '',
+  ].filter(Boolean)
+})
 
 const query = ref('')
 const results = computed(() => (store.tree ? searchPersons(store.tree.persons, query.value).slice(0, 8) : []))
@@ -37,7 +56,10 @@ function open(id: string) {
 
 <template>
   <header class="bar">
-    <h1>{{ store.tree?.title || t('app.title') }}</h1>
+    <div class="heading">
+      <h1>{{ title }}</h1>
+      <p v-if="stats.length" class="stats">{{ stats.join(' · ') }}</p>
+    </div>
     <span v-if="store.origin === 'demo'" class="demo" :title="t('app.demoHint')">{{ t('app.demo') }}</span>
 
     <div class="modes" role="group" :aria-label="t('map.mode')">
@@ -97,11 +119,24 @@ function open(id: string) {
   background: var(--surface);
 }
 
+.heading { min-width: 0; }
+
 h1 {
   margin: 0;
   overflow: hidden;
   font-family: var(--font-title);
   font-size: 20px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stats {
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   text-overflow: ellipsis;
 }

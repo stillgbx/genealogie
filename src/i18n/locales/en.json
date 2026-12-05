@@ -1,6 +1,9 @@
 {
   "app": {
     "title": "Family tree",
+    "family": "The {surname} family",
+    "persons": "{n} person | {n} persons",
+    "generations": "{n} generation | {n} generations",
     "demo": "Demo data",
     "demoHint": "No data/tree.json file: the tree shown is fictitious.",
     "search": "Search for a person",
