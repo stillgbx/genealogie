@@ -157,3 +157,6 @@ public/demo/      arbre fictif
 data/             données réelles, non versionnées
 ```
 
+## Licence
+
+Le code est sous licence MIT (voir [LICENSE](LICENSE)). Elle ne couvre que la technique : les données familiales, dans `data/`, ne sont pas dans le dépôt.
