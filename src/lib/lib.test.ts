@@ -43,12 +43,24 @@ describe('format', () => {
 })
 
 describe('relationsOf', () => {
-  it('finds the unions of someone who remarried, each with its children', () => {
+  it('finds the unions of someone who remarried, each with its children, the present one first', () => {
     const { unions } = relationsOf(tree, 'paul')
     expect(unions.map((u) => [u.partner?.id, u.children.map((c) => c.person.id)])).toEqual([
-      ['monique', ['claire']],
       ['annie', ['julien', 'luc']],
+      ['monique', ['claire']],
     ])
+  })
+
+  it('puts the most recent union first, an undated one dated by its children', () => {
+    const t2 = parseTree({
+      version: 1,
+      persons: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'k', events: [{ type: 'birth', date: { value: '2004' } }] }],
+      unions: [
+        { id: 'pacs', type: 'pacs', partners: ['a', 'b'], children: [{ person: 'k' }] },
+        { id: 'mar', type: 'marriage', partners: ['a', 'c'], events: [{ type: 'marriage', date: { value: '2023' } }] },
+      ],
+    }).tree as Tree
+    expect(relationsOf(t2, 'a').unions.map((u) => u.union.id)).toEqual(['mar', 'pacs'])
   })
 
   it('tells half-siblings from full ones', () => {

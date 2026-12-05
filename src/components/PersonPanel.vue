@@ -165,26 +165,30 @@ const inLineage = computed(() => view.lineage === props.person.id)
       </div>
     </section>
 
-    <section v-for="u in relations.unions" :key="u.union.id">
-      <h3>{{ t(`union.${u.union.type}`) }}</h3>
-      <div class="list">
-        <PersonCard v-if="u.partner" :person="u.partner" />
-        <p v-else class="muted">{{ t('person.unknownPartner') }}</p>
-      </div>
-      <ul v-if="u.union.events.length" class="union-events">
-        <li v-for="(e, i) in u.union.events" :key="i">
-          {{ t(`event.${e.type}`) }}<span v-if="facts(e)"> : {{ facts(e) }}</span>
-          <sup v-if="numbers(e.sources).length" class="refs">
-            <a v-for="n in numbers(e.sources)" :key="n" :href="`#source-${n}`">[{{ n }}]</a>
-          </sup>
-        </li>
-      </ul>
-      <template v-if="u.children.length">
-        <h4>{{ t('person.children') }}</h4>
+    <!-- One section for all the unions, the present one first (lib/relations.ts); the kind of
+         union is only a tag on the partner's card. -->
+    <section v-if="relations.unions.length">
+      <h3>{{ t('person.unions') }}</h3>
+      <div v-for="u in relations.unions" :key="u.union.id" class="union">
         <div class="list">
-          <PersonCard v-for="c in u.children" :key="c.person.id" :person="c.person" :tag="relationTag(c.relation)" />
+          <PersonCard v-if="u.partner" :person="u.partner" :tag="u.union.type === 'unknown' ? undefined : t(`union.${u.union.type}`)" />
+          <p v-else class="muted">{{ t('person.unknownPartner') }}</p>
         </div>
-      </template>
+        <ul v-if="u.union.events.length" class="union-events">
+          <li v-for="(e, i) in u.union.events" :key="i">
+            {{ t(`event.${e.type}`) }}<span v-if="facts(e)"> : {{ facts(e) }}</span>
+            <sup v-if="numbers(e.sources).length" class="refs">
+              <a v-for="n in numbers(e.sources)" :key="n" :href="`#source-${n}`">[{{ n }}]</a>
+            </sup>
+          </li>
+        </ul>
+        <template v-if="u.children.length">
+          <h4>{{ t('person.children') }}</h4>
+          <div class="list">
+            <PersonCard v-for="c in u.children" :key="c.person.id" :person="c.person" :tag="relationTag(c.relation)" />
+          </div>
+        </template>
+      </div>
     </section>
 
     <section v-if="relations.siblings.length">
@@ -410,6 +414,8 @@ h3 {
 h4 { margin: 12px 0 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
 p { margin: 2px 0; }
 .list { display: grid; gap: 6px; }
+
+.union + .union { margin-top: 18px; }
 
 .union-events {
   margin: 8px 0 0;

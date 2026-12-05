@@ -9,6 +9,29 @@ export interface Relations {
   siblings: { person: Person; half: boolean }[]
 }
 
+/**
+ * A person's unions, the present one first: the most recent before the older ones, and those that
+ * ended (divorce, separation) last. Strict chronology would open the list on a former partner.
+ */
+function orderUnions(unions: Union[], byId: Map<string, Person>): Union[] {
+  const ended = (u: Union) => u.events.some((e) => e.type === 'divorce' || e.type === 'separation')
+  /** When it began: its first dated event, else the birth of its first child. */
+  const start = (u: Union) => {
+    const dates = u.events.filter((e) => e.type !== 'divorce' && e.type !== 'separation').flatMap((e) => (e.date ? [e.date.value] : []))
+    if (!dates.length) {
+      for (const c of u.children) {
+        const birth = byId.get(c.person)?.events.find((e) => e.type === 'birth' || e.type === 'baptism')?.date?.value
+        if (birth) dates.push(birth)
+      }
+    }
+    return dates.sort()[0] ?? ''
+  }
+  return unions
+    .map((u, i) => ({ u, i, ended: ended(u), start: start(u) }))
+    .sort((a, b) => Number(a.ended) - Number(b.ended) || b.start.localeCompare(a.start) || a.i - b.i)
+    .map(({ u }) => u)
+}
+
 /** Everything the tree says about a person's close family, derived from the unions. */
 export function relationsOf(tree: Tree, id: string): Relations {
   const byId = new Map(tree.persons.map((p) => [p.id, p]))
@@ -33,7 +56,7 @@ export function relationsOf(tree: Tree, id: string): Relations {
 
   return {
     parents: [...parents.values()],
-    unions: tree.unions.filter((u) => u.partners.includes(id)).map((union) => ({
+    unions: orderUnions(tree.unions.filter((u) => u.partners.includes(id)), byId).map((union) => ({
       union,
       partner: byId.get(union.partners.find((p) => p !== id) ?? ''),
       children: union.children.flatMap((c) => {
