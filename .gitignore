@@ -11,6 +11,8 @@ _generated-ai-doc
 .claude/settings.local.json
 .claude/worktrees/
 
+_sources
+
 # Real family data: never versioned (see AGENTS.md, "Personal data").
 /data/*
 !/data/README.md
