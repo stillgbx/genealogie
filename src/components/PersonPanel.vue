@@ -8,7 +8,7 @@ import { badgesOf } from '@/lib/badges'
 import { placesOfPerson, signsOf } from '@/lib/geo'
 import { sosaNumbers, sosaPlace } from '@/lib/lineage'
 import { relationsOf } from '@/lib/relations'
-import type { PartialDate, Person, Place, Source, Tree } from '@/model/schema'
+import type { PartialDate, Person, Place, Source, Tree, Union } from '@/model/schema'
 import { useTreeStore } from '@/stores/tree'
 import { useViewStore } from '@/stores/view'
 
@@ -58,6 +58,8 @@ const numbers = (ids: string[]) => ids.map((id) => cited.value.findIndex((s) => 
 const when = (date?: PartialDate) => (date ? formatDate(date, locale.value, t) : '')
 const where = (place?: Place) => (place ? formatPlace(place) : '')
 const facts = (e: { date?: PartialDate; place?: Place; detail?: string }) => [when(e.date), where(e.place), e.detail].filter(Boolean).join(' · ')
+/** The kind of union, said on its own line when no event of the union records it (a PACS known without its date). */
+const unrecorded = (u: Union) => u.type !== 'unknown' && !u.events.some((e) => e.type === u.type)
 /** A death not recorded for someone not marked living: said, rather than left out. */
 const deathUnknown = computed(() => !props.person.living && !props.person.events.some((e) => e.type === 'death'))
 
@@ -166,15 +168,16 @@ const inLineage = computed(() => view.lineage === props.person.id)
     </section>
 
     <!-- One section for all the unions, the present one first (lib/relations.ts); the kind of
-         union is only a tag on the partner's card. -->
+         union is a line under the partner, like its events. -->
     <section v-if="relations.unions.length">
       <h3>{{ t('person.unions') }}</h3>
       <div v-for="u in relations.unions" :key="u.union.id" class="union">
         <div class="list">
-          <PersonCard v-if="u.partner" :person="u.partner" :tag="u.union.type === 'unknown' ? undefined : t(`union.${u.union.type}`)" />
+          <PersonCard v-if="u.partner" :person="u.partner" />
           <p v-else class="muted">{{ t('person.unknownPartner') }}</p>
         </div>
-        <ul v-if="u.union.events.length" class="union-events">
+        <ul v-if="u.union.events.length || unrecorded(u.union)" class="union-events">
+          <li v-if="unrecorded(u.union)">{{ t(`union.${u.union.type}`) }}</li>
           <li v-for="(e, i) in u.union.events" :key="i">
             {{ t(`event.${e.type}`) }}<span v-if="facts(e)"> : {{ facts(e) }}</span>
             <sup v-if="numbers(e.sources).length" class="refs">
