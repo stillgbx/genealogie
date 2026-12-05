@@ -161,7 +161,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
 
     <div v-if="!person.hidden" class="actions">
       <button type="button" class="action primary" @click="view.centerOn(person.id)">{{ view.mode === 'map' ? t('person.centerMap') : t('person.center') }}</button>
-      <button type="button" class="action" :aria-pressed="inLineage" @click="view.lineage = inLineage ? null : person.id">
+      <button type="button" class="action" :aria-pressed="inLineage" @click="view.toggleLineage()">
         {{ inLineage ? t('tree.showAll') : t('person.lineage') }}
       </button>
     </div>

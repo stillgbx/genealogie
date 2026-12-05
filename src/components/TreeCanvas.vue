@@ -60,7 +60,6 @@ const markers = computed(() => props.layout.unions.map((n) => {
 }))
 
 function fitAll() { fit(props.layout.width, props.layout.height) }
-function toggleLineage() { view.lineage = view.lineage ? null : (subject.value ?? null) }
 /** The bottom of the canvas hidden by a panel laid over it (the person's, on a small screen); 0 beside it. */
 function covered(): number {
   const panel = document.querySelector('[data-covers-canvas]')
@@ -90,7 +89,8 @@ watch(() => view.focus, (req) => { if (req) focus(req.id, true) })
 /** The card the view starts from, and how it is named on the card: the selection, or the root when a tool works from it. */
 const marked = computed(() => {
   if (props.selected) return { id: props.selected, label: t('tree.selected') }
-  if ((view.sides || view.lineage) && props.tree.root) return { id: props.tree.root, label: t('tree.reference') }
+  if (view.lineage) return { id: view.lineage, label: t('tree.reference') }
+  if (view.sides && props.tree.root) return { id: props.tree.root, label: t('tree.reference') }
   return null
 })
 </script>
@@ -122,7 +122,7 @@ const marked = computed(() => {
       </div>
       <p v-if="lineageName" class="chip">
         {{ t('tree.lineageOf', { name: lineageName }) }}
-        <button type="button" class="link" @click="view.lineage = null">{{ t('tree.showAll') }}</button>
+        <button type="button" class="link" @click="view.lineageOn = false">{{ t('tree.showAll') }}</button>
       </p>
       <p v-if="sides?.persons.size" class="legend" aria-hidden="true">
         <span class="side-paternal">{{ t('tree.paternal') }}</span>
@@ -143,7 +143,7 @@ const marked = computed(() => {
       <div class="toolbar-group">
         <button
           type="button" class="tool" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
-          :title="t('tree.lineage')" @click="toggleLineage"
+          :title="t('tree.lineage')" @click="view.toggleLineage()"
         >
           <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.lineageShort') }}</span><span class="label-tiny">{{ t('tree.lineageTiny') }}</span>
         </button>

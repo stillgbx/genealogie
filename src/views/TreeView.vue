@@ -32,10 +32,8 @@ watch([shown, options], async ([tree, opts]) => {
 }, { immediate: true })
 
 const person = computed(() => (props.id ? store.persons.get(props.id) : undefined))
-// Opening someone outside the line shown (from the search, a link of the panel) shows the whole tree again.
-watch(person, (p) => {
-  if (p && shown.value && !shown.value.persons.some((q) => q.id === p.id)) view.lineage = null
-})
+// The direct line follows the person opened; closing the panel keeps the line of the last one.
+watch(() => props.id, (id) => { if (id) view.anchor = id }, { immediate: true })
 </script>
 
 <template>

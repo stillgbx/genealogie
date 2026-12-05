@@ -74,7 +74,6 @@ function pick(id: string) {
 }
 
 const subject = computed(() => props.selected ?? props.tree.root)
-function toggleLineage() { view.lineage = view.lineage ? null : (subject.value ?? null) }
 </script>
 
 <template>
@@ -124,7 +123,7 @@ function toggleLineage() { view.lineage = view.lineage ? null : (subject.value ?
       <div class="toolbar-group">
         <button
           type="button" class="tool" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
-          :title="t('tree.lineage')" @click="toggleLineage"
+          :title="t('tree.lineage')" @click="view.toggleLineage()"
         >
           <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.lineageShort') }}</span><span class="label-tiny">{{ t('tree.lineageTiny') }}</span>
         </button>
