@@ -23,7 +23,7 @@ const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
-  '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf',
+  '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf', '.webmanifest': 'application/manifest+json; charset=utf-8',
 }
 
 const TEXT = {
@@ -44,6 +44,8 @@ function loginPage(lang: Lang, next: string, error?: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>${t.title}</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
 <style>
   body { display: grid; min-height: 100vh; margin: 0; place-items: center; font: 15px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif;
     color: light-dark(#2e2a23, #ece4d2); background: light-dark(#f4efe4, #1d1a16); }
@@ -164,6 +166,13 @@ export function createHandler(config: ServerConfig) {
     if (path === '/logout' && req.method === 'POST') {
       if (foreign(req)) return html(res, 403, '')
       return redirect(res, '/login', { 'Set-Cookie': setCookie(req, '', 0) })
+    }
+
+    // The browser fetches the manifest without the session cookie, to install the app: it and the
+    // icons are served to anyone. They hold nothing of the tree.
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const file = path === '/manifest.webmanifest' || /^\/icons\/[\w.-]+$/.test(path) ? join(config.distDir, path) : null
+      if (file && await sendFile(res, file, 'no-cache')) return
     }
 
     const token = cookies(req).get(COOKIE)

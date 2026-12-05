@@ -59,6 +59,9 @@ describe('server', () => {
     mkdirSync(join(data, 'media'), { recursive: true })
     writeFileSync(join(dist, 'index.html'), '<!DOCTYPE html><title>app</title>')
     writeFileSync(join(dist, 'assets', 'app.js'), 'console.log(1)')
+    mkdirSync(join(dist, 'icons'))
+    writeFileSync(join(dist, 'icons', 'icon.svg'), '<svg/>')
+    writeFileSync(join(dist, 'manifest.webmanifest'), '{}')
     writeFileSync(join(data, 'tree.json'), '{"version":1}')
     writeFileSync(join(data, 'media', 'photo.jpg'), 'jpg')
     writeFileSync(join(data, 'backup.json'), '{}')
@@ -88,6 +91,15 @@ describe('server', () => {
     expect(page.headers.get('location')).toBe('/login?next=%2Fperson%2Fx%3Fy%3D1')
     expect((await get('/data/tree.json', undefined, 'application/json')).status).toBe(401)
     expect((await get('/login')).status).toBe(200)
+  })
+
+  it('serves the manifest and the icons without a session, nothing else', async () => {
+    const manifest = await get('/manifest.webmanifest', undefined, '*/*')
+    expect(manifest.status).toBe(200)
+    expect(manifest.headers.get('content-type')).toContain('application/manifest+json')
+    expect((await get('/icons/icon.svg', undefined, '*/*')).status).toBe(200)
+    expect((await get('/icons/..%2Findex.html', undefined, '*/*')).status).toBe(401)
+    expect((await get('/assets/app.js', undefined, '*/*')).status).toBe(401)
   })
 
   it('refuses a wrong password', async () => {
