@@ -5,13 +5,18 @@ import { usePanZoom } from '@/composables/usePanZoom'
 import { displayName, formatDate, initials, lifespan } from '@/lib/format'
 import { badgesOf } from '@/lib/badges'
 import { CARD_H, CARD_W, type TreeLayout } from '@/lib/layout'
+import type { Stub } from '@/lib/prune'
 import { type Side, sidesOf } from '@/lib/lineage'
 import type { Person, Tree } from '@/model/schema'
+import { usePruneStore } from '@/stores/prune'
+import { useSettingsStore } from '@/stores/settings'
 import { useViewStore } from '@/stores/view'
 
-const props = defineProps<{ tree: Tree; layout: TreeLayout; selected?: string }>()
+const props = defineProps<{ tree: Tree; layout: TreeLayout; selected?: string; stubs: Stub[] }>()
 const { t, locale } = useI18n()
 const view = useViewStore()
+const prune = usePruneStore()
+const settings = useSettingsStore()
 
 const viewport = ref<HTMLElement | null>(null)
 const { x, y, k, dragging, zoomBy, fit, centerOn, shows } = usePanZoom(viewport)
@@ -59,6 +64,73 @@ const markers = computed(() => props.layout.unions.map((n) => {
   return { ...n, label }
 }))
 
+/** The point halfway along a path drawn as `M x y L x y …`. */
+function midpoint(d: string): { x: number; y: number } {
+  const n = d.match(/-?[\d.]+/g)?.map(Number) ?? []
+  const pts = Array.from({ length: n.length >> 1 }, (_, i) => ({ x: n[2 * i]!, y: n[2 * i + 1]! }))
+  const segs = pts.slice(1).map((p, i) => ({ a: pts[i]!, b: p, len: Math.hypot(p.x - pts[i]!.x, p.y - pts[i]!.y) }))
+  let rest = segs.reduce((s, g) => s + g.len, 0) / 2
+  for (const g of segs) {
+    if (rest <= g.len && g.len) return { x: g.a.x + ((g.b.x - g.a.x) * rest) / g.len, y: g.a.y + ((g.b.y - g.a.y) * rest) / g.len }
+    rest -= g.len
+  }
+  return pts[0] ?? { x: 0, y: 0 }
+}
+
+// Pruning: with the tool on, an eye halfway along each link hides what lies behind it; the trace of
+// a cut (dots and a struck eye) shows it back, tool on or off.
+const hot = ref<string | null>(null)
+const nameOf = (id: string) => {
+  const p = persons.value.get(id)
+  return p ? displayName(p, t('person.unknown')) : t('person.unknown')
+}
+const eyes = computed(() => (prune.editing ? props.layout.edges.map((e) => {
+  const others = unions.value.get(e.union)?.partners.filter((p) => p !== e.person) ?? []
+  const label = e.kind.startsWith('child') ? t('prune.hideChild', { name: nameOf(e.person) })
+    : others.length ? t('prune.hidePartner', { name: nameOf(e.person), other: others.map(nameOf).join(', ') })
+      : t('prune.hideAlone', { name: nameOf(e.person) })
+  return { id: e.id, cut: { person: e.person, union: e.union }, label, ...midpoint(e.d) }
+}) : []))
+
+const STUB = 30
+const traces = computed(() => {
+  const cardsAt = new Map(props.layout.persons.map((p) => [p.id, p]))
+  const marks = new Map(props.layout.unions.map((u) => [u.id, u]))
+  const right = settings.layoutDirection === 'right'
+  const groups = new Map<string, { stub: Stub; x: number; y: number; dx: number; dy: number }[]>()
+  for (const stub of props.stubs) {
+    // Parents lie before (above, or to the left); a person's unions and a union's children after.
+    const before = stub.at === 'person' ? stub.kind === 'child' : stub.kind === 'partner'
+    const sign = before ? -1 : 1
+    let x: number
+    let y: number
+    if (stub.at === 'person') {
+      const c = cardsAt.get(stub.person)
+      if (!c) continue
+      // Off the middle, where the links still drawn leave the card.
+      x = right ? c.x + (before ? 0 : CARD_W) : c.x + CARD_W * 0.75
+      y = right ? c.y + CARD_H * 0.75 : c.y + (before ? 0 : CARD_H)
+    } else {
+      const u = marks.get(stub.union)
+      if (!u) continue
+      x = u.x
+      y = u.y
+    }
+    const key = `${stub.at}:${stub.at === 'person' ? stub.person : stub.union}:${sign}`
+    groups.set(key, [...(groups.get(key) ?? []), { stub, x, y, dx: right ? sign : 0, dy: right ? 0 : sign }])
+  }
+  // Several cuts on one side of a card or a marker: side by side.
+  return [...groups.values()].flatMap((list) => list.map((g, i) => {
+    const shift = (i - (list.length - 1) / 2) * 40
+    const x0 = g.x + (g.dy ? shift : 0)
+    const y0 = g.y + (g.dx ? shift : 0)
+    const x1 = x0 + g.dx * STUB
+    const y1 = y0 + g.dy * STUB
+    const label = t('prune.restore', { n: g.stub.hidden }, g.stub.hidden)
+    return { key: `${g.stub.person}>${g.stub.union}`, stub: g.stub, d: `M${x0} ${y0} L${x1} ${y1}`, x: x1, y: y1, label }
+  }))
+})
+
 function fitAll() { fit(props.layout.width, props.layout.height) }
 /** The bottom of the canvas hidden by a panel laid over it (the person's, on a small screen); 0 beside it. */
 function covered(): number {
@@ -98,9 +170,13 @@ const marked = computed(() => {
 <template>
   <div class="tree-canvas">
     <div ref="viewport" class="viewport" :class="{ dragging }" tabindex="0" role="group" :aria-label="t('tree.label')">
-      <div class="world" :style="{ transform: `translate(${x}px, ${y}px) scale(${k})`, width: `${layout.width}px`, height: `${layout.height}px` }">
+      <div class="world" :style="{ transform: `translate(${x}px, ${y}px) scale(${k})`, width: `${layout.width}px`, height: `${layout.height}px`, '--k': k }">
         <svg class="edges" :width="layout.width" :height="layout.height" aria-hidden="true">
-          <path v-for="e in edges" :key="e.id" :d="e.d" :class="[e.kind, e.side && `side-${e.side}`]" />
+          <path v-for="e in edges" :key="e.id" :d="e.d" :class="[e.kind, e.side && `side-${e.side}`, { hot: e.id === hot }]" />
+          <path v-for="s in traces" :key="s.key" :d="s.d" class="trace" />
+          <template v-if="prune.editing">
+            <path v-for="e in layout.edges" :key="e.id" :d="e.d" class="hit" @pointerenter="hot = e.id" @pointerleave="hot = null" />
+          </template>
         </svg>
         <span v-for="m in markers" :key="m.id" class="union" :class="{ ended: m.ended }" :style="{ left: `${m.x}px`, top: `${m.y}px` }" :title="m.label" />
         <RouterLink
@@ -119,6 +195,18 @@ const marked = computed(() => {
             <span v-for="b in c.badges" :key="b.type" class="badge" :class="[b.type, { cockade: b.type === 'died-for-france' }]" :title="b.title" role="img" :aria-label="b.title">{{ b.icon }}</span>
           </span>
         </RouterLink>
+        <button
+          v-for="e in eyes" :key="e.id" type="button" class="eye" :class="{ hot: e.id === hot }" :style="{ left: `${e.x}px`, top: `${e.y}px` }"
+          :title="e.label" :aria-label="e.label" @click="prune.hide(e.cut)" @pointerenter="hot = e.id" @pointerleave="hot = null"
+        >
+          <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+        </button>
+        <button
+          v-for="s in traces" :key="s.key" type="button" class="restore" :style="{ left: `${s.x}px`, top: `${s.y}px` }"
+          :title="s.label" :aria-label="s.label" @click="prune.restore(s.stub)"
+        >
+          <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6" /><path d="M9.9 14.1a3 3 0 0 1 4.2-4.2" /><path d="M3 3l18 18" /></svg><span v-if="s.stub.hidden">+{{ s.stub.hidden }}</span>
+        </button>
       </div>
       <p v-if="lineageName" class="chip">
         {{ t('tree.lineageOf', { name: lineageName }) }}
@@ -149,6 +237,9 @@ const marked = computed(() => {
         </button>
         <button type="button" class="tool" :aria-pressed="view.sides" :title="t('tree.sides')" @click="view.sides = !view.sides">
           <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.sidesShort') }}</span><span class="label-tiny">{{ t('tree.sidesTiny') }}</span>
+        </button>
+        <button type="button" class="tool" :aria-pressed="prune.editing" :title="t('tree.prune')" @click="prune.editing = !prune.editing">
+          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.pruneShort') }}</span><span class="label-tiny">{{ t('tree.pruneTiny') }}</span>
         </button>
       </div>
     </div>
@@ -205,6 +296,51 @@ const marked = computed(() => {
   .side-paternal { stroke: var(--paternal); }
   .side-maternal { stroke: var(--maternal); }
   .side-both { stroke: var(--both-sides); }
+  .hot { stroke: var(--accent); stroke-width: 3; }
+  .trace { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round; }
+  /* A wide invisible band along each link: easier to point at than the line. */
+  .hit { stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+}
+
+/* The eye of a link (tool on) and the trace of a cut: as large on screen whatever the zoom. */
+.eye, .restore {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  translate: -50% -50%;
+  scale: max(1, calc(0.8 / var(--k)));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
+
+  &:hover, &:focus-visible { color: var(--accent); border-color: var(--accent); }
+}
+.eye {
+  opacity: 0;
+  transition: opacity 0.12s;
+
+  &.hot, &:hover, &:focus-visible { opacity: 1; }
+  /* No hover on a touch screen: every eye shows while the tool is on. */
+  @media (hover: none) { opacity: 1; }
+}
+.restore { border-style: dashed; }
+.eye-icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .union {

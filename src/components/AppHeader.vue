@@ -8,6 +8,7 @@ import { LAYOUT_DIRECTIONS, LAYOUT_ORDERS } from '@/lib/layout'
 import { searchPersons } from '@/lib/search'
 import { treeStats } from '@/lib/stats'
 import { useSettingsStore } from '@/stores/settings'
+import { usePruneStore } from '@/stores/prune'
 import { useViewStore } from '@/stores/view'
 import { useTreeStore } from '@/stores/tree'
 import { APPEARANCES, THEMES } from '@/themes'
@@ -18,6 +19,7 @@ const router = useRouter()
 const settings = useSettingsStore()
 const store = useTreeStore()
 const view = useViewStore()
+const prune = usePruneStore()
 
 /** The file's title, else the family of the starting person, else the app's name. */
 const title = computed(() => {
@@ -38,7 +40,8 @@ const stats = computed(() => {
 })
 
 const query = ref('')
-const results = computed(() => (store.tree ? searchPersons(store.tree.persons.filter((p) => !p.hidden), query.value).slice(0, 8) : []))
+// Neither the hidden persons nor those the reader pruned.
+const results = computed(() => (prune.pruned ? searchPersons(prune.pruned.tree.persons, query.value).slice(0, 8) : []))
 /** The signed-in account, when the app is served by the home server (server/); none in dev. */
 const account = ref<string | null>(null)
 const settingsOpen = ref(false)

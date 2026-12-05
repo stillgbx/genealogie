@@ -50,6 +50,9 @@
     "sidesShort": "Paternal / maternal",
     "lineageTiny": "Line",
     "sidesTiny": "Sides",
+    "pruneShort": "Prune",
+    "pruneTiny": "Prune",
+    "prune": "Prune: hide links of the tree",
     "selected": "Selected",
     "reference": "Reference",
     "label": "Family tree",
@@ -64,6 +67,14 @@
     "sides": "Paternal and maternal sides",
     "paternal": "Paternal side",
     "maternal": "Maternal side"
+  },
+  "prune": {
+    "hideChild": "Hide the link of {name} to their parents",
+    "hidePartner": "Hide the link of {name} to their union with {other}",
+    "hideAlone": "Hide the link of {name} to their union",
+    "restore": "Show the link again | Show the link again ({n} hidden person) | Show the link again ({n} hidden persons)",
+    "hiddenPerson": "{name} is in a pruned part of the tree.",
+    "reveal": "Show again"
   },
   "person": {
     "seeOnMap": "See on the map",

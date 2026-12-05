@@ -162,6 +162,21 @@ describe('server', () => {
     expect((await post()).status).toBe(409)
   })
 
+  it('keeps the pruned links of each account apart', async () => {
+    expect((await get('/api/prefs', undefined, 'application/json')).status).toBe(401)
+    const cookie = (await login('alice', 'secret-1')).headers.get('set-cookie')!.split(';')[0]!
+    expect(await (await get('/api/prefs', cookie)).json()).toEqual({ cuts: [] })
+    const put = (body: string, origin?: string) => fetch(`${base}/api/prefs`, { method: 'PUT', body, headers: { cookie, 'content-type': 'application/json', ...(origin ? { origin } : {}) } })
+    const prefs = { cuts: [{ person: 'p1', union: 'u1' }] }
+    expect((await put(JSON.stringify(prefs), 'https://evil.example.org')).status).toBe(403)
+    expect((await put('{"cuts":[{"person":1}]}')).status).toBe(400)
+    expect((await put('not json')).status).toBe(400)
+    expect((await put(JSON.stringify(prefs))).status).toBe(200)
+    expect(await (await get('/api/prefs', cookie)).json()).toEqual(prefs)
+    // Not served as a file of data/.
+    expect((await get('/data/prefs/alice.json', cookie)).status).toBe(404)
+  })
+
   it('goes back only to a page of the site', async () => {
     expect((await login('alice', 'secret-1', '//evil.example.org')).headers.get('location')).toBe('/')
   })

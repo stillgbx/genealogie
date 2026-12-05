@@ -1,0 +1,34 @@
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { z } from 'zod'
+
+// The choices of each account that follow it from one device to another: the links it pruned.
+// One file per account, in data/prefs/ (they name persons of the real tree: private, never served).
+
+const id = z.string().min(1).max(200)
+export const prefsSchema = z.object({
+  cuts: z.array(z.object({ person: id, union: id })).max(2000).default([]),
+})
+export type Prefs = z.infer<typeof prefsSchema>
+
+/** The file of an account: its name kept readable, nothing in it that could leave the folder. */
+export const prefsFile = (dir: string, user: string) =>
+  join(dir, `${encodeURIComponent(user.toLowerCase()).replace(/\./g, '%2E')}.json`)
+
+export async function readPrefs(dir: string, user: string): Promise<Prefs> {
+  try {
+    const parsed = prefsSchema.safeParse(JSON.parse(await readFile(prefsFile(dir, user), 'utf8')))
+    if (parsed.success) return parsed.data
+  } catch {
+    // No file yet, or one that does not parse: no choice made.
+  }
+  return { cuts: [] }
+}
+
+export async function writePrefs(dir: string, user: string, prefs: Prefs): Promise<void> {
+  await mkdir(dir, { recursive: true })
+  const file = prefsFile(dir, user)
+  // Written aside then moved: a reader never sees half a file.
+  await writeFile(`${file}.tmp`, JSON.stringify(prefs, null, 2) + '\n')
+  await rename(`${file}.tmp`, file)
+}

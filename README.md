@@ -11,6 +11,7 @@ Le dépôt ne contient que la technique. Les données de la famille restent sur 
 - Fiche par personne : événements, parents, unions, enfants, fratrie, récits, photos, sources numérotées avec dépôt, cote, lien et niveau de confiance.
 - Recherche par nom, insensible aux accents.
 - Outils de vue : recentrer sur la personne sélectionnée (⌖), n'afficher que sa lignée directe, ascendants et descendants (⇅), colorer ses côtés paternel et maternel (◐, réglage mémorisé).
+- Élaguer : avec l'outil « Élaguer », un œil au milieu de chaque lien masque ce qui se trouve derrière (par exemple la famille d'un ex-conjoint). Un lien masqué laisse des pointillés et un œil barré qui le réaffichent. Les choix suivent le compte sur le serveur maison (`data/prefs/`), restent dans le navigateur sinon ; la carte et la recherche en tiennent compte.
 - Lieux sur une carte, dessinée en local aux couleurs du thème (frontières Natural Earth, aucun service extérieur à la consultation) : mini-carte des lieux de la personne dans sa fiche (° naissance, ⚭ union, † décès, un seul point pour un même lieu), et vue « Carte » de tous les lieux de l'arbre, filtrables par type d'événement, ceux de la personne sélectionnée reliés dans l'ordre de sa vie.
 - Badges sur les cases : mort pour la France (cocarde), décorations (🎖) et pupilles de la Nation (⚑), tirés des événements `died-for-france`, `decoration` et `ward`.
 - Langue (français, anglais), apparence (système, clair, sombre) et thème au choix.
@@ -145,7 +146,7 @@ Le skill `arbre` ([.claude/skills/arbre/SKILL.md](.claude/skills/arbre/SKILL.md)
 
 ```
 src/model/        format de l'arbre (schéma zod) et sa validation
-src/lib/          placement de l'arbre (ELK), relations, lignée et côtés, lieux, formats, recherche
+src/lib/          placement de l'arbre (ELK), relations, lignée et côtés, élagage, lieux, formats, recherche
 src/components/   canevas, cartes, fiche d'une personne, en-tête
 src/composables/  pan et zoom
 src/stores/       arbre chargé, vue, réglages (Pinia)

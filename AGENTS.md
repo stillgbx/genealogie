@@ -47,6 +47,7 @@ Before calling a change done: `npm run typecheck && npm run lint && npm test`. A
 - `src/components/PersonPanel.vue`: the detail of a person, addressed by the route `/person/:id`.
 - `src/stores/tree.ts`: loads `/data/tree.json` (served by the dev server only, see `vite.config.ts`), else the demo tree.
 - `src/lib/lineage.ts` + `src/stores/view.ts`: the direct-line view, the paternal/maternal sides, Sosa numbers.
+- `src/lib/prune.ts` + `src/stores/prune.ts`: pruning, the links each reader hides (a cut is a person and a union); what they part from the root is hidden from the canvas, the map and the search. Kept per account in `data/prefs/` through `/api/prefs` (`server/prefs.ts`), in localStorage without the home server.
 - `src/lib/geo.ts`, `src/components/PlaceMap.vue`, `PlacesView.vue`: the maps. The basemap (`world-atlas`) is bundled and drawn in SVG with the theme's colours; nothing is fetched from a map service.
 - `server/`: the home server (Node `http`, no framework). Accounts in `data/users.json` (scrypt), sessions as signed cookies; it serves `data/tree.json` and `data/media/` only. Files there are erasable TypeScript run by Node directly.
 - `server/supervisor.ts`, `server/system.ts`, `src/components/ServerVersion.vue`: the running commit and the update from the app. The server asks its supervisor over IPC; the supervisor fetches, fast-forwards, builds, restarts, rolls back on failure, and writes its progress to `.state/update-status.json`.

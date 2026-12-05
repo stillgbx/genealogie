@@ -50,6 +50,9 @@
     "sidesShort": "Paternel / maternel",
     "lineageTiny": "Lignée",
     "sidesTiny": "Côtés",
+    "pruneShort": "Élaguer",
+    "pruneTiny": "Élaguer",
+    "prune": "Élaguer : masquer des liens de l'arbre",
     "selected": "Sélection",
     "reference": "Référence",
     "label": "Arbre généalogique",
@@ -64,6 +67,14 @@
     "sides": "Côtés paternel et maternel",
     "paternal": "Côté paternel",
     "maternal": "Côté maternel"
+  },
+  "prune": {
+    "hideChild": "Masquer le lien de {name} à ses parents",
+    "hidePartner": "Masquer le lien de {name} à son union avec {other}",
+    "hideAlone": "Masquer le lien de {name} à son union",
+    "restore": "Réafficher le lien | Réafficher le lien ({n} personne masquée) | Réafficher le lien ({n} personnes masquées)",
+    "hiddenPerson": "{name} est dans une partie élaguée de l'arbre.",
+    "reveal": "Réafficher"
   },
   "person": {
     "seeOnMap": "Voir sur la carte",

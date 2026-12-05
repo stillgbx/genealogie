@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { TLSSocket } from 'node:tls'
 import { extname, join, normalize, posix, sep } from 'node:path'
 import { checkLogin, LoginGuard, readUsers, SESSION_DAYS, sessionToken, sessionUser } from './auth.ts'
+import { prefsSchema, readPrefs, writePrefs } from './prefs.ts'
 import type { System } from './system.ts'
 
 // The home server: the built app (`dist/`) and the real tree (`data/tree.json`, `data/media/`),
@@ -87,14 +88,15 @@ function cookies(req: IncomingMessage): Map<string, string> {
   }))
 }
 
-async function readForm(req: IncomingMessage, limit = 8192): Promise<URLSearchParams> {
+async function readBody(req: IncomingMessage, limit: number): Promise<string> {
   let body = ''
   for await (const chunk of req) {
     body += chunk
     if (body.length > limit) throw new Error('body too large')
   }
-  return new URLSearchParams(body)
+  return body
 }
+const readForm = async (req: IncomingMessage) => new URLSearchParams(await readBody(req, 8192))
 
 async function sendFile(res: ServerResponse, file: string, cache: string): Promise<boolean> {
   const info = await stat(file).catch(() => null)
@@ -197,6 +199,20 @@ export function createHandler(config: ServerConfig) {
       const r = await config.system.update()
       return 'status' in r ? json(202, r) : json(409, { error: r.refused })
     }
+    // The pruned links of the account (data/prefs/), read and replaced whole.
+    if (path === '/api/prefs' && req.method === 'PUT') {
+      if (foreign(req)) return json(403, { error: 'foreign' })
+      let body: unknown
+      try {
+        body = JSON.parse(await readBody(req, 256 * 1024))
+      } catch {
+        return json(400, { error: 'invalid' })
+      }
+      const prefs = prefsSchema.safeParse(body)
+      if (!prefs.success) return json(400, { error: 'invalid' })
+      await writePrefs(join(config.dataDir, 'prefs'), user, prefs.data)
+      return json(200, prefs.data)
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405)
       return void res.end()
@@ -205,6 +221,7 @@ export function createHandler(config: ServerConfig) {
     if (config.system && path === '/api/system/update') return json(200, { status: await config.system.status() })
 
     if (path === '/auth/me') return json(200, { name: user })
+    if (path === '/api/prefs') return json(200, await readPrefs(join(config.dataDir, 'prefs'), user))
 
     // Decoded, then normalised BEFORE routing: `/data/media/..%2Fusers.json` must not reach data/.
     let rel = ''
