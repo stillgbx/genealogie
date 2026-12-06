@@ -13,7 +13,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const themeRaw = useLocalStorage<string>('genealogie.theme', DEFAULT_THEME)
   /** '' = automatic (browser languages). */
   const localeRaw = useLocalStorage<string>('genealogie.locale', '')
-  const layoutOrderRaw = useLocalStorage<string>('genealogie.layoutOrder', 'compact')
+  const layoutOrderRaw = useLocalStorage<string>('genealogie.layoutOrder', 'families')
   const layoutDirectionRaw = useLocalStorage<string>('genealogie.layoutDirection', 'down')
 
   const appearance = computed<Appearance>({
@@ -27,7 +27,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const locale = computed<Locale>(() => detectLocale(localeRaw.value))
   /** How the canvas arranges the tree (lib/layout.ts). */
   const layoutOrder = computed<LayoutOrder>({
-    get: () => LAYOUT_ORDERS.find((o) => o === layoutOrderRaw.value) ?? 'compact',
+    get: () => LAYOUT_ORDERS.find((o) => o === layoutOrderRaw.value) ?? 'families',
     set: (o) => { layoutOrderRaw.value = o },
   })
   const layoutDirection = computed<LayoutDirection>({
