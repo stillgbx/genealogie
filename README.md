@@ -7,15 +7,19 @@ Le dépôt ne contient que la technique. Les données de la famille restent sur 
 ## Fonctions
 
 - Arbre en cases reliées, pan (glisser, flèches) et zoom (molette, pincement, `+` / `-`).
+- Disposition au choix dans les réglages (⚙) : « Par familles » (par défaut, chaque rangée dans l'ordre des familles) ou « Compacte » (moins de croisements), verticale ou horizontale. L'union actuelle d'une personne est placée à côté d'elle.
+- En-tête : titre de l'arbre, nombre de personnes et de générations, période couverte ; « vues / total » quand l'élagage ou la lignée en masquent une partie.
 - Familles recomposées : unions multiples, demi-frères et sœurs, parent seul, adoption.
-- Fiche par personne : événements, parents, unions, enfants, fratrie, récits, photos, sources numérotées avec dépôt, cote, lien et niveau de confiance.
+- Fiche par personne : place par rapport à la personne de référence (« Grand-mère · côté paternel · Sosa 5 »), événements, parents, unions, enfants, fratrie, récits, photos, sources numérotées avec dépôt, cote, lien et niveau de confiance.
 - Recherche par nom, insensible aux accents.
-- Outils de vue : recentrer sur la personne sélectionnée (⌖), n'afficher que sa lignée directe, ascendants et descendants (⇅), colorer ses côtés paternel et maternel (◐, réglage mémorisé).
+- Outils de vue : recentrer sur la personne sélectionnée (⌖), n'afficher que sa lignée directe, ascendants et descendants (⇅), colorer ses côtés paternel et maternel, cases et liens vers les parents (◐, réglage mémorisé).
 - Élaguer : avec l'outil « Élaguer », un œil au milieu de chaque lien masque ce qui se trouve derrière (par exemple la famille d'un ex-conjoint). Un lien masqué laisse des pointillés et un œil barré qui le réaffichent. Les choix suivent le compte sur le serveur maison (`data/prefs/`), restent dans le navigateur sinon ; la carte et la recherche en tiennent compte.
 - Non vérifiés : un interrupteur masque les personnes connues seulement par des sources non vérifiées (arbres en ligne ; la mémoire familiale ne compte pas), et ce qui n'est rattaché que par elles. Affichées, leurs cartes ont un contour en pointillés.
 - Grands arbres : le placement est calculé en arrière-plan (web worker) et gardé par le navigateur (IndexedDB, sans aucun identifiant de l'arbre, vidé à la déconnexion) ; seules les cartes à l'écran sont dans la page.
 - Lieux sur une carte, dessinée en local aux couleurs du thème (frontières Natural Earth, aucun service extérieur à la consultation) : mini-carte des lieux de la personne dans sa fiche (° naissance, ⚭ union, † décès, un seul point pour un même lieu), et vue « Carte » de tous les lieux de l'arbre, filtrables par type d'événement, ceux de la personne sélectionnée reliés dans l'ordre de sa vie.
 - Badges sur les cases : mort pour la France (cocarde), décorations (🎖) et pupilles de la Nation (⚑), tirés des événements `died-for-france`, `decoration` et `ward`.
+- Sur téléphone : la barre d'outils passe sous l'arbre, la fiche s'ouvre par le bas et se ferme d'un glissement vers le bas, la case sélectionnée reste visible au-dessus.
+- Installable comme une application (manifeste et icônes).
 - Langue (français, anglais), apparence (système, clair, sombre) et thème au choix.
 
 ## Démarrer
@@ -149,12 +153,13 @@ Le skill `arbre` ([.claude/skills/arbre/SKILL.md](.claude/skills/arbre/SKILL.md)
 ```
 src/model/        format de l'arbre (schéma zod) et sa validation
 src/lib/          placement de l'arbre (ELK), relations, lignée et côtés, élagage, lieux, formats, recherche
-src/components/   canevas, cartes, fiche d'une personne, en-tête
-src/composables/  pan et zoom
-src/stores/       arbre chargé, vue, réglages (Pinia)
+src/components/   canevas, cartes, fiche d'une personne, en-tête, version du serveur
+src/views/        vue de l'arbre
+src/composables/  pan et zoom, glissement de la fiche
+src/stores/       arbre chargé, vue, élagage, réglages (Pinia)
 src/i18n/         langues
 src/themes/       thèmes (variables CSS dans src/styles/app.css)
-server/           serveur de partage : connexion, comptes
+server/           serveur de partage : connexion, comptes, préférences par compte, superviseur et mise à jour
 scripts/          validation des données, géocodage, garde-fou anti-fuite, tâche planifiée Windows
 public/demo/      arbre fictif
 data/             données réelles, non versionnées
