@@ -4,7 +4,8 @@ import { displayName, initials, lifespan } from '@/lib/format'
 import type { Person } from '@/model/schema'
 
 // A relative in the person panel: medallion, name, years, and an optional qualifier (half, adopted…).
-defineProps<{ person: Person; tag?: string }>()
+// `doubt`: the link to this relative is to confirm; its qualifier then stands out, with a question mark.
+defineProps<{ person: Person; tag?: string; doubt?: boolean }>()
 const { t } = useI18n()
 </script>
 
@@ -15,7 +16,7 @@ const { t } = useI18n()
       <span class="name">{{ displayName(person, t('person.unknown')) }}</span>
       <span class="years">{{ lifespan(person) }}</span>
     </span>
-    <span v-if="tag" class="tag">{{ tag }}</span>
+    <span v-if="tag" class="tag" :class="{ doubt }"><span v-if="doubt" class="doubt-mark" aria-hidden="true">?</span>{{ tag }}</span>
   </RouterLink>
 </template>
 
@@ -64,5 +65,12 @@ const { t } = useI18n()
   border-radius: 999px;
   color: var(--muted);
   font-size: 12px;
+
+  &.doubt {
+    border-color: var(--accent);
+    background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+    color: var(--accent);
+  }
 }
+.doubt-mark { margin-right: 4px; font-weight: 700; }
 </style>

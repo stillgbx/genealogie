@@ -73,6 +73,13 @@ describe('relationsOf', () => {
     expect(parents).toEqual({ annie: 'biological', paul: 'adopted' })
   })
 
+  it('carries a link to confirm to both ends', () => {
+    expect(relationsOf(tree, 'marcel').parents.every((p) => p.uncertain)).toBe(true)
+    const children = relationsOf(tree, 'auguste').unions.flatMap((u) => u.children)
+    expect(children.map((c) => [c.person.id, c.uncertain])).toEqual([['marcel', true]])
+    expect(relationsOf(tree, 'luc').parents.some((p) => p.uncertain)).toBe(false)
+  })
+
   it('handles a single-parent union', () => {
     expect(relationsOf(tree, 'annie').unions.find((u) => u.union.id === 'u-annie-seule')?.partner).toBeUndefined()
   })

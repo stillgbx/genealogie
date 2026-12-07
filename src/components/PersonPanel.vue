@@ -10,7 +10,7 @@ import { displayName, formatDate, formatPartial, formatPlace, initials } from '@
 import { badgesOf } from '@/lib/badges'
 import { placesOfPerson, signsOf } from '@/lib/geo'
 import { sosaNumbers, sosaPlace } from '@/lib/lineage'
-import { relationsOf } from '@/lib/relations'
+import { type Link, relationsOf } from '@/lib/relations'
 import type { PartialDate, Person, Place, Source, Tree, Union } from '@/model/schema'
 import { useSwipeToClose } from '@/composables/useSwipeToClose'
 import { useTreeStore } from '@/stores/tree'
@@ -117,7 +117,8 @@ const distinctions = computed(() => badgesOf(props.person).flatMap((b) => b.even
   label: b.type === 'decoration' && e.detail ? e.detail : t(`event.${b.type}`),
   date: e.date ? formatDate(e.date, locale.value, t) : '',
 }))))
-const relationTag = (r: string) => t(`relation.${r}`) || undefined
+/** The qualifier of a parent or child: adopted, fostered…, and "to confirm" when the records disagree. */
+const linkTag = (l: Link) => [t(`relation.${l.relation}`), l.uncertain && t('relation.uncertain')].filter(Boolean).join(' · ') || undefined
 const inLineage = computed(() => view.lineage === props.person.id)
 </script>
 
@@ -190,7 +191,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
     <section v-if="relations.parents.length">
       <h3>{{ t('person.parents') }}</h3>
       <div class="list">
-        <PersonCard v-for="p in relations.parents" :key="p.person.id" :person="p.person" :tag="relationTag(p.relation)" />
+        <PersonCard v-for="p in relations.parents" :key="p.person.id" :person="p.person" :tag="linkTag(p)" :doubt="p.uncertain" />
       </div>
     </section>
 
@@ -216,7 +217,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
         <div v-if="u.children.length" class="offspring">
           <h4>{{ t('person.children') }}</h4>
           <div class="list">
-            <PersonCard v-for="c in u.children" :key="c.person.id" :person="c.person" :tag="relationTag(c.relation)" />
+            <PersonCard v-for="c in u.children" :key="c.person.id" :person="c.person" :tag="linkTag(c)" :doubt="c.uncertain" />
           </div>
         </div>
       </div>

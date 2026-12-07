@@ -46,6 +46,7 @@
   "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt" },
   "tree": {
     "tools": "Outils de l'arbre",
+    "uncertainLink": "Lien à confirmer : les actes ne concordent pas tous sur la filiation de {name} (voir ses notes)",
     "fitShort": "Tout voir",
     "centerShort": "Recentrer",
     "lineageShort": "Lignée directe",
@@ -135,7 +136,7 @@
     "marriage": "Mariage", "pacs": "PACS", "engagement": "Fiançailles", "divorce": "Divorce", "separation": "Séparation"
   },
   "union": { "marriage": "Mariage", "pacs": "PACS", "cohabitation": "Union libre", "unknown": "Union" },
-  "relation": { "biological": "", "adopted": "adoption", "foster": "accueil", "unknown": "lien à préciser" },
+  "relation": { "biological": "", "adopted": "adoption", "foster": "accueil", "unknown": "lien à préciser", "uncertain": "à confirmer" },
   "date": { "about": "vers {date}", "before": "avant {date}", "after": "après {date}", "between": "entre {from} et {to}" },
   "source": {
     "open": "Voir la source",

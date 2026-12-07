@@ -45,7 +45,8 @@ Ask for the title, then add people starting from the user and going up. Once the
 - marriage, PACS, divorce and separation are union `events`;
 - someone who remarried has one union per partner;
 - a child is listed in the union of their parents. A child adopted by a step-parent ALSO appears in the union of the parent and step-parent, with `"relation": "adopted"`;
-- a step-parent who did not adopt is not linked to the child: the relationship shows through the parent's unions.
+- a step-parent who did not adopt is not linked to the child: the relationship shows through the parent's unions;
+- a link the records do not all agree on (a parent's given name, an age that does not fit) but that the evidence still supports, with the user's agreement, gets `"uncertain": true`: the tree draws it dotted with a question mark and the panel tags it "à confirmer". Say why in a note of the child (the discrepancies, the record that would settle it), and remove the flag once a record settles it. A link that rests on a namesake alone is not recorded at all.
 
 **Distinctions** are person events and show as a badge on the card: `died-for-france` for the mention « Mort pour la France » (margin of the death record, Mémoire des hommes; not a word in the death's `detail`), `decoration` for a medal or an order (its name in `detail`, the date of the award), `ward` for a pupille de la Nation (the date of the judgment, the court in `detail`). Both need a source like any event: the military register, the Base Léonore, the margin of the birth record.
 

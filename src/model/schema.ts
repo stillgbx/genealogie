@@ -87,6 +87,11 @@ export const unionSchema = z.object({
   children: z.array(z.object({
     person: z.string(),
     relation: z.enum(CHILD_RELATIONS).default('biological'),
+    /**
+     * The records do not all agree on this link (a parent's name, an age): it is shown as one to
+     * confirm, and the child's notes say why.
+     */
+    uncertain: z.boolean().default(false),
     sources: z.array(z.string()).default([]),
   })).default([]),
 })

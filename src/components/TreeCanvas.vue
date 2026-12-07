@@ -73,6 +73,8 @@ const cards = computed(() => props.layout.persons.flatMap((n) => {
     name: displayName(person, t('person.unknown')), years: lifespan(person), initials: initials(person),
   }] : []
 }))
+/** The child links the records do not all agree on (schema `uncertain`), as edge ids. */
+const uncertain = computed(() => new Set(props.tree.unions.flatMap((u) => u.children.filter((c) => c.uncertain).map((c) => `${u.id}>${c.person}`))))
 const edges = computed(() => props.layout.edges.map((e) => {
   const s = sides.value
   let side: Side | undefined
@@ -82,7 +84,7 @@ const edges = computed(() => props.layout.edges.map((e) => {
   // An edge of a side's union to one of the line: its partners and the child that carries the line
   // on (not the aunts and uncles).
   else if (s?.persons.has(e.person)) side = s.unions.get(e.union)
-  return { ...e, side }
+  return { ...e, side, uncertain: uncertain.value.has(e.id) }
 }))
 const markers = computed(() => props.layout.unions.map((n) => {
   const union = unions.value.get(n.id)
@@ -161,6 +163,9 @@ const traces = computed(() => {
 const shownCards = computed(() => cards.value.filter((c) => inArea.value(c.x, c.y, c.x + CARD_W, c.y + CARD_H)))
 const shownEdges = computed(() => edges.value.filter((e) => onScreen(e.id)))
 const shownMarkers = computed(() => markers.value.filter((m) => inArea.value(m.x, m.y)))
+/** A question mark halfway along each link to confirm; the eyes of the pruning tool take its place. */
+const doubts = computed(() => (prune.editing ? [] : edges.value.filter((e) => e.uncertain).map((e) => ({ id: e.id, label: t('tree.uncertainLink', { name: nameOf(e.person) }), ...midpoint(e.d) }))))
+const shownDoubts = computed(() => doubts.value.filter((d) => onScreen(d.id)))
 const shownEyes = computed(() => eyes.value.filter((e) => onScreen(e.id)))
 const shownTraces = computed(() => traces.value.filter((t) => inArea.value(t.x, t.y)))
 
@@ -205,7 +210,7 @@ const marked = computed(() => {
     <div ref="viewport" class="viewport" :class="{ dragging }" tabindex="0" role="group" :aria-label="t('tree.label')">
       <div class="world" :style="{ transform: `translate(${x}px, ${y}px) scale(${k})`, width: `${layout.width}px`, height: `${layout.height}px`, '--k': k }">
         <svg class="edges" :width="layout.width" :height="layout.height" aria-hidden="true">
-          <path v-for="e in shownEdges" :key="e.id" :d="e.d" :class="[e.kind, e.side && `side-${e.side}`, { hot: e.id === hot }]" />
+          <path v-for="e in shownEdges" :key="e.id" :d="e.d" :class="[e.kind, e.side && `side-${e.side}`, { hot: e.id === hot, uncertain: e.uncertain }]" />
           <path v-for="s in shownTraces" :key="s.key" :d="s.d" class="trace" />
           <template v-if="prune.editing">
             <path v-for="e in shownEdges" :key="e.id" :d="e.d" class="hit" @pointerenter="hot = e.id" @pointerleave="hot = null" />
@@ -228,6 +233,7 @@ const marked = computed(() => {
             <span v-for="b in c.badges" :key="b.type" class="badge" :class="[b.type, { cockade: b.type === 'died-for-france' }]" :title="b.title" role="img" :aria-label="b.title"><BadgeIcon :type="b.type" /></span>
           </span>
         </RouterLink>
+        <span v-for="d in shownDoubts" :key="d.id" class="doubt" :style="{ left: `${d.x}px`, top: `${d.y}px` }" :title="d.label" role="img" :aria-label="d.label">?</span>
         <button
           v-for="e in shownEyes" :key="e.id" type="button" class="eye" :class="{ hot: e.id === hot }" :style="{ left: `${e.x}px`, top: `${e.y}px` }"
           :title="e.label" :aria-label="e.label" @click="prune.hide(e.cut)" @pointerenter="hot = e.id" @pointerleave="hot = null"
@@ -328,6 +334,7 @@ const marked = computed(() => {
     stroke-linejoin: round;
   }
   .partner-ended, .child-other { stroke-dasharray: 5 4; }
+  .uncertain { stroke-dasharray: 1 4; stroke-linecap: round; }
   .side-paternal, .side-maternal, .side-both { stroke-width: 3; }
   .side-paternal { stroke: var(--paternal); }
   .side-maternal { stroke: var(--maternal); }
@@ -369,6 +376,24 @@ const marked = computed(() => {
   @media (hover: none) { opacity: 1; }
 }
 .restore { border-style: dashed; }
+/* The mark of a link to confirm: not a button, it only says so (its tooltip names the child). */
+.doubt {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  translate: -50% -50%;
+  scale: max(1, calc(0.8 / var(--k)));
+}
 .eye-icon {
   width: 15px;
   height: 15px;

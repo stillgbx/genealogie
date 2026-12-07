@@ -2,9 +2,12 @@ import type { Person, Tree, Union } from '@/model/schema'
 
 export type ChildRelation = Union['children'][number]['relation']
 
+/** How a child is linked to a parent: by birth or not, and whether the records agree on it. */
+export interface Link { person: Person; relation: ChildRelation; uncertain: boolean }
+
 export interface Relations {
-  parents: { person: Person; relation: ChildRelation }[]
-  unions: { union: Union; partner: Person | undefined; children: { person: Person; relation: ChildRelation }[] }[]
+  parents: Link[]
+  unions: { union: Union; partner: Person | undefined; children: Link[] }[]
   /** `half`: at least one parent is not shared. */
   siblings: { person: Person; half: boolean }[]
 }
@@ -53,7 +56,7 @@ export function relationsOf(tree: Tree, id: string): Relations {
   const byId = new Map(tree.persons.map((p) => [p.id, p]))
   const parentIds = (child: string) => new Set(tree.unions.filter((u) => u.children.some((c) => c.person === child)).flatMap((u) => u.partners))
 
-  const parents = new Map<string, { person: Person; relation: ChildRelation }>()
+  const parents = new Map<string, Link>()
   const siblingIds = new Set<string>()
   for (const u of tree.unions) {
     const link = u.children.find((c) => c.person === id)
@@ -61,7 +64,7 @@ export function relationsOf(tree: Tree, id: string): Relations {
     for (const pid of u.partners) {
       const person = byId.get(pid)
       // A parent reached through several unions keeps the first link found, biological before adoptive.
-      if (person && (!parents.has(pid) || link.relation === 'biological')) parents.set(pid, { person, relation: link.relation })
+      if (person && (!parents.has(pid) || link.relation === 'biological')) parents.set(pid, { person, relation: link.relation, uncertain: link.uncertain })
     }
   }
   const mine = parentIds(id)
@@ -77,7 +80,7 @@ export function relationsOf(tree: Tree, id: string): Relations {
       partner: byId.get(union.partners.find((p) => p !== id) ?? ''),
       children: union.children.flatMap((c) => {
         const person = byId.get(c.person)
-        return person ? [{ person, relation: c.relation }] : []
+        return person ? [{ person, relation: c.relation, uncertain: c.uncertain }] : []
       }),
     })),
     siblings: [...siblingIds].flatMap((sid) => {

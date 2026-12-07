@@ -43,7 +43,8 @@
       "events": [
         { "type": "birth", "date": { "value": "1908-01-05" }, "place": { "name": "Villefictive", "region": "00", "lat": 47.22, "lon": 2.41 }, "sources": ["s-mariage-marcel-suzanne"] },
         { "type": "death", "date": { "value": "1979-09-14" }, "place": { "name": "Villefictive", "region": "00", "lat": 47.22, "lon": 2.41 }, "sources": ["s-deces-insee"] }
-      ]
+      ],
+      "notes": [{ "title": "Filiation à confirmer", "text": "Son acte de mariage nomme sa mère Léonie Marie, le recensement de 1906 Marie Léonie : sans doute la même femme, à vérifier sur son acte de naissance.", "sources": ["s-mariage-marcel-suzanne", "s-recensement-1906"] }]
     },
     {
       "id": "suzanne", "sex": "F", "given": ["Suzanne", "Marie"], "surname": "Démo",
@@ -109,7 +110,7 @@
     {
       "id": "u-auguste-leonie", "type": "marriage", "partners": ["auguste", "leonie"],
       "events": [{ "type": "marriage", "date": { "value": "1905-02-18" }, "place": { "name": "Bourg-Exemple", "region": "00", "lat": 46.81, "lon": 3.12 }, "sources": ["s-recensement-1906"] }],
-      "children": [{ "person": "marcel", "sources": ["s-mariage-marcel-suzanne"] }]
+      "children": [{ "person": "marcel", "uncertain": true, "sources": ["s-mariage-marcel-suzanne"] }]
     },
     {
       "id": "u-emile-jeanne", "type": "marriage", "partners": ["emile", "jeanne"],

@@ -46,6 +46,7 @@
   "theme": { "parchment": "Parchment", "slate": "Slate", "forest": "Forest" },
   "tree": {
     "tools": "Tree tools",
+    "uncertainLink": "Link to confirm: the records do not all agree on the parentage of {name} (see their notes)",
     "fitShort": "Fit",
     "centerShort": "Recenter",
     "lineageShort": "Direct line",
@@ -135,7 +136,7 @@
     "marriage": "Marriage", "pacs": "Civil union (PACS)", "engagement": "Engagement", "divorce": "Divorce", "separation": "Separation"
   },
   "union": { "marriage": "Marriage", "pacs": "Civil union (PACS)", "cohabitation": "Cohabitation", "unknown": "Union" },
-  "relation": { "biological": "", "adopted": "adopted", "foster": "fostered", "unknown": "link to be confirmed" },
+  "relation": { "biological": "", "adopted": "adopted", "foster": "fostered", "unknown": "link to be confirmed", "uncertain": "to confirm" },
   "date": { "about": "about {date}", "before": "before {date}", "after": "after {date}", "between": "between {from} and {to}" },
   "source": {
     "open": "Open the source",
