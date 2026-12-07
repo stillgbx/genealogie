@@ -89,11 +89,16 @@ const unrecorded = (u: Union) => u.type !== 'unknown' && !u.events.some((e) => e
 /** A death not recorded for someone not marked living: said, rather than left out. */
 const deathUnknown = computed(() => !props.person.living && !props.person.events.some((e) => e.type === 'death'))
 
-const media = computed(() => props.person.media.flatMap((id) => {
+const mediaItem = (id: string) => {
   const m = store.media.get(id)
-  return m ? [{ ...m, url: `/data/media/${m.file.split('/').map(encodeURIComponent).join('/')}`, image: /\.(jpe?g|png|webp|gif)$/i.test(m.file) }] : []
-}))
-const portrait = computed(() => media.value.find((m) => m.image))
+  return m && { ...m, url: `/data/media/${m.file.split('/').map(encodeURIComponent).join('/')}`, image: /\.(jpe?g|png|webp|gif)$/i.test(m.file) }
+}
+const media = computed(() => props.person.media.flatMap((id) => mediaItem(id) ?? []))
+/** Only the photo chosen as the portrait heads the panel, never a document that happens to be an image. */
+const portrait = computed(() => {
+  const m = props.person.portrait === undefined ? undefined : mediaItem(props.person.portrait)
+  return m?.image ? m : undefined
+})
 
 const sourceMeta = (s: Source) => [t(`source.type.${s.type}`), s.repository, s.reference].filter(Boolean).join(' · ')
 const host = (url: string) => {

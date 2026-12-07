@@ -74,6 +74,8 @@ export const personSchema = z.object({
   events: z.array(personEventSchema).default([]),
   notes: z.array(noteSchema).default([]),
   media: z.array(z.string()).default([]),
+  /** The photo of the person shown at the head of their panel: a media id, kept apart from `media` (a grave, a record). */
+  portrait: z.string().optional(),
 })
 
 export const UNION_TYPES = ['marriage', 'pacs', 'cohabitation', 'unknown'] as const
@@ -177,6 +179,7 @@ export function parseTree(raw: unknown): { tree: Tree; issues: [] } | { tree: nu
     p.events.forEach((e, i) => needSources(`persons.${p.id}.events.${i}`, e.sources))
     p.notes.forEach((n, i) => needSources(`persons.${p.id}.notes.${i}`, n.sources))
     for (const m of p.media) if (!media.has(m)) issues.push(`persons.${p.id}: unknown media "${m}"`)
+    if (p.portrait !== undefined && !media.has(p.portrait)) issues.push(`persons.${p.id}: unknown portrait "${p.portrait}"`)
   }
   const parents = new Map<string, string[]>()
   for (const u of tree.unions) {

@@ -41,6 +41,14 @@ describe('parseTree', () => {
     ]))
   })
 
+  it('takes a portrait among the declared media only', () => {
+    const raw = { ...base(), media: [{ id: 'm-portrait', file: 'portrait.jpg' }] }
+    Object.assign(raw.persons[0]!, { portrait: 'm-portrait' })
+    expect(parseTree(raw).issues).toEqual([])
+    Object.assign(raw.persons[1]!, { portrait: 'm-ghost' })
+    expect(parseTree(raw).issues).toContain('persons.b: unknown portrait "m-ghost"')
+  })
+
   it('reports duplicate ids', () => {
     const raw = base()
     raw.persons.push({ id: 'a' })

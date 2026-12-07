@@ -50,7 +50,7 @@ Ask for the title, then add people starting from the user and going up. Once the
 
 **Distinctions** are person events and show as a badge on the card: `died-for-france` for the mention « Mort pour la France » (margin of the death record, Mémoire des hommes; not a word in the death's `detail`), `decoration` for a medal or an order (its name in `detail`, the date of the award), `ward` for a pupille de la Nation (the date of the judgment, the court in `detail`). Both need a source like any event: the military register, the Base Léonore, the margin of the birth record.
 
-**Notes** (stories, anecdotes) go in the person's `notes`. **Media** files go in `data/media/`, are declared in `media`, and are referenced from the person's `media` list.
+**Notes** (stories, anecdotes) go in the person's `notes`. **Media** files go in `data/media/`, are declared in `media`, and are referenced from the person's `media` list. A photo of the person themself is also named in their `portrait` (a media id): only that photo heads their panel, so never set it to a grave, a record or a group photo.
 
 ## Sources
 
