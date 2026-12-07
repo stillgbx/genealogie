@@ -24,14 +24,25 @@ export function directLine(tree: Tree, id: string): Set<string> {
   return new Set([...up, ...down])
 }
 
+/** The ancestors of a person, each at its nearest generation (parents 1, grandparents 2…). */
+function generations(tree: Tree, id: string): Map<string, number> {
+  const gen = new Map([[id, 0]])
+  for (const [p, g] of gen) for (const parent of parentsOf(tree, p)) if (!gen.has(parent)) gen.set(parent, g + 1)
+  return gen
+}
+
 /**
- * The tree reduced to the direct line of a person, plus the partners of their descendants (the
- * other parent of each descendant child). A union stays when it keeps a child, or a descendant's
- * childless couple.
+ * The tree reduced to the direct line of a person and, with `collaterals` above 0, their blood
+ * relatives: the descendants of their ancestors up to that generation (1 adds the siblings and
+ * nephews, 2 the uncles and first cousins…). Kept with them, the partners of those descendants
+ * (the other parent of each child), never the partners' other families. A union stays when it
+ * keeps a child, or a descendant's childless couple.
  */
-export function lineageTree(tree: Tree, id: string): Tree {
-  const line = directLine(tree, id)
-  const descendants = walk([id], (p) => childrenOf(tree, p))
+export function lineageTree(tree: Tree, id: string, collaterals = 0): Tree {
+  const up = generations(tree, id)
+  const sources = [...up].filter(([, g]) => g <= collaterals).map(([p]) => p)
+  const descendants = walk(sources, (p) => childrenOf(tree, p))
+  const line = new Set([...up.keys(), ...descendants])
   const keep = new Set(line)
   for (const u of tree.unions) if (u.partners.some((p) => descendants.has(p))) u.partners.forEach((p) => keep.add(p))
 

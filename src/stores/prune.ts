@@ -5,7 +5,7 @@ import { cutKey, cutsToReveal, pruneTree, unverifiedPersons, withoutPersons, typ
 import { lineageTree } from '@/lib/lineage'
 import { visibleTree } from '@/lib/relations'
 import { useTreeStore } from '@/stores/tree'
-import { useViewStore } from '@/stores/view'
+import { COLLATERALS_MAX, useViewStore } from '@/stores/view'
 
 const API = '/api/prefs'
 
@@ -79,7 +79,7 @@ export const usePruneStore = defineStore('prune', () => {
   const shown = computed(() => {
     const tree = backend.value ? pruned.value?.tree : undefined
     const id = view.lineage
-    return tree && id && tree.persons.some((p) => p.id === id) ? lineageTree(tree, id) : tree ?? null
+    return tree && id && tree.persons.some((p) => p.id === id) ? lineageTree(tree, id, view.collaterals >= COLLATERALS_MAX ? Infinity : view.collaterals) : tree ?? null
   })
 
   return { cuts, backend, editing, load, forget, hide, restore, unverified, pruned, shown, toReveal, filtered }

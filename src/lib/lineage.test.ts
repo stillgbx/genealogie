@@ -20,6 +20,18 @@ describe('lineage', () => {
     expect(parseTree(sub).issues).toEqual([])
   })
 
+  it('adds the blood relatives up to a generation of common ancestors', () => {
+    const ids = (n: number) => sorted(lineageTree(tree, 'claire', n).persons.map((p) => p.id))
+    // Alone, the line leaves out the half-brothers.
+    expect(ids(0)).not.toContain('julien')
+    // Through her father: her half-brothers, their mother and partners, never the aunt's family.
+    expect(ids(1)).toEqual(['annie', 'auguste', 'camille', 'claire', 'emile', 'jeanne', 'julien', 'lea', 'leonie', 'luc', 'marc', 'marcel', 'monique', 'paul', 'suzanne'])
+    // Through her grandparents: the aunt, her husband and the first cousin.
+    expect(ids(2)).toEqual(sorted([...ids(1), 'helene', 'anatole', 'sophie']))
+    expect(ids(Infinity)).toEqual(ids(2))
+    expect(parseTree(lineageTree(tree, 'claire', 2)).issues).toEqual([])
+  })
+
   it('splits the ancestors into the paternal and the maternal side', () => {
     const { persons, unions } = sidesOf(tree, 'claire')
     expect(sorted(persons.keys())).toEqual(['auguste', 'emile', 'jeanne', 'leonie', 'marcel', 'monique', 'paul', 'suzanne'])

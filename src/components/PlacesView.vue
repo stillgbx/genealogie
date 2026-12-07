@@ -2,6 +2,7 @@
 import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import LineageTool from '@/components/LineageTool.vue'
 import PlaceMap, { type MapPoint } from '@/components/PlaceMap.vue'
 import { displayName, formatPlace } from '@/lib/format'
 import { kindOf, KIND_SIGN, placesOf, placesOfPerson, type EventKind } from '@/lib/geo'
@@ -120,14 +121,7 @@ const subject = computed(() => props.selected ?? props.tree.root)
           <span class="icon" aria-hidden="true">{{ KIND_SIGN[kind] }}</span><span class="label">{{ t(`map.kind.${kind}`) }}</span>
         </button>
       </div>
-      <div class="toolbar-group">
-        <button
-          type="button" class="tool" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
-          :title="t('tree.lineage')" @click="view.toggleLineage()"
-        >
-          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.lineageShort') }}</span><span class="label-tiny">{{ t('tree.lineageTiny') }}</span>
-        </button>
-      </div>
+      <LineageTool :disabled="!subject" />
     </div>
   </div>
 </template>

@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useElementSize } from '@vueuse/core'
 import BadgeIcon from '@/components/BadgeIcon.vue'
+import LineageTool from '@/components/LineageTool.vue'
 import { usePanZoom } from '@/composables/usePanZoom'
 import { ageOf, displayName, formatAge, formatDate, initials, lifespan } from '@/lib/format'
 import { badgesOf } from '@/lib/badges'
@@ -252,14 +253,16 @@ const marked = computed(() => {
           <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7c2 0 3.7.7 5.1 1.6M22 12s-3.6 7-10 7c-2 0-3.7-.7-5.1-1.6" /><path d="M9.9 14.1a3 3 0 0 1 4.2-4.2" /><path d="M3 3l18 18" /></svg><span v-if="s.stub.hidden">+{{ s.stub.hidden }}</span>
         </button>
       </div>
-      <p v-if="lineageName" class="chip">
-        {{ t('tree.lineageOf', { name: lineageName }) }}
-        <button type="button" class="link" @click="view.lineageOn = false">{{ t('tree.showAll') }}</button>
-      </p>
-      <p v-if="sides?.persons.size" class="legend" aria-hidden="true">
-        <span class="side-paternal">{{ t('tree.paternal') }}</span>
-        <span class="side-maternal">{{ t('tree.maternal') }}</span>
-      </p>
+      <div class="overlays">
+        <p v-if="lineageName" class="chip">
+          {{ t('tree.lineageOf', { name: lineageName }) }}
+          <button type="button" class="link" @click="view.lineageOn = false">{{ t('tree.showAll') }}</button>
+        </p>
+        <p v-if="sides?.persons.size" class="legend" aria-hidden="true">
+          <span class="side-paternal">{{ t('tree.paternal') }}</span>
+          <span class="side-maternal">{{ t('tree.maternal') }}</span>
+        </p>
+      </div>
     </div>
     <div class="toolbar" role="toolbar" :aria-label="t('tree.tools')">
       <div class="toolbar-group">
@@ -279,16 +282,11 @@ const marked = computed(() => {
         <button type="button" class="tool" :aria-pressed="view.unverified" :title="t('tree.unverified')" @click="view.unverified = !view.unverified">
           <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.unverifiedShort') }}</span><span class="label-tiny">{{ t('tree.unverifiedTiny') }}</span>
         </button>
-        <button
-          type="button" class="tool" :aria-pressed="!!view.lineage" :disabled="!view.lineage && !subject"
-          :title="t('tree.lineage')" @click="view.toggleLineage()"
-        >
-          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.lineageShort') }}</span><span class="label-tiny">{{ t('tree.lineageTiny') }}</span>
-        </button>
         <button type="button" class="tool" :aria-pressed="view.sides" :title="t('tree.sides')" @click="view.sides = !view.sides">
           <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.sidesShort') }}</span><span class="label-tiny">{{ t('tree.sidesTiny') }}</span>
         </button>
       </div>
+      <LineageTool :disabled="!subject" />
     </div>
   </div>
 </template>
@@ -533,10 +531,22 @@ const marked = computed(() => {
 .age { flex: none; margin-left: auto; }
 
 
-.chip, .legend {
+/* The notes over the top left corner of the tree, one under the other. */
+.overlays {
   position: absolute;
   top: 12px;
   left: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+
+  > * { pointer-events: auto; }
+}
+
+.chip, .legend {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -548,7 +558,6 @@ const marked = computed(() => {
   font-size: 13px;
   box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
 }
-.chip + .legend { top: 52px; }
 .link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
 
 .legend span {
