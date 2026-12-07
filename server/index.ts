@@ -8,6 +8,9 @@ import { createSystem } from './system.ts'
 
 // Starts the home server:   npm run build && npm start   (or npm run serve, supervised: updates from the app)
 //
+// The settings below come from the environment, or from a `.env` file at the root of the clone (never
+// versioned; see .env.example). The environment wins over the file.
+//
 //   PORT=8789            listening port
 //   HOST=0.0.0.0         listening address (127.0.0.1 behind a reverse proxy on the same machine)
 //   TRUST_PROXY=1        behind a reverse proxy (HTTPS): trust its X-Forwarded-For / -Proto
@@ -15,6 +18,7 @@ import { createSystem } from './system.ts'
 //   SESSION_SECRET       signs the sessions; default: generated once into data/.session-secret
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
+if (existsSync(join(root, '.env'))) process.loadEnvFile(join(root, '.env'))
 const dataDir = resolve(root, 'data')
 const distDir = resolve(root, 'dist')
 

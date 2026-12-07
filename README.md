@@ -62,7 +62,7 @@ npm start                      # http://<machine>:8789
 - La session est un cookie signé, valable 30 jours. La clé de signature est créée au premier lancement dans `data/.session-secret` (ou fournie par `SESSION_SECRET`).
 - Seuls `data/tree.json` et `data/media/` sont servis, jamais les comptes ni les sauvegardes (ni les autorisations OAuth, voir plus bas).
 - Après cinq échecs de connexion en 15 minutes, une adresse attend 15 minutes.
-- Variables : `PORT` (8789), `HOST` (0.0.0.0), `USERS_FILE`, `SESSION_SECRET`, `TRUST_PROXY=1`.
+- Variables : `PORT` (8789), `HOST` (0.0.0.0), `USERS_FILE`, `SESSION_SECRET`, `TRUST_PROXY=1`. Elles se mettent dans un fichier `.env` à la racine du clone (modèle : [.env.example](.env.example), jamais versionné), lu à chaque démarrage du serveur ; une variable déjà présente dans l'environnement l'emporte (la tâche Windows fixe ainsi `PORT`).
 - Pour un accès depuis l'extérieur, placer le serveur derrière un reverse proxy en HTTPS (celui du NAS, Caddy…) avec `TRUST_PROXY=1` et `HOST=127.0.0.1` si le proxy tourne sur la même machine : le cookie devient alors `Secure`. En HTTP simple, réserver l'accès au réseau local.
 
 ### Démarrer avec la machine
@@ -129,7 +129,7 @@ Le serveur expose aussi l'arbre, en lecture seule, à un assistant IA par le [Mo
 - Chaque compte voit l'arbre tel qu'il l'a élagué : les branches qu'il a coupées n'apparaissent pas.
 - Accès par OAuth 2.1, avec les comptes de l'app : à l'ajout du connecteur, la page de connexion du serveur s'ouvre et nomme l'application qui demande l'accès. Le jeton d'accès vaut une heure, le jeton de renouvellement 90 jours glissants. Retirer le compte ou changer son mot de passe coupe l'accès.
 - Les autorisations accordées sont dans `data/oauth-grants.json` (empreintes seulement, jamais versionné). Le supprimer oblige chaque assistant à se reconnecter.
-- Le serveur doit être joignable en HTTPS depuis Internet (reverse proxy avec `TRUST_PROXY=1`, voir plus haut) : les connecteurs de claude.ai appellent depuis les serveurs d'Anthropic.
+- Le serveur doit être joignable en HTTPS depuis Internet (reverse proxy avec `TRUST_PROXY=1` dans `.env`, voir plus haut) : les connecteurs de claude.ai appellent depuis les serveurs d'Anthropic.
 - Ce que les outils renvoient part chez l'éditeur de l'assistant, le temps de la conversation.
 
 Brancher un assistant :
