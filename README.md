@@ -50,7 +50,7 @@ Sans fichier `data/tree.json`, l'application affiche l'arbre fictif de `public/d
 
 ## Partager l'arbre à la maison
 
-`npm start` lance un petit serveur Node, sans dépendance de plus, qui sert le build et l'arbre réel derrière une page de connexion.
+`npm start` lance un petit serveur Node, sans framework, qui sert le build et l'arbre réel derrière une page de connexion.
 
 ```sh
 npm run build
@@ -60,7 +60,7 @@ npm start                      # http://<machine>:8789
 
 - Les comptes sont dans `data/users.json` (mots de passe hachés avec scrypt, jamais versionné). Retirer un compte ou changer son mot de passe ferme aussitôt ses sessions.
 - La session est un cookie signé, valable 30 jours. La clé de signature est créée au premier lancement dans `data/.session-secret` (ou fournie par `SESSION_SECRET`).
-- Seuls `data/tree.json` et `data/media/` sont servis, jamais les comptes ni les sauvegardes.
+- Seuls `data/tree.json` et `data/media/` sont servis, jamais les comptes ni les sauvegardes (ni les autorisations OAuth, voir plus bas).
 - Après cinq échecs de connexion en 15 minutes, une adresse attend 15 minutes.
 - Variables : `PORT` (8789), `HOST` (0.0.0.0), `USERS_FILE`, `SESSION_SECRET`, `TRUST_PROXY=1`.
 - Pour un accès depuis l'extérieur, placer le serveur derrière un reverse proxy en HTTPS (celui du NAS, Caddy…) avec `TRUST_PROXY=1` et `HOST=127.0.0.1` si le proxy tourne sur la même machine : le cookie devient alors `Secure`. En HTTP simple, réserver l'accès au réseau local.
@@ -121,6 +121,22 @@ Lancé par `npm run serve` (ce que font la tâche Windows et le service systemd)
 - Lancé par `npm start`, le serveur montre la version mais ne peut pas se mettre à jour.
 - Le superviseur ne se met pas à jour lui-même : une modification de `server/supervisor.ts` demande de relancer la tâche ou le service.
 
+### Interroger l'arbre depuis Claude (MCP)
+
+Le serveur expose aussi l'arbre, en lecture seule, à un assistant IA par le [Model Context Protocol](https://modelcontextprotocol.io), sur `/mcp`. On peut alors demander à Claude, depuis claude.ai ou l'app mobile, « qui sont les arrière-grands-parents de … ? » ou « quelles sources appuient sa naissance ? ».
+
+- Outils : `get_tree_overview` (titre, personne racine, effectifs, années, noms les plus fréquents), `search_persons` (par nom, accents ignorés, et par lieu), `get_person` (faits, notes, parents, unions, enfants, fratrie, sources citées avec leur niveau de confiance), `get_ancestors` (numéros Sosa), `get_descendants`. Aucun outil n'écrit.
+- Chaque compte voit l'arbre tel qu'il l'a élagué : les branches qu'il a coupées n'apparaissent pas.
+- Accès par OAuth 2.1, avec les comptes de l'app : à l'ajout du connecteur, la page de connexion du serveur s'ouvre et nomme l'application qui demande l'accès. Le jeton d'accès vaut une heure, le jeton de renouvellement 90 jours glissants. Retirer le compte ou changer son mot de passe coupe l'accès.
+- Les autorisations accordées sont dans `data/oauth-grants.json` (empreintes seulement, jamais versionné). Le supprimer oblige chaque assistant à se reconnecter.
+- Le serveur doit être joignable en HTTPS depuis Internet (reverse proxy avec `TRUST_PROXY=1`, voir plus haut) : les connecteurs de claude.ai appellent depuis les serveurs d'Anthropic.
+- Ce que les outils renvoient part chez l'éditeur de l'assistant, le temps de la conversation.
+
+Brancher un assistant :
+
+- **claude.ai** (puis l'app mobile, qui suit le compte) : Paramètres → Connecteurs → Ajouter un connecteur personnalisé, adresse `https://<adresse publique>/mcp`, puis se connecter. Dans une organisation Claude, seul un propriétaire peut ajouter un connecteur personnalisé.
+- **Claude Code** : `claude mcp add --transport http genealogie https://<adresse publique>/mcp`, puis `/mcp` pour se connecter.
+
 ## Les données
 
 L'arbre réel est un fichier JSON unique, `data/tree.json`, accompagné de `data/media/` pour les photos et documents. Son format est décrit et validé par [src/model/schema.ts](src/model/schema.ts) ; [public/demo/tree.json](public/demo/tree.json) en est un exemple complet.
@@ -159,7 +175,7 @@ src/composables/  pan et zoom, glissement de la fiche
 src/stores/       arbre chargé, vue, élagage, réglages (Pinia)
 src/i18n/         langues
 src/themes/       thèmes (variables CSS dans src/styles/app.css)
-server/           serveur de partage : connexion, comptes, préférences par compte, superviseur et mise à jour
+server/           serveur de partage : connexion, comptes, préférences par compte, MCP et OAuth, superviseur et mise à jour
 scripts/          validation des données, géocodage, garde-fou anti-fuite, tâche planifiée Windows
 public/demo/      arbre fictif
 data/             données réelles, non versionnées

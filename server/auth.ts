@@ -83,7 +83,8 @@ export async function deleteUser(path: string, name: string): Promise<boolean> {
 
 export const SESSION_DAYS = 30
 
-const fingerprint = (hash: string) => createHash('sha256').update(hash).digest('base64url').slice(0, 16)
+/** Changes with the password: a token that carries it dies with the old password. */
+export const fingerprint = (hash: string) => createHash('sha256').update(hash).digest('base64url').slice(0, 16)
 const sign = (secret: string, payload: string) => createHmac('sha256', secret).update(payload).digest('base64url')
 
 /** `<name>.<expiry ms>.<fingerprint>.<signature>`, the name base64url-encoded. */

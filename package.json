@@ -25,6 +25,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
     "@vueuse/core": "^15.1.0",
     "d3-geo": "^3.1.2",
     "elkjs": "^0.12.2",
@@ -38,6 +39,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/client": "^2.4.0",
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^22.20.7",
     "@types/topojson-client": "^3.1.5",

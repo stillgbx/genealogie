@@ -4,11 +4,15 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { TLSSocket } from 'node:tls'
 import { extname, join, normalize, posix, sep } from 'node:path'
 import { checkLogin, LoginGuard, readUsers, SESSION_DAYS, sessionToken, sessionUser } from './auth.ts'
+import { createMcp } from './mcp.ts'
+import { createOAuth } from './oauth.ts'
+import { langOf, loginPage, text } from './pages.ts'
 import { prefsSchema, readPrefs, writePrefs } from './prefs.ts'
 import type { System } from './system.ts'
 
 // The home server: the built app (`dist/`) and the real tree (`data/tree.json`, `data/media/`),
 // both behind a sign-in. Nothing else of `data/` is ever served (backups, the accounts file).
+// The tree is also served read-only to assistants on `/mcp` (mcp.ts), behind OAuth (oauth.ts).
 
 export interface ServerConfig {
   distDir: string
@@ -28,54 +32,6 @@ const MIME: Record<string, string> = {
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf', '.webmanifest': 'application/manifest+json; charset=utf-8',
-}
-
-const TEXT = {
-  fr: { title: 'Connexion', name: 'Nom', password: 'Mot de passe', submit: 'Se connecter', wrong: 'Nom ou mot de passe incorrect.', locked: 'Trop d’essais : réessayez dans {n} min.' },
-  en: { title: 'Sign in', name: 'Name', password: 'Password', submit: 'Sign in', wrong: 'Wrong name or password.', locked: 'Too many attempts: try again in {n} min.' },
-}
-type Lang = keyof typeof TEXT
-const langOf = (req: IncomingMessage): Lang => (/^\s*fr\b/i.test(req.headers['accept-language'] ?? 'fr') ? 'fr' : 'en')
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
-
-function loginPage(lang: Lang, next: string, error?: string): string {
-  const t = TEXT[lang]
-  return `<!DOCTYPE html>
-<html lang="${lang}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>${t.title}</title>
-<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-<link rel="manifest" href="/manifest.webmanifest">
-<style>
-  body { display: grid; min-height: 100vh; margin: 0; place-items: center; font: 15px/1.45 system-ui, 'Segoe UI', Roboto, sans-serif;
-    color: light-dark(#2e2a23, #ece4d2); background: light-dark(#f4efe4, #1d1a16); }
-  form { display: grid; gap: 14px; width: min(320px, 90vw); padding: 28px; border: 1px solid light-dark(#d3c8b0, #4a4336);
-    border-radius: 12px; background: light-dark(#fffaf0, #28241e); box-shadow: 0 6px 20px rgb(0 0 0 / 15%); }
-  h1 { margin: 0 0 4px; font: 600 24px Georgia, 'Times New Roman', serif; }
-  label { display: grid; gap: 4px; color: light-dark(#6f6757, #a69b86); font-size: 13px; }
-  input { padding: 8px 10px; border: 1px solid light-dark(#d3c8b0, #4a4336); border-radius: 8px; font: inherit;
-    color: inherit; background: light-dark(#fff, #1d1a16); }
-  button { padding: 9px; border: 0; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer;
-    color: light-dark(#fffaf0, #1d1a16); background: light-dark(#8a4b1f, #e0a26d); }
-  :focus-visible { outline: 2px solid light-dark(#8a4b1f, #e0a26d); outline-offset: 2px; }
-  .error { margin: 0; color: light-dark(#a8323c, #f08f97); }
-</style>
-</head>
-<body>
-<form method="post" action="/login">
-  <h1>${t.title}</h1>
-  ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
-  <input type="hidden" name="next" value="${esc(next)}">
-  <label>${t.name}<input name="name" autocomplete="username" required autofocus></label>
-  <label>${t.password}<input name="password" type="password" autocomplete="current-password" required></label>
-  <button>${t.submit}</button>
-</form>
-</body>
-</html>`
 }
 
 /** A path of this site to go back to after signing in; anything else is the home page. */
@@ -141,6 +97,12 @@ export function createHandler(config: ServerConfig) {
     }
   }
 
+  const oauth = createOAuth({
+    secret: config.secret, usersFile: config.usersFile, grantsFile: join(config.dataDir, 'oauth-grants.json'),
+    guard, clientOf, isHttps, foreign,
+  })
+  const mcp = createMcp(config.dataDir)
+
   return async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('X-Frame-Options', 'DENY')
@@ -149,7 +111,8 @@ export function createHandler(config: ServerConfig) {
     const path = url.pathname
     const lang = langOf(req)
 
-    if (path === '/login' && req.method === 'GET') return html(res, 200, loginPage(lang, safeNext(url.searchParams.get('next'))))
+    const login = (next: string, error?: string) => loginPage(lang, { action: '/login', hidden: { next }, error })
+    if (path === '/login' && req.method === 'GET') return html(res, 200, login(safeNext(url.searchParams.get('next'))))
     if (path === '/login' && req.method === 'POST') {
       if (foreign(req)) return html(res, 403, '')
       const form = await readForm(req)
@@ -158,12 +121,12 @@ export function createHandler(config: ServerConfig) {
       const locked = guard.lockedUntil(client)
       if (locked) {
         const minutes = String(Math.ceil((locked - Date.now()) / 60_000))
-        return html(res, 429, loginPage(lang, next, TEXT[lang].locked.replace('{n}', minutes)))
+        return html(res, 429, login(next, text(lang).locked.replace('{n}', minutes)))
       }
       const user = await checkLogin(await readUsers(config.usersFile), form.get('name') ?? '', form.get('password') ?? '')
       if (!user) {
         guard.fail(client)
-        return html(res, 401, loginPage(lang, next, TEXT[lang].wrong))
+        return html(res, 401, login(next, text(lang).wrong))
       }
       guard.succeed(client)
       return redirect(res, next, { 'Set-Cookie': setCookie(req, sessionToken(config.secret, user), SESSION_DAYS * 86_400) })
@@ -178,6 +141,15 @@ export function createHandler(config: ServerConfig) {
     if (req.method === 'GET' || req.method === 'HEAD') {
       const file = path === '/manifest.webmanifest' || /^\/icons\/[\w.-]+$/.test(path) ? join(config.distDir, path) : null
       if (file && await sendFile(res, file, 'no-cache')) return
+    }
+
+    // OAuth and MCP: their own credentials (an access token), never the session cookie.
+    if (await oauth.handle(req, res, url)) return
+    if (path === '/mcp') {
+      if (foreign(req)) return html(res, 403, '')
+      const account = await oauth.bearer(req)
+      if (!account || account === 'invalid') return oauth.challenge(req, res, account === 'invalid')
+      return mcp(req, res, url, account)
     }
 
     const token = cookies(req).get(COOKIE)
