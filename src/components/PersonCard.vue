@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { displayName, initials, lifespan } from '@/lib/format'
+import { computed } from 'vue'
+import { ageOf, displayName, formatAge, initials, lifespan } from '@/lib/format'
 import type { Person } from '@/model/schema'
 
 // A relative in the person panel: medallion, name, years, and an optional qualifier (half, adopted…).
 // `doubt`: the link to this relative is to confirm; its qualifier then stands out, with a question mark.
-defineProps<{ person: Person; tag?: string; doubt?: boolean }>()
+const props = defineProps<{ person: Person; tag?: string; doubt?: boolean }>()
 const { t } = useI18n()
+const age = computed(() => {
+  const a = ageOf(props.person)
+  return a && formatAge(a, t)
+})
 </script>
 
 <template>
@@ -14,7 +19,7 @@ const { t } = useI18n()
     <span class="medal" aria-hidden="true">{{ initials(person) }}</span>
     <span class="text">
       <span class="name">{{ displayName(person, t('person.unknown')) }}</span>
-      <span class="years">{{ lifespan(person) }}</span>
+      <span class="years"><span class="span">{{ lifespan(person) }}</span><span v-if="age" class="age">{{ age }}</span></span>
     </span>
     <span v-if="tag" class="tag" :class="{ doubt }"><span v-if="doubt" class="doubt-mark" aria-hidden="true">?</span>{{ tag }}</span>
   </RouterLink>
@@ -56,7 +61,10 @@ const { t } = useI18n()
 
 .text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .name { overflow: hidden; font-family: var(--font-title); font-size: 16px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.years { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.years { display: flex; gap: 8px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+/* The years on the left, the age pushed to the right of the same line. */
+.span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.age { flex: none; margin-left: auto; }
 
 .tag {
   flex: none;

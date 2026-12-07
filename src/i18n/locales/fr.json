@@ -137,6 +137,7 @@
   },
   "union": { "marriage": "Mariage", "pacs": "PACS", "cohabitation": "Union libre", "unknown": "Union" },
   "relation": { "biological": "", "adopted": "adoption", "foster": "accueil", "unknown": "lien à préciser", "uncertain": "à confirmer" },
+  "age": { "years": "moins d'un an | {n} an | {n} ans" },
   "date": { "about": "vers {date}", "before": "avant {date}", "after": "après {date}", "between": "entre {from} et {to}" },
   "source": {
     "open": "Voir la source",

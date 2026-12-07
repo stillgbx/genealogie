@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router'
 import BadgeIcon from '@/components/BadgeIcon.vue'
 import PersonCard from '@/components/PersonCard.vue'
 import PlaceMap, { type MapPoint } from '@/components/PlaceMap.vue'
-import { displayName, formatDate, formatPartial, formatPlace, initials } from '@/lib/format'
+import { ageOf, displayName, formatAge, formatDate, formatPartial, formatPlace, initials, lifespan } from '@/lib/format'
 import { badgesOf } from '@/lib/badges'
 import { placesOfPerson, signsOf } from '@/lib/geo'
 import { sosaNumbers, sosaPlace } from '@/lib/lineage'
@@ -86,6 +86,11 @@ const where = (place?: Place) => (place ? formatPlace(place) : '')
 const facts = (e: { date?: PartialDate; place?: Place; detail?: string }) => [when(e.date), where(e.place), e.detail].filter(Boolean).join(' · ')
 /** The kind of union, said on its own line when no event of the union records it (a PACS known without its date). */
 const unrecorded = (u: Union) => u.type !== 'unknown' && !u.events.some((e) => e.type === u.type)
+/** Under the name: the years on the left, the age at death or today on the right. */
+const life = computed(() => {
+  const a = ageOf(props.person)
+  return { years: lifespan(props.person), age: a && formatAge(a, t) }
+})
 /** A death not recorded for someone not marked living: said, rather than left out. */
 const deathUnknown = computed(() => !props.person.living && !props.person.events.some((e) => e.type === 'death'))
 
@@ -139,6 +144,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
       <h2>
         {{ heading.given }}<span v-if="heading.others" class="more-given">{{ ' ' + heading.others }}</span><span class="surname">{{ ' ' + heading.surname }}</span>
       </h2>
+      <p v-if="life.years || life.age" class="life"><span>{{ life.years }}</span><span v-if="life.age">{{ life.age }}</span></p>
       <ul v-if="distinctions.length" class="distinctions">
         <li v-for="(d, i) in distinctions" :key="i" class="distinction" :class="d.type">
           <span class="distinction-icon" :class="{ cockade: d.type === 'died-for-france' }" aria-hidden="true"><BadgeIcon :type="d.type" /></span>
@@ -346,6 +352,16 @@ h2 {
   line-height: 1.15;
 }
 .more-given { font-weight: 400; }
+/* The years on the left, the age on the right: the line reaches past the room kept for the close button, to the panel's own 22px inset. */
+.life {
+  display: flex;
+  justify-self: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px -40px 0 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 .surname { font-variant: small-caps; letter-spacing: 0.03em; }
 
 .distinctions {

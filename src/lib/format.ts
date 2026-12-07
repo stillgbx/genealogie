@@ -53,3 +53,46 @@ export function lifespan(p: Person): string {
   if (died) return `† ${died}`
   return ''
 }
+
+/** An age only as precise as the dates it comes from: `min` and `max` years, `about` when a date is approximate. */
+export interface Age { min: number; max: number; about: boolean }
+
+type Day = [number, number, number]
+const before = (a: Day, b: Day) => a[1] < b[1] || (a[1] === b[1] && a[2] < b[2])
+const yearsBetween = (from: Day, to: Day) => Math.max(0, to[0] - from[0] - (before(to, from) ? 1 : 0))
+
+/** The first and last day a recorded date may stand for, or nothing when it is only a bound ("before 1900"). */
+function span(date: PartialDate): [Day, Day] | undefined {
+  if (date.qualifier === 'before' || date.qualifier === 'after') return undefined
+  if (date.qualifier === 'between' && !date.to) return undefined
+  const first = (v: string): Day => {
+    const [y, m, d] = v.split('-').map(Number)
+    return [y!, m ?? 1, d ?? 1]
+  }
+  const last = (v: string): Day => {
+    const [y, m, d] = v.split('-').map(Number)
+    const month = m ?? 12
+    return [y!, month, d ?? new Date(Date.UTC(y!, month, 0)).getUTCDate()]
+  }
+  return [first(date.value), last(date.qualifier === 'between' ? date.to! : date.value)]
+}
+
+/** Age at death, or today for someone marked living; nothing when a date is missing or only a bound. */
+export function ageOf(p: Person, today = new Date()): Age | undefined {
+  const birth = p.events.find((e) => e.type === 'birth')?.date
+  const death = p.events.find((e) => e.type === 'death')?.date
+  if (!birth || (!death && !p.living)) return undefined
+  const born = span(birth)
+  const now: Day = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+  const end = death ? span(death) : [now, now] as [Day, Day]
+  if (!born || !end) return undefined
+  return { min: yearsBetween(born[1], end[0]), max: yearsBetween(born[0], end[1]), about: birth.qualifier === 'about' || death?.qualifier === 'about' }
+}
+
+type Plural = (key: string, n: number) => string
+
+/** `71 ans`, `69–70 ans` when the dates are years only, `≈ 70 ans` when one of them is approximate. */
+export function formatAge(age: Age, t: Plural): string {
+  if (age.about) return `≈ ${t('age.years', age.max)}`
+  return age.min === age.max ? t('age.years', age.max) : `${age.min}–${t('age.years', age.max)}`
+}

@@ -3,8 +3,8 @@ import demo from '../../public/demo/tree.json'
 import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
 import { zoomAround } from '@/composables/usePanZoom'
-import { parseTree, type Tree } from '@/model/schema'
-import { displayName, formatDate, formatPartial, initials, lifespan } from './format'
+import { type PartialDate, parseTree, type Tree } from '@/model/schema'
+import { ageOf, displayName, formatAge, formatDate, formatPartial, initials, lifespan } from './format'
 import { CARD_H, CARD_W, familyOrder, layoutTree } from './layout'
 import { relationsOf, visibleTree } from './relations'
 import { searchPersons } from './search'
@@ -174,5 +174,31 @@ describe('locales', () => {
   const keys = (o: object, prefix = ''): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`]))
   it('have the same keys', () => {
     expect(keys(en).sort()).toEqual(keys(fr).sort())
+  })
+})
+
+describe('ageOf', () => {
+  const p = (birth: PartialDate, death?: PartialDate, living = false) => ({
+    ...person('marcel'), living,
+    events: [{ type: 'birth' as const, date: birth, sources: [] }, ...(death ? [{ type: 'death' as const, date: death, sources: [] }] : [])],
+  })
+  const today = new Date(2026, 11, 7)
+  const t = (_: string, n: number) => `${n}`
+
+  it('gives the age at death, as precise as the dates', () => {
+    expect(ageOf(p({ value: '1908-01-05', qualifier: 'exact' }, { value: '1979-01-04', qualifier: 'exact' }))).toEqual({ min: 70, max: 70, about: false })
+    expect(ageOf(p({ value: '1908', qualifier: 'exact' }, { value: '1979', qualifier: 'exact' }))).toEqual({ min: 70, max: 71, about: false })
+    expect(formatAge({ min: 70, max: 71, about: false }, t)).toBe('70–71')
+    expect(formatAge(ageOf(p({ value: '1908', qualifier: 'about' }, { value: '1979-05', qualifier: 'exact' }))!, t)).toBe('≈ 71')
+  })
+
+  it('gives the age today only to someone marked living', () => {
+    expect(ageOf(p({ value: '1960-12-08', qualifier: 'exact' }, undefined, true), today)).toEqual({ min: 65, max: 65, about: false })
+    expect(ageOf(p({ value: '1880', qualifier: 'exact' }), today)).toBeUndefined()
+  })
+
+  it('gives no age from a date that is only a bound', () => {
+    expect(ageOf(p({ value: '1886', qualifier: 'exact' }, { value: '1970', qualifier: 'after' }))).toBeUndefined()
+    expect(ageOf(p({ value: '1900', qualifier: 'between', to: '1902' }, { value: '1970-06-01', qualifier: 'exact' }))).toEqual({ min: 67, max: 70, about: false })
   })
 })

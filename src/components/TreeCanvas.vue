@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useElementSize } from '@vueuse/core'
 import BadgeIcon from '@/components/BadgeIcon.vue'
 import { usePanZoom } from '@/composables/usePanZoom'
-import { displayName, formatDate, initials, lifespan } from '@/lib/format'
+import { ageOf, displayName, formatAge, formatDate, initials, lifespan } from '@/lib/format'
 import { badgesOf } from '@/lib/badges'
 import { CARD_H, CARD_W, type TreeLayout } from '@/lib/layout'
 import type { Stub } from '@/lib/prune'
@@ -66,11 +66,16 @@ function badges(person: Person) {
   }))
 }
 
+const age = (person: Person) => {
+  const a = ageOf(person)
+  return a && formatAge(a, t)
+}
+
 const cards = computed(() => props.layout.persons.flatMap((n) => {
   const person = persons.value.get(n.id)
   return person ? [{
     ...n, person, side: sides.value?.persons.get(n.id), badges: badges(person),
-    name: displayName(person, t('person.unknown')), years: lifespan(person), initials: initials(person),
+    name: displayName(person, t('person.unknown')), years: lifespan(person), age: age(person), initials: initials(person),
   }] : []
 }))
 /** The child links the records do not all agree on (schema `uncertain`), as edge ids. */
@@ -227,7 +232,7 @@ const marked = computed(() => {
           <span class="medal" aria-hidden="true">{{ c.initials }}</span>
           <span class="text">
             <span class="name">{{ c.name }}</span>
-            <span class="years">{{ c.years }}</span>
+            <span class="years"><span class="span">{{ c.years }}</span><span v-if="c.age" class="age">{{ c.age }}</span></span>
           </span>
           <span v-if="c.badges.length" class="badges">
             <span v-for="b in c.badges" :key="b.type" class="badge" :class="[b.type, { cockade: b.type === 'died-for-france' }]" :title="b.title" role="img" :aria-label="b.title"><BadgeIcon :type="b.type" /></span>
@@ -510,6 +515,7 @@ const marked = computed(() => {
 
 .text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
 }
@@ -521,6 +527,10 @@ const marked = computed(() => {
 }
 .name { font-weight: 600; }
 .years { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+/* The years on the left, the age pushed to the right of the same line. */
+.years { display: flex; gap: 8px; }
+.span { overflow: hidden; text-overflow: ellipsis; }
+.age { flex: none; margin-left: auto; }
 
 
 .chip, .legend {
