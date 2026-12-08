@@ -149,7 +149,7 @@
   },
   "event": {
     "birth": "Birth", "baptism": "Baptism", "death": "Death", "burial": "Burial", "residence": "Residence",
-    "occupation": "Occupation", "military": "Military service", "died-for-france": "Died for France", "decoration": "Decoration", "ward": "Ward of the Nation", "naturalization": "Naturalisation", "other": "Other",
+    "occupation": "Occupation", "military": "Military service", "died-for-france": "Died for France", "decoration": "Decoration", "ward": "Ward of the Nation", "convict": "Convict", "naturalization": "Naturalisation", "other": "Other",
     "marriage": "Marriage", "pacs": "Civil union (PACS)", "engagement": "Engagement", "divorce": "Divorce", "separation": "Separation"
   },
   "union": { "marriage": "Marriage", "pacs": "Civil union (PACS)", "cohabitation": "Cohabitation", "unknown": "Union" },

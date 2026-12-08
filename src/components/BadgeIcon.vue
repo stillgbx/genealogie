@@ -18,6 +18,12 @@ defineProps<{ type: BadgeType }>()
     <path d="M6 3v18" stroke="currentcolor" stroke-width="2" stroke-linecap="round" />
     <path d="M7 4h11l-3 4.5 3 4.5H7z" fill="currentcolor" />
   </svg>
+  <svg v-else-if="type === 'convict'" class="badge-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="5.5" cy="5.5" r="3" fill="none" stroke="currentcolor" stroke-width="1.8" />
+    <ellipse cx="9.4" cy="9.4" rx="1.9" ry="1.1" transform="rotate(45 9.4 9.4)" fill="none" stroke="currentcolor" stroke-width="1.3" />
+    <ellipse cx="12" cy="12" rx="1.9" ry="1.1" transform="rotate(45 12 12)" fill="none" stroke="currentcolor" stroke-width="1.3" />
+    <circle cx="16.5" cy="16.5" r="5" fill="currentcolor" />
+  </svg>
 </template>
 
 <style scoped>

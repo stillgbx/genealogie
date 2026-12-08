@@ -4,6 +4,7 @@ import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
 import { zoomAround } from '@/composables/usePanZoom'
 import { type PartialDate, parseTree, type Tree } from '@/model/schema'
+import { badgesOf } from './badges'
 import { ageOf, displayName, formatAge, formatDate, formatPartial, initials, lifespan } from './format'
 import { CARD_H, CARD_W, familyOrder, layoutTree } from './layout'
 import { relationsOf, visibleTree } from './relations'
@@ -167,6 +168,15 @@ describe('zoomAround', () => {
 
   it('clamps the scale', () => {
     expect(zoomAround({ x: 0, y: 0, k: 1 }, 0, 0, 100).k).toBe(2.5)
+  })
+})
+
+describe('badgesOf', () => {
+  it('gives one badge per kind of distinction, in a fixed order', () => {
+    expect(badgesOf(person('emile')).map((b) => b.type)).toEqual(['died-for-france', 'decoration'])
+    expect(badgesOf(person('suzanne')).map((b) => b.type)).toEqual(['ward'])
+    expect(badgesOf(person('auguste')).map((b) => b.type)).toEqual(['convict'])
+    expect(badgesOf(person('lea'))).toEqual([])
   })
 })
 

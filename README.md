@@ -17,7 +17,7 @@ Le dépôt ne contient que la technique. Les données de la famille restent sur 
 - Non vérifiés : un interrupteur masque les personnes connues seulement par des sources non vérifiées (arbres en ligne ; la mémoire familiale ne compte pas), et ce qui n'est rattaché que par elles. Affichées, leurs cartes ont un contour en pointillés.
 - Grands arbres : le placement est calculé en arrière-plan (web worker) et gardé par le navigateur (IndexedDB, sans aucun identifiant de l'arbre, vidé à la déconnexion) ; seules les cartes à l'écran sont dans la page.
 - Lieux sur une carte, dessinée en local aux couleurs du thème (frontières Natural Earth, aucun service extérieur à la consultation) : mini-carte des lieux de la personne dans sa fiche (° naissance, ⚭ union, † décès, un seul point pour un même lieu), et vue « Carte » de tous les lieux de l'arbre, filtrables par type d'événement, ceux de la personne sélectionnée reliés dans l'ordre de sa vie.
-- Badges sur les cases : mort pour la France (cocarde), décorations (🎖) et pupilles de la Nation (⚑), tirés des événements `died-for-france`, `decoration` et `ward`.
+- Badges sur les cases : mort pour la France (cocarde), décorations (🎖), pupilles de la Nation (⚑) et bagnards (boulet), tirés des événements `died-for-france`, `decoration`, `ward` et `convict`.
 - Sur téléphone : la barre d'outils passe sous l'arbre, la fiche s'ouvre par le bas et se ferme d'un glissement vers le bas, la case sélectionnée reste visible au-dessus.
 - Installable comme une application (manifeste et icônes).
 - Langue (français, anglais), apparence (système, clair, sombre) et thème au choix.

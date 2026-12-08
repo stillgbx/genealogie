@@ -8,6 +8,7 @@
       "events": [
         { "type": "birth", "date": { "value": "1880-03-12" }, "place": { "name": "Villefictive", "region": "00", "country": "France", "lat": 47.22, "lon": 2.41 }, "sources": ["s-naissance-auguste"] },
         { "type": "occupation", "detail": "Cultivateur", "date": { "value": "1906" }, "sources": ["s-recensement-1906"] },
+        { "type": "convict", "date": { "value": "1910-05-04" }, "detail": "Cour d'assises fictive : cinq ans de travaux forcés pour vol (exemple)", "sources": ["s-bagne-auguste"] },
         { "type": "death", "date": { "value": "1951", "qualifier": "about" }, "place": { "name": "Villefictive", "region": "00", "lat": 47.22, "lon": 2.41 }, "sources": ["s-famille"] }
       ]
     },
@@ -179,6 +180,10 @@
     {
       "id": "s-deces-insee", "type": "death-index", "title": "Fichier des personnes décédées",
       "repository": "INSEE", "url": "https://deces.example.org/", "accessed": "2026-01-10", "confidence": "secondary"
+    },
+    {
+      "id": "s-bagne-auguste", "type": "other", "title": "Dossier de bagnard d'Auguste Fictif (exemple)", "repository": "Archives nationales d'outre-mer",
+      "reference": "COL H 000", "url": "https://example.org/bagne/auguste", "confidence": "primary"
     },
     {
       "id": "s-famille", "type": "family", "title": "Mémoire familiale", "confidence": "unverified",

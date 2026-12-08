@@ -395,6 +395,7 @@ h2 {
   line-height: 1;
 }
 .ward .distinction-icon { color: var(--accent); }
+.convict .distinction-icon { color: var(--text); }
 
 .facts {
   display: grid;

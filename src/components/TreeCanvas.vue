@@ -509,6 +509,7 @@ const marked = computed(() => {
   cursor: help;
 
   &.ward { color: var(--accent); }
+  &.convict { color: var(--text); }
 }
 
 .text {

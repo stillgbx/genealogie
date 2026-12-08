@@ -3,7 +3,7 @@ import type { Person, PersonEvent } from '@/model/schema'
 // The distinctions shown as badges, on the cards of the tree and at the top of the person panel.
 // Each is drawn by BadgeIcon.vue; Mort pour la France is the tricolour cockade (`.cockade`, styles/app.css).
 
-export const BADGE_TYPES = ['died-for-france', 'decoration', 'ward'] as const
+export const BADGE_TYPES = ['died-for-france', 'decoration', 'ward', 'convict'] as const
 export type BadgeType = (typeof BADGE_TYPES)[number]
 
 export interface Badge {
