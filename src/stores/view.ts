@@ -23,7 +23,7 @@ export const useViewStore = defineStore('view', () => {
   /** What the main area shows: the tree, or the places on a map. */
   const mode = useLocalStorage<'tree' | 'map'>('genealogie.mode', 'tree')
   /** Colour the paternal and maternal ancestors of the selected person. */
-  const sides = useLocalStorage('genealogie.sides', false)
+  const sides = useLocalStorage('genealogie.sides', true)
   /** Show the detail panel of the selected person; hiding it keeps the selection (and its sides). */
   const panel = useLocalStorage('genealogie.panel', true)
   /** Show the persons known only from unverified sources (other people's online trees). */
