@@ -27,7 +27,7 @@ export const useViewStore = defineStore('view', () => {
   /** Show the detail panel of the selected person; hiding it keeps the selection (and its sides). */
   const panel = useLocalStorage('genealogie.panel', true)
   /** Show the persons known only from unverified sources (other people's online trees). */
-  const unverified = useLocalStorage('genealogie.unverified', true)
+  const unverified = useLocalStorage('genealogie.unverified', false)
   /** The last request to bring a person into view, on the tree or on the map (from the person panel). */
   const focus = ref<{ id: string; at: number } | null>(null)
   const centerOn = (id: string) => { focus.value = { id, at: Date.now() } }
