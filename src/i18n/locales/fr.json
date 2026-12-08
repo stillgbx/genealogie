@@ -160,9 +160,6 @@
   "age": { "years": "moins d'un an | {n} an | {n} ans" },
   "date": { "about": "vers {date}", "before": "avant {date}", "after": "après {date}", "between": "entre {from} et {to}" },
   "source": {
-    "blocked": "Page vide ? Certains sites refusent d'être affichés dans l'app : ouvrez-les dans un onglet.",
-    "newTab": "Ouvrir dans un onglet",
-    "viewer": "Document consulté",
     "open": "Voir la source",
     "accessed": "Consultée le {date}",
     "transcription": "Transcription",

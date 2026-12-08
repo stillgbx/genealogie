@@ -160,9 +160,6 @@
   "age": { "years": "under a year | {n} year | {n} years" },
   "date": { "about": "about {date}", "before": "before {date}", "after": "after {date}", "between": "between {from} and {to}" },
   "source": {
-    "blocked": "Blank page? Some sites refuse to be shown inside the app: open them in a tab.",
-    "newTab": "Open in a tab",
-    "viewer": "Document",
     "open": "Open the source",
     "accessed": "Consulted on {date}",
     "transcription": "Transcription",

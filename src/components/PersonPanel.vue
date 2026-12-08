@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from 'vue'
 import { useResizeObserver } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import BadgeIcon from '@/components/BadgeIcon.vue'
-import LinkViewer from '@/components/LinkViewer.vue'
 import PersonCard from '@/components/PersonCard.vue'
 import PlaceMap, { type MapPoint } from '@/components/PlaceMap.vue'
 import { ageOf, displayName, formatAge, formatDate, formatPartial, formatPlace, initials, lifespan } from '@/lib/format'
@@ -104,14 +103,6 @@ const portrait = computed(() => {
   const m = props.person.portrait === undefined ? undefined : mediaItem(props.person.portrait)
   return m?.image ? m : undefined
 })
-
-/** The link opened in the viewer, over the app; a click with a modifier still opens a tab. */
-const viewer = ref<{ url: string; title: string } | null>(null)
-function openLink(e: MouseEvent, url: string, title: string) {
-  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
-  e.preventDefault()
-  viewer.value = { url, title }
-}
 
 const sourceMeta = (s: Source) => [t(`source.type.${s.type}`), s.repository, s.reference].filter(Boolean).join(' · ')
 const host = (url: string) => {
@@ -254,7 +245,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
       <h3>{{ t('person.media') }}</h3>
       <figure v-for="m in media" :key="m.id">
         <img v-if="m.image" :src="m.url" :alt="m.title ?? ''" loading="lazy">
-        <a v-else :href="m.url" target="_blank" rel="noopener" @click="openLink($event, m.url, m.title ?? m.file)">{{ m.title ?? m.file }}</a>
+        <a v-else :href="m.url" target="_blank" rel="noopener">{{ m.title ?? m.file }}</a>
         <figcaption v-if="m.image && (m.title || m.date)">{{ [m.title, when(m.date)].filter(Boolean).join(' · ') }}</figcaption>
       </figure>
     </section>
@@ -265,7 +256,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
         <li v-for="(s, i) in cited" :id="`source-${i + 1}`" :key="s.id" class="source">
           <span class="number">{{ i + 1 }}</span>
           <div>
-            <a v-if="s.url" class="source-title" :href="s.url" target="_blank" rel="noopener noreferrer" @click="openLink($event, s.url, s.title)">{{ s.title }}</a>
+            <a v-if="s.url" class="source-title" :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.title }}</a>
             <span v-else class="source-title">{{ s.title }}</span>
             <p class="muted">{{ sourceMeta(s) }}</p>
             <p class="muted">
@@ -283,10 +274,6 @@ const inLineage = computed(() => view.lineage === props.person.id)
       </ol>
     </section>
     </div>
-    <!-- Out of the sheet: its swipe must not catch the viewer's gestures. -->
-    <Teleport to="body">
-      <LinkViewer v-if="viewer" :url="viewer.url" :title="viewer.title" @close="viewer = null" />
-    </Teleport>
   </aside>
 </template>
 
