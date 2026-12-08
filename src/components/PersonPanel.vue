@@ -148,7 +148,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
       <ul v-if="distinctions.length" class="distinctions">
         <li v-for="(d, i) in distinctions" :key="i" class="distinction" :class="d.type">
           <span class="distinction-icon" :class="{ cockade: d.type === 'died-for-france' }" aria-hidden="true"><BadgeIcon :type="d.type" /></span>
-          {{ d.label }}<span v-if="d.date" class="muted"> · {{ d.date }}</span>
+          <span>{{ d.label }}<span v-if="d.date" class="muted date"> · {{ d.date }}</span></span>
         </li>
       </ul>
     </header>
@@ -374,16 +374,20 @@ h2 {
 }
 .distinction {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 7px;
   padding: 3px 11px 3px 4px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  /* A pill on one line; a long name wraps into a rounded box, not a lens. */
+  border-radius: 14px;
   background: var(--surface-2);
   font-size: 13px;
   font-weight: 600;
 }
+.distinction > span:last-child { padding-block: 1px; line-height: 1.35; }
+.distinction .date { font-weight: 400; white-space: nowrap; }
 .distinction-icon {
+  flex: none;
   display: grid;
   place-items: center;
   width: 20px;

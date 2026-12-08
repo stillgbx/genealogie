@@ -236,7 +236,7 @@ const marked = computed(() => {
             <span class="years"><span class="span">{{ c.years }}</span><span v-if="c.age" class="age">{{ c.age }}</span></span>
           </span>
           <span v-if="c.badges.length" class="badges">
-            <span v-for="b in c.badges" :key="b.type" class="badge" :class="[b.type, { cockade: b.type === 'died-for-france' }]" :title="b.title" role="img" :aria-label="b.title"><BadgeIcon :type="b.type" /></span>
+            <span v-for="b in c.badges" :key="b.type" class="badge" :class="[b.type, { cockade: b.type === 'died-for-france' }]" :title="b.title" role="img" :aria-label="b.title"><BadgeIcon :type="b.type" /><span v-if="b.events.length > 1" class="count" aria-hidden="true">{{ b.events.length }}</span></span>
           </span>
         </RouterLink>
         <span v-for="d in shownDoubts" :key="d.id" class="doubt" :style="{ left: `${d.x}px`, top: `${d.y}px` }" :title="d.label" role="img" :aria-label="d.label">?</span>
@@ -510,6 +510,22 @@ const marked = computed(() => {
 
   &.ward { color: var(--accent); }
   &.convict { color: var(--text); }
+}
+/* How many of one kind (two decorations, say), on the badge's corner. */
+.badge { position: relative; }
+.count {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  min-width: 13px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
 }
 
 .text {
