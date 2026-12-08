@@ -47,9 +47,6 @@
   "appearance": { "system": "System", "light": "Light", "dark": "Dark" },
   "theme": { "parchment": "Parchment", "slate": "Slate", "forest": "Forest" },
   "tree": {
-    "panelTiny": "Detail",
-    "panelShort": "Detail",
-    "panel": "Detail of the selected person",
     "tools": "Tree tools",
     "uncertainLink": "Link to confirm: the records do not all agree on the parentage of {name} (see their notes)",
     "fitShort": "Fit",
@@ -114,6 +111,7 @@
     "center": "Center the tree here",
     "lineage": "Show the lineage",
     "unknown": "Unknown",
+    "open": "Show the detail",
     "close": "Hide the detail",
     "events": "Events",
     "parents": "Parents",

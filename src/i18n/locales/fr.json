@@ -47,9 +47,6 @@
   "appearance": { "system": "Système", "light": "Clair", "dark": "Sombre" },
   "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt" },
   "tree": {
-    "panelTiny": "Fiche",
-    "panelShort": "Fiche",
-    "panel": "Fiche de la personne sélectionnée",
     "tools": "Outils de l'arbre",
     "uncertainLink": "Lien à confirmer : les actes ne concordent pas tous sur la filiation de {name} (voir ses notes)",
     "fitShort": "Tout voir",
@@ -114,6 +111,7 @@
     "center": "Centrer l'arbre ici",
     "lineage": "Voir sa lignée",
     "unknown": "Inconnu",
+    "open": "Afficher la fiche",
     "close": "Masquer la fiche",
     "events": "Événements",
     "parents": "Parents",

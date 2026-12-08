@@ -84,7 +84,7 @@ const subject = computed(() => props.selected ?? props.tree.root)
     <p v-if="!all.stops.length" class="empty">{{ t('map.empty') }}</p>
     <p v-else-if="all.unlocated" class="chip">{{ t('map.unlocated', all.unlocated) }}</p>
 
-    <section v-if="open" class="place-card" :aria-label="open.place.name">
+    <section v-if="open" class="place-card" :class="{ 'under-open': selected && !view.panel }" :aria-label="open.place.name">
       <header>
         <div>
           <h2>{{ open.place.name }}</h2>
@@ -122,11 +122,6 @@ const subject = computed(() => props.selected ?? props.tree.root)
         </button>
       </div>
       <LineageTool :disabled="!subject" />
-      <div class="toolbar-group">
-        <button type="button" class="tool" :aria-pressed="view.panel" :disabled="!selected" :title="t('tree.panel')" @click="view.panel = !view.panel">
-          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.panelShort') }}</span><span class="label-tiny">{{ t('tree.panelTiny') }}</span>
-        </button>
-      </div>
     </div>
   </div>
 </template>
@@ -159,6 +154,8 @@ const subject = computed(() => props.selected ?? props.tree.root)
   position: absolute;
   z-index: 5;
   top: 12px;
+  /* Below the button that reopens the person's panel (views/TreeView.vue). */
+  &.under-open { top: 60px; }
   right: 12px;
   width: min(320px, calc(100% - 24px));
   max-height: calc(100% - 100px);

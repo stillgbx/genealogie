@@ -71,6 +71,13 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
         </div>
       </div>
       <PersonPanel v-if="person && view.panel" :key="person.id" :tree="store.tree" :person="person" />
+      <!-- The panel hidden, the selection kept: it comes back from where its close button was. -->
+      <button
+        v-else-if="person" type="button" class="open btn" :aria-label="t('person.open')" :title="t('person.open')"
+        @click="view.panel = true"
+      >
+        <span aria-hidden="true">ⓘ</span>
+      </button>
     </template>
     <div v-else-if="store.status === 'error'" class="state" role="alert">
       <p>{{ store.issues.length ? t('app.invalid') : t('app.loadError') }}</p>
@@ -129,6 +136,17 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
   pointer-events: auto;
 
   &.muted { color: var(--muted); }
+}
+/* Where the panel's close button stands: top right, over the canvas or the map. */
+.open {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 36px;
+  padding: 0;
+  font-size: 18px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
 }
 .link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
 </style>
