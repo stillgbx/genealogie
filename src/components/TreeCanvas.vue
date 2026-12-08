@@ -287,6 +287,11 @@ const marked = computed(() => {
         </button>
       </div>
       <LineageTool :disabled="!subject" />
+      <div class="toolbar-group">
+        <button type="button" class="tool" :aria-pressed="view.panel" :disabled="!selected" :title="t('tree.panel')" @click="view.panel = !view.panel">
+          <span class="switch" aria-hidden="true" /><span class="label">{{ t('tree.panelShort') }}</span><span class="label-tiny">{{ t('tree.panelTiny') }}</span>
+        </button>
+      </div>
     </div>
   </div>
 </template>

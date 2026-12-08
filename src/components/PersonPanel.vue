@@ -2,8 +2,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useResizeObserver } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import BadgeIcon from '@/components/BadgeIcon.vue'
+import LinkViewer from '@/components/LinkViewer.vue'
 import PersonCard from '@/components/PersonCard.vue'
 import PlaceMap, { type MapPoint } from '@/components/PlaceMap.vue'
 import { ageOf, displayName, formatAge, formatDate, formatPartial, formatPlace, initials, lifespan } from '@/lib/format'
@@ -20,9 +20,9 @@ const props = defineProps<{ tree: Tree; person: Person }>()
 const { t, locale } = useI18n()
 const store = useTreeStore()
 const view = useViewStore()
-const router = useRouter()
 
-// On a small screen the panel is a bottom sheet: a swipe down closes it, as the cross does.
+// Closing the panel hides it and keeps the selection: the sides stay drawn, the toolbar's switch
+// brings it back. On a small screen the panel is a bottom sheet: a swipe down closes it, as the cross does.
 const sheet = ref<HTMLElement | null>(null)
 const content = ref<HTMLElement | null>(null)
 /** What lies beyond the content's edges: it fades out there, to show that it goes on. */
@@ -36,7 +36,7 @@ useResizeObserver(content, measure)
 const closing = ref(false)
 const { offset, dragging } = useSwipeToClose(sheet, () => {
   closing.value = true
-  window.setTimeout(() => void router.push({ name: 'tree' }), 180)
+  window.setTimeout(() => { view.panel = false }, 180)
 }, { scroller: content })
 const sheetStyle = computed(() => (closing.value ? { transform: 'translateY(100%)' } : offset.value ? { transform: `translateY(${offset.value}px)` } : undefined))
 
@@ -105,6 +105,14 @@ const portrait = computed(() => {
   return m?.image ? m : undefined
 })
 
+/** The link opened in the viewer, over the app; a click with a modifier still opens a tab. */
+const viewer = ref<{ url: string; title: string } | null>(null)
+function openLink(e: MouseEvent, url: string, title: string) {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  viewer.value = { url, title }
+}
+
 const sourceMeta = (s: Source) => [t(`source.type.${s.type}`), s.repository, s.reference].filter(Boolean).join(' · ')
 const host = (url: string) => {
   try {
@@ -135,7 +143,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
 <template>
   <aside ref="sheet" class="panel" :class="{ dragging }" :style="sheetStyle" data-covers-canvas :aria-label="displayName(person, t('person.unknown'))">
     <span class="grip" aria-hidden="true" />
-    <RouterLink class="close btn" :to="{ name: 'tree' }" :aria-label="t('person.close')" :title="t('person.close')">✕</RouterLink>
+    <button type="button" class="close btn" :aria-label="t('person.close')" :title="t('person.close')" @click="view.panel = false">✕</button>
 
     <header :class="`sex-${person.sex ?? 'X'}`">
       <img v-if="portrait" class="portrait" :src="portrait.url" :alt="portrait.title ?? ''">
@@ -246,7 +254,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
       <h3>{{ t('person.media') }}</h3>
       <figure v-for="m in media" :key="m.id">
         <img v-if="m.image" :src="m.url" :alt="m.title ?? ''" loading="lazy">
-        <a v-else :href="m.url" target="_blank" rel="noopener">{{ m.title ?? m.file }}</a>
+        <a v-else :href="m.url" target="_blank" rel="noopener" @click="openLink($event, m.url, m.title ?? m.file)">{{ m.title ?? m.file }}</a>
         <figcaption v-if="m.image && (m.title || m.date)">{{ [m.title, when(m.date)].filter(Boolean).join(' · ') }}</figcaption>
       </figure>
     </section>
@@ -257,7 +265,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
         <li v-for="(s, i) in cited" :id="`source-${i + 1}`" :key="s.id" class="source">
           <span class="number">{{ i + 1 }}</span>
           <div>
-            <a v-if="s.url" class="source-title" :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.title }}</a>
+            <a v-if="s.url" class="source-title" :href="s.url" target="_blank" rel="noopener noreferrer" @click="openLink($event, s.url, s.title)">{{ s.title }}</a>
             <span v-else class="source-title">{{ s.title }}</span>
             <p class="muted">{{ sourceMeta(s) }}</p>
             <p class="muted">
@@ -275,6 +283,10 @@ const inLineage = computed(() => view.lineage === props.person.id)
       </ol>
     </section>
     </div>
+    <!-- Out of the sheet: its swipe must not catch the viewer's gestures. -->
+    <Teleport to="body">
+      <LinkViewer v-if="viewer" :url="viewer.url" :title="viewer.title" @close="viewer = null" />
+    </Teleport>
   </aside>
 </template>
 

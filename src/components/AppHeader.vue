@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { useFullscreen } from '@vueuse/core'
 import { LOCALE_LABELS, LOCALES } from '@/i18n'
 import { displayName, lifespan } from '@/lib/format'
 import { LAYOUT_DIRECTIONS, LAYOUT_ORDERS } from '@/lib/layout'
@@ -53,6 +54,10 @@ const stats = computed(() => {
   ].filter(Boolean)
 })
 
+// The whole page in full screen, on demand: an installed app is not on every device. Not offered
+// where the browser cannot (an iPhone's Safari).
+const { isSupported: canFullscreen, isFullscreen, toggle: toggleFullscreen } = useFullscreen()
+
 const query = ref('')
 // Neither the hidden persons nor those the reader pruned.
 const results = computed(() => (prune.pruned ? searchPersons(prune.pruned.tree.persons, query.value).slice(0, 8) : []))
@@ -100,7 +105,16 @@ function open(id: string) {
       </ul>
     </form>
 
-    <button type="button" class="btn" popovertarget="settings" :aria-label="t('app.settings')" :title="t('app.settings')">⚙</button>
+    <div class="buttons">
+      <button
+        v-if="canFullscreen" type="button" class="btn" :aria-pressed="isFullscreen"
+        :aria-label="isFullscreen ? t('app.exitFullscreen') : t('app.fullscreen')" :title="isFullscreen ? t('app.exitFullscreen') : t('app.fullscreen')"
+        @click="toggleFullscreen()"
+      >
+        {{ isFullscreen ? '⤡' : '⛶' }}
+      </button>
+      <button type="button" class="btn" popovertarget="settings" :aria-label="t('app.settings')" :title="t('app.settings')">⚙</button>
+    </div>
     <div id="settings" popover class="settings" @toggle="settingsOpen = ($event as ToggleEvent).newState === 'open'">
       <label>
         {{ t('settings.language') }}
@@ -173,6 +187,8 @@ h1 {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+.buttons { display: flex; flex: none; gap: 6px; }
 
 .demo {
   padding: 1px 9px;
@@ -261,13 +277,14 @@ h1 {
   .bar {
     display: grid;
     grid-template-areas: 'heading heading demo settings' 'modes search search search';
-    grid-template-columns: auto 1fr auto auto;
+    /* The demo pill gives way first: the buttons stay on screen. */
+    grid-template-columns: auto 1fr minmax(0, auto) auto;
     gap: 8px 10px;
     padding: 8px 10px;
   }
   .heading { grid-area: heading; }
-  .demo { grid-area: demo; }
-  .bar > .btn { grid-area: settings; }
+  .demo { grid-area: demo; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .buttons { grid-area: settings; }
   .modes { grid-area: modes; margin-left: 0; }
   .search { grid-area: search; width: auto; min-width: 0; }
   .settings { inset-block-start: 100px; }

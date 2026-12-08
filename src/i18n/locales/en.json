@@ -1,5 +1,7 @@
 {
   "app": {
+    "exitFullscreen": "Exit full screen",
+    "fullscreen": "Full screen",
     "title": "Family tree",
     "family": "The {surname} family",
     "persons": "{n} person | {n} persons",
@@ -45,6 +47,9 @@
   "appearance": { "system": "System", "light": "Light", "dark": "Dark" },
   "theme": { "parchment": "Parchment", "slate": "Slate", "forest": "Forest" },
   "tree": {
+    "panelTiny": "Detail",
+    "panelShort": "Detail",
+    "panel": "Detail of the selected person",
     "tools": "Tree tools",
     "uncertainLink": "Link to confirm: the records do not all agree on the parentage of {name} (see their notes)",
     "fitShort": "Fit",
@@ -109,7 +114,7 @@
     "center": "Center the tree here",
     "lineage": "Show the lineage",
     "unknown": "Unknown",
-    "close": "Close",
+    "close": "Hide the detail",
     "events": "Events",
     "parents": "Parents",
     "unions": "Unions",
@@ -157,6 +162,9 @@
   "age": { "years": "under a year | {n} year | {n} years" },
   "date": { "about": "about {date}", "before": "before {date}", "after": "after {date}", "between": "between {from} and {to}" },
   "source": {
+    "blocked": "Blank page? Some sites refuse to be shown inside the app: open them in a tab.",
+    "newTab": "Open in a tab",
+    "viewer": "Document",
     "open": "Open the source",
     "accessed": "Consulted on {date}",
     "transcription": "Transcription",

@@ -1,5 +1,7 @@
 {
   "app": {
+    "exitFullscreen": "Quitter le plein écran",
+    "fullscreen": "Plein écran",
     "title": "Généalogie",
     "family": "Famille {surname}",
     "persons": "{n} personne | {n} personnes",
@@ -45,6 +47,9 @@
   "appearance": { "system": "Système", "light": "Clair", "dark": "Sombre" },
   "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt" },
   "tree": {
+    "panelTiny": "Fiche",
+    "panelShort": "Fiche",
+    "panel": "Fiche de la personne sélectionnée",
     "tools": "Outils de l'arbre",
     "uncertainLink": "Lien à confirmer : les actes ne concordent pas tous sur la filiation de {name} (voir ses notes)",
     "fitShort": "Tout voir",
@@ -109,7 +114,7 @@
     "center": "Centrer l'arbre ici",
     "lineage": "Voir sa lignée",
     "unknown": "Inconnu",
-    "close": "Fermer",
+    "close": "Masquer la fiche",
     "events": "Événements",
     "parents": "Parents",
     "unions": "Unions",
@@ -157,6 +162,9 @@
   "age": { "years": "moins d'un an | {n} an | {n} ans" },
   "date": { "about": "vers {date}", "before": "avant {date}", "after": "après {date}", "between": "entre {from} et {to}" },
   "source": {
+    "blocked": "Page vide ? Certains sites refusent d'être affichés dans l'app : ouvrez-les dans un onglet.",
+    "newTab": "Ouvrir dans un onglet",
+    "viewer": "Document consulté",
     "open": "Voir la source",
     "accessed": "Consultée le {date}",
     "transcription": "Transcription",

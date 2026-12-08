@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
+import { useEventListener } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import PersonPanel from '@/components/PersonPanel.vue'
 import PlacesView from '@/components/PlacesView.vue'
 import TreeCanvas from '@/components/TreeCanvas.vue'
@@ -18,6 +20,7 @@ const store = useTreeStore()
 const view = useViewStore()
 const settings = useSettingsStore()
 const prune = usePruneStore()
+const router = useRouter()
 
 /** The tree as drawn (prune store), and the traces of the cuts. */
 const shown = computed(() => prune.shown)
@@ -38,6 +41,13 @@ watch([shown, options], async ([tree, opts]) => {
 const person = computed(() => (props.id ? store.persons.get(props.id) : undefined))
 // The direct line follows the person opened; closing the panel keeps the line of the last one.
 watch(() => props.id, (id) => { if (id) view.anchor = id }, { immediate: true })
+// Esc deselects, unless it is already closing something (a dialog, the settings) or editing a field.
+useEventListener(document, 'keydown', (e: KeyboardEvent) => {
+  if (e.key !== 'Escape' || e.defaultPrevented || !props.id) return
+  if ((e.target as Element).closest('input, textarea, select, [contenteditable]')) return
+  if (document.querySelector('dialog:modal, :popover-open')) return
+  void router.push({ name: 'tree' })
+})
 /** The person opened lies in a pruned part (from a link of the panel): the cuts that hide them. */
 const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : []))
 </script>
@@ -60,7 +70,7 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
           </p>
         </div>
       </div>
-      <PersonPanel v-if="person" :key="person.id" :tree="store.tree" :person="person" />
+      <PersonPanel v-if="person && view.panel" :key="person.id" :tree="store.tree" :person="person" />
     </template>
     <div v-else-if="store.status === 'error'" class="state" role="alert">
       <p>{{ store.issues.length ? t('app.invalid') : t('app.loadError') }}</p>
