@@ -9,6 +9,8 @@
   --font: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-title: Georgia, 'Times New Roman', serif;
   --radius: 10px;
+  /* The person panel's width on a large screen; the header's search lines up with its edge. */
+  --panel-width: 420px;
   --male: light-dark(#3b6ea8, #7fb0e6);
   --female: light-dark(#a8456b, #e690b0);
   --other: light-dark(#6b6b6b, #a8a8a8);
@@ -114,13 +116,14 @@ a { color: var(--accent); }
 /* Every scrollbar thin and in the theme's colours. */
 * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 
-/* Floating toolbar of the tree and of the map: groups of large buttons, switches for the options. */
+/* Floating toolbar of the tree and of the map: groups of large buttons, switches for the options.
+   Short of room, the last groups (the direct line) wrap to a row above: the first row stays put. */
 .toolbar {
   position: absolute;
   bottom: 16px;
   left: 16px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: wrap-reverse;
   gap: 8px;
   max-width: calc(100% - 32px);
 }
@@ -196,6 +199,7 @@ a { color: var(--accent); }
 @media (width < 760px), (height < 500px) {
   .toolbar {
     position: static;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 0;
     max-width: none;

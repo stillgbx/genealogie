@@ -92,6 +92,8 @@ function open(id: string) {
       <button type="button" :aria-pressed="view.mode === 'map'" @click="view.mode = 'map'">{{ t('map.map') }}</button>
     </div>
 
+    <!-- Over the person panel: the search starts where the panel does. -->
+    <div class="tail">
     <form class="search" role="search" @submit.prevent="results[0] && open(results[0].id)">
       <label class="visually-hidden" for="search">{{ t('app.search') }}</label>
       <input id="search" v-model="query" class="field" type="search" autocomplete="off" :placeholder="t('app.search')" @keydown.esc="query = ''">
@@ -111,9 +113,14 @@ function open(id: string) {
         :aria-label="isFullscreen ? t('app.exitFullscreen') : t('app.fullscreen')" :title="isFullscreen ? t('app.exitFullscreen') : t('app.fullscreen')"
         @click="toggleFullscreen()"
       >
-        {{ isFullscreen ? '⤡' : '⛶' }}
+        <!-- Drawn rather than a character: the fonts' arrows are too faint at this size. -->
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path v-if="isFullscreen" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+          <path v-else d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+        </svg>
       </button>
       <button type="button" class="btn" popovertarget="settings" :aria-label="t('app.settings')" :title="t('app.settings')">⚙</button>
+    </div>
     </div>
     <div id="settings" popover class="settings" @toggle="settingsOpen = ($event as ToggleEvent).newState === 'open'">
       <label>
@@ -189,6 +196,7 @@ h1 {
 }
 
 .buttons { display: flex; flex: none; gap: 6px; }
+.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .demo {
   padding: 1px 9px;
@@ -221,9 +229,18 @@ h1 {
   }
 }
 
+/* The panel's border falls in the middle of the gap between the modes and the search: the
+   header's right padding and half the gap taken off. */
+.tail {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  width: calc(var(--panel-width) - 14px - 6px);
+}
 .search {
   position: relative;
-  width: min(280px, 40vw);
+  flex: 1;
+  min-width: 0;
 
   input { width: 100%; }
 }
@@ -286,6 +303,7 @@ h1 {
   .demo { grid-area: demo; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .buttons { grid-area: settings; }
   .modes { grid-area: modes; margin-left: 0; }
+  .tail { display: contents; }
   .search { grid-area: search; width: auto; min-width: 0; }
   .settings { inset-block-start: 100px; }
 }

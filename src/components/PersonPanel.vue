@@ -295,7 +295,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(420px, 100%);
+  width: min(var(--panel-width), 100%);
   overflow: hidden;
   border-left: 1px solid var(--border);
   background: var(--surface);
