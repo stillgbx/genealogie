@@ -195,7 +195,8 @@ a { color: var(--accent); }
 }
 
 /* A small screen, upright or on its side: the toolbar leaves the canvas and docks below it, one
-   opaque bar (two rows if it must), icons only, the switches under a one-word label. */
+   opaque bar, as few rows as it can. No groups, the zoom left to the fingers, the switches as
+   one-word chips, the collateral stops only while the line is on (upright, on a row of their own). */
 @media (width < 760px), (height < 500px) {
   .toolbar {
     position: static;
@@ -223,6 +224,41 @@ a { color: var(--accent); }
     & + & { border-left: 0; }
     .label { display: none; }
     .label-tiny { display: inline; font-size: 14px; }
+  }
+  .toolbar:has(.switch) {
+    gap: 2px 4px;
+    padding-top: 6px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+
+    .toolbar-group { display: contents; }
+  }
+  /* Pinch and double tap zoom already. */
+  @media (pointer: coarse) {
+    .tool.zoom { display: none; }
+  }
+  /* A switch as a chip: filled with the accent when on. */
+  .tool:has(.switch) {
+    min-height: 34px;
+    margin: 5px 0;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+
+    & + & { border-left: 1px solid var(--border); }
+    .switch { display: none; }
+    &[aria-pressed='true'] {
+      border-color: var(--accent);
+      background: color-mix(in oklab, var(--accent) 18%, transparent);
+    }
+  }
+  .toolbar .lineage-tool .collaterals {
+    &:disabled { display: none; }
+    /* Upright, a row of its own; on its side, there is room beside the chips. */
+    @media (width < 760px) {
+      flex-basis: 100%;
+      justify-content: center;
+      border-left: 0;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {

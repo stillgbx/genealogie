@@ -273,8 +273,8 @@ const marked = computed(() => {
     </div>
     <div class="toolbar" role="toolbar" :aria-label="t('tree.tools')">
       <div class="toolbar-group">
-        <button type="button" class="tool" :title="t('tree.zoomOut')" :aria-label="t('tree.zoomOut')" @click="zoomBy(0.8)">−</button>
-        <button type="button" class="tool" :title="t('tree.zoomIn')" :aria-label="t('tree.zoomIn')" @click="zoomBy(1.25)">+</button>
+        <button type="button" class="tool zoom" :title="t('tree.zoomOut')" :aria-label="t('tree.zoomOut')" @click="zoomBy(0.8)">−</button>
+        <button type="button" class="tool zoom" :title="t('tree.zoomIn')" :aria-label="t('tree.zoomIn')" @click="zoomBy(1.25)">+</button>
         <button type="button" class="tool" :title="t('tree.fit')" @click="fitAll">
           <span class="icon" aria-hidden="true">⤢</span><span class="label">{{ t('tree.fitShort') }}</span>
         </button>

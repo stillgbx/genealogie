@@ -104,8 +104,8 @@ const subject = computed(() => props.selected ?? props.tree.root)
 
     <div class="toolbar" role="toolbar" :aria-label="t('map.tools')">
       <div class="toolbar-group">
-        <button type="button" class="tool" :title="t('tree.zoomOut')" :aria-label="t('tree.zoomOut')" @click="map?.zoomBy(0.8)">−</button>
-        <button type="button" class="tool" :title="t('tree.zoomIn')" :aria-label="t('tree.zoomIn')" @click="map?.zoomBy(1.25)">+</button>
+        <button type="button" class="tool zoom" :title="t('tree.zoomOut')" :aria-label="t('tree.zoomOut')" @click="map?.zoomBy(0.8)">−</button>
+        <button type="button" class="tool zoom" :title="t('tree.zoomIn')" :aria-label="t('tree.zoomIn')" @click="map?.zoomBy(1.25)">+</button>
         <button type="button" class="tool" :title="t('map.fit')" @click="showAll">
           <span class="icon" aria-hidden="true">⤢</span><span class="label">{{ t('tree.fitShort') }}</span>
         </button>
