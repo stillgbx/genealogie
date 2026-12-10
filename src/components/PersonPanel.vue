@@ -159,6 +159,18 @@ const inLineage = computed(() => view.lineage === props.person.id)
           <span>{{ d.label }}<span v-if="d.date" class="muted date"> · {{ d.date }}</span></span>
         </li>
       </ul>
+      <!-- Beside the portrait, in the header that does not scroll: at hand, in no one's way. -->
+      <div v-if="!person.hidden" class="actions">
+        <button type="button" class="action primary" :title="view.mode === 'map' ? t('person.centerMapHint') : t('person.centerHint')" @click="view.centerOn(person.id)">
+          {{ view.mode === 'map' ? t('person.centerMap') : t('person.center') }}
+        </button>
+        <button type="button" class="action" :aria-pressed="inLineage" :title="inLineage ? t('tree.showAll') : t('person.lineageHint')" @click="view.toggleLineage()">
+          {{ t('person.lineage') }}
+        </button>
+        <button v-if="canBeReference" type="button" class="action" :title="t('person.makeReferenceHint')" @click="prefs.setRoot(person.id)">
+          {{ t('person.makeReference') }}
+        </button>
+      </div>
     </header>
 
     <!-- Only the content scrolls: the name and the grip of the sheet stay in view. -->
@@ -190,15 +202,6 @@ const inLineage = computed(() => view.lineage === props.person.id)
       </figcaption>
     </figure>
 
-    <div v-if="!person.hidden" class="actions">
-      <button type="button" class="action primary" @click="view.centerOn(person.id)">{{ view.mode === 'map' ? t('person.centerMap') : t('person.center') }}</button>
-      <button type="button" class="action" :aria-pressed="inLineage" @click="view.toggleLineage()">
-        {{ inLineage ? t('tree.showAll') : t('person.lineage') }}
-      </button>
-      <button v-if="canBeReference" type="button" class="action" :title="t('person.makeReferenceHint')" @click="prefs.setRoot(person.id)">
-        {{ t('person.makeReference') }}
-      </button>
-    </div>
 
     <blockquote v-for="(n, i) in person.notes" :key="i" class="note">
       <h4 v-if="n.title">{{ n.title }}</h4>
@@ -323,9 +326,14 @@ header {
 
   display: grid;
   flex: none;
+  grid-template-columns: auto 1fr;
   justify-items: start;
   gap: 6px;
   padding: 24px 62px 14px 22px;
+
+  /* The portrait and the actions share the first row; the rest spans it. */
+  > * { grid-column: 1 / -1; }
+  > .portrait { grid-column: 1; }
 
   &.sex-M { --tint: var(--male); }
   &.sex-F { --tint: var(--female); }
@@ -438,13 +446,24 @@ h2 {
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 22px 0 6px;
+  grid-row: 1;
+  grid-column: 2;
+  /* On the portrait's bottom line, clear of the close button. */
+  align-self: end;
+  gap: 6px;
+  /* Out to the close button's right edge, under it. */
+  justify-self: stretch;
+  margin: 0 -50px 10px 10px;
 }
 .action {
-  min-height: 38px;
-  padding: 6px 14px;
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 6px;
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface-2);
@@ -576,8 +595,12 @@ figure img { max-width: 100%; border-radius: 6px; }
     &.dragging { transition: none; }
   }
   /* The header stays: a smaller portrait leaves room for the content. */
-  header { padding-top: 22px; }
+  header { padding: 22px 22px 14px; }
   .portrait { width: 64px; height: 64px; margin-bottom: 4px; font-size: 22px; }
+  /* The sheet closes with a swipe down: no close button, the header takes its room. */
+  .actions { margin-right: 0; margin-bottom: 4px; }
+  .life { margin-right: 0; }
+  .close { display: none; }
   /* The sign that the sheet can be pulled down. */
   .grip {
     position: absolute;
