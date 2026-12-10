@@ -46,7 +46,7 @@ Sans fichier `data/tree.json`, l'application affiche l'arbre fictif de `public/d
 | `npm run check:private` | cherche des données personnelles dans les fichiers versionnés |
 | `npm start` | serveur de partage, avec connexion (voir plus bas) |
 | `npm run serve` | le même, supervisé : relancé s'il tombe, mis à jour depuis l'app |
-| `npm run user -- add <nom>` | crée un compte ou change son mot de passe ; aussi `remove <nom>`, `list` |
+| `npm run user -- add <nom>` | crée un compte ou change son mot de passe ; aussi `remove <nom>`, `list`, et `root <nom> <id>` pour la personne de référence du compte (sans id : celle de l'arbre) |
 
 ## Partager l'arbre à la maison
 

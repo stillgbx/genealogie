@@ -1,12 +1,15 @@
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
+import { readFile } from 'node:fs/promises'
 import { deleteUser, passwordSchema, readUsers, saveUser, userNameSchema } from './auth.ts'
+import { readPrefs, writePrefs } from './prefs.ts'
 
 // The accounts of the home server:
 //   npm run user -- add <name>      asks for the password; replaces it if the account exists
 //   npm run user -- remove <name>   also closes its sessions
 //   npm run user -- list
+//   npm run user -- root <name> [<id>]   the person the account sees the tree from; no id: the file's root
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const path = resolve(process.env.USERS_FILE ?? join(root, 'data', 'users.json'))
@@ -46,6 +49,19 @@ if (command === 'list') {
 } else if (command === 'remove' && name) {
   if (!await deleteUser(path, name)) fail(`Pas de compte "${name}".`)
   console.log(`Compte retiré : ${path}`)
+} else if (command === 'root' && name) {
+  if (!(await readUsers(path)).users.some((u) => u.name.toLowerCase() === name.toLowerCase())) fail(`Pas de compte "${name}".`)
+  const id = process.argv[4]
+  const dir = join(dirname(path), 'prefs')
+  if (id) {
+    const tree = join(dirname(path), 'tree.json')
+    const persons = (JSON.parse(await readFile(tree, 'utf8')) as { persons?: { id: string }[] }).persons ?? []
+    // The id is not echoed back: it may name a real person.
+    if (!persons.some((p) => p.id === id)) fail(`Cet id ne désigne personne dans ${tree}.`)
+  }
+  const prefs = await readPrefs(dir, name)
+  await writePrefs(dir, name, { ...prefs, root: id || undefined })
+  console.log(id ? `Référence enregistrée pour ${name}.` : `Référence de ${name} remise à celle de l'arbre.`)
 } else {
-  fail('Usage : npm run user -- add <nom> | remove <nom> | list')
+  fail('Usage : npm run user -- add <nom> | remove <nom> | list | root <nom> [<id>]')
 }

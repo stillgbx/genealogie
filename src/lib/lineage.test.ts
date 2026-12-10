@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import demo from '../../public/demo/tree.json'
 import { parseTree, type Tree } from '@/model/schema'
-import { directLine, lineageTree, sidesOf, sosaNumbers, sosaPlace } from './lineage'
+import { directLine, lineageTree, quartiers, sidesOf, sosaNumbers, sosaPlace } from './lineage'
 
 const tree = parseTree(demo).tree as Tree
 const sorted = (ids: Iterable<string>) => [...ids].sort()
@@ -58,6 +58,12 @@ describe('lineage', () => {
     expect(sosaPlace(6)).toEqual({ generation: 2, side: 'maternal' })
     expect(sosaPlace(11)).toEqual({ generation: 3, side: 'paternal' })
     expect(sosaPlace(12)).toEqual({ generation: 3, side: 'maternal' })
+  })
+
+  it('names the families of the grandparents, else of the parents, else the person', () => {
+    expect(quartiers(tree, 'claire')).toEqual(['Fictif', 'Démo'])
+    expect(quartiers(tree, 'marcel')).toEqual(['Fictif', 'Exemple'])
+    expect(quartiers(tree, 'auguste')).toEqual(['Fictif'])
   })
 
   it('has no side for a person without parents', () => {

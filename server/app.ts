@@ -171,7 +171,7 @@ export function createHandler(config: ServerConfig) {
       const r = await config.system.update()
       return 'status' in r ? json(202, r) : json(409, { error: r.refused })
     }
-    // The pruned links of the account (data/prefs/), read and replaced whole.
+    // The choices of the account (data/prefs/): pruned links, reference, switches; read and replaced whole.
     if (path === '/api/prefs' && req.method === 'PUT') {
       if (foreign(req)) return json(403, { error: 'foreign' })
       let body: unknown

@@ -1,57 +1,22 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { useLocalStorage } from '@vueuse/core'
 import { cutKey, cutsToReveal, pruneTree, unverifiedPersons, withoutPersons, type Cut } from '@/lib/prune'
 import { lineageTree } from '@/lib/lineage'
 import { visibleTree } from '@/lib/relations'
+import { usePrefsStore } from '@/stores/prefs'
 import { useTreeStore } from '@/stores/tree'
 import { COLLATERALS_MAX, useViewStore } from '@/stores/view'
 
-const API = '/api/prefs'
-
-// The links the reader pruned. On the home server they belong to the account (/api/prefs) and follow
-// it everywhere; without it (dev server, a static build) they stay in this browser.
+// The links the reader pruned (kept with the reader's other choices, stores/prefs.ts).
 export const usePruneStore = defineStore('prune', () => {
   const store = useTreeStore()
   const view = useViewStore()
-  const local = useLocalStorage<Cut[]>('genealogie.cuts', [])
-  const cuts = ref<Cut[]>([])
-  /** Where the cuts are kept, once known. */
-  const backend = ref<'server' | 'local' | null>(null)
+  const prefs = usePrefsStore()
+  const cuts = computed(() => prefs.cuts)
+  const backend = computed(() => prefs.backend)
   /** The pruning tool is on: every link offers to be hidden. */
   const editing = ref(false)
-
-  async function load() {
-    try {
-      const res = await fetch(API, { cache: 'no-store' })
-      // The dev server answers an unknown path with the app's page: only JSON counts.
-      if (res.ok && res.headers.get('content-type')?.includes('json')) {
-        cuts.value = ((await res.json()) as { cuts?: Cut[] }).cuts ?? []
-        backend.value = 'server'
-        return
-      }
-    } catch {
-      // No server: this browser keeps them.
-    }
-    cuts.value = local.value
-    backend.value = 'local'
-  }
-
-  async function save(next: Cut[]) {
-    cuts.value = next
-    if (backend.value !== 'server') {
-      local.value = next
-      return
-    }
-    const res = await fetch(API, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cuts: next }) }).catch(() => null)
-    if (!res?.ok) console.warn('[prune] the pruned links could not be saved on the server')
-  }
-
-  /** On signing out: nothing of the tree stays in this browser. */
-  function forget() {
-    local.value = []
-    cuts.value = []
-  }
+  const save = (next: Cut[]) => prefs.setCuts(next)
 
   const hide = (cut: Cut) => save([...cuts.value.filter((c) => cutKey(c) !== cutKey(cut)), cut])
   const restore = (...lift: Cut[]) => {
@@ -82,5 +47,5 @@ export const usePruneStore = defineStore('prune', () => {
     return tree && id && tree.persons.some((p) => p.id === id) ? lineageTree(tree, id, view.collaterals >= COLLATERALS_MAX ? Infinity : view.collaterals) : tree ?? null
   })
 
-  return { cuts, backend, editing, load, forget, hide, restore, unverified, pruned, shown, toReveal, filtered }
+  return { cuts, backend, editing, hide, restore, unverified, pruned, shown, toReveal, filtered }
 })

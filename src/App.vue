@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
-import { usePruneStore } from '@/stores/prune'
+import { usePrefsStore } from '@/stores/prefs'
 import { useTreeStore } from '@/stores/tree'
 
 const store = useTreeStore()
-const prune = usePruneStore()
-onMounted(() => { void store.load(); void prune.load() })
+const prefs = usePrefsStore()
+onMounted(() => { void store.load(); void prefs.load() })
 </script>
 
 <template>

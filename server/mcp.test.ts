@@ -210,4 +210,15 @@ describe('OAuth', () => {
     rmSync(join(dir, 'data/prefs/alice.json'))
     await client.close()
   })
+
+  it('sees the tree from the account\'s reference person', async () => {
+    const p = (await signIn(mcpUrl))!
+    const client = new Client({ name: 'test', version: '0' })
+    await client.connect(new StreamableHTTPClientTransport(mcpUrl, { authProvider: p }))
+    writeFileSync(join(dir, 'data/prefs/alice.json'), JSON.stringify({ root: 'paul' }))
+    const overview = data(await client.callTool({ name: 'get_tree_overview', arguments: {} })) as { root?: { id: string } }
+    expect(overview.root?.id).toBe('paul')
+    rmSync(join(dir, 'data/prefs/alice.json'))
+    await client.close()
+  })
 })

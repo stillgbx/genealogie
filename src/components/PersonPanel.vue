@@ -12,6 +12,8 @@ import { sosaNumbers, sosaPlace } from '@/lib/lineage'
 import { type Link, relationsOf } from '@/lib/relations'
 import type { PartialDate, Person, Place, Source, Tree, Union } from '@/model/schema'
 import { useSwipeToClose } from '@/composables/useSwipeToClose'
+import { usePrefsStore } from '@/stores/prefs'
+import { usePruneStore } from '@/stores/prune'
 import { useTreeStore } from '@/stores/tree'
 import { useViewStore } from '@/stores/view'
 
@@ -19,6 +21,13 @@ const props = defineProps<{ tree: Tree; person: Person }>()
 const { t, locale } = useI18n()
 const store = useTreeStore()
 const view = useViewStore()
+const prefs = usePrefsStore()
+const prune = usePruneStore()
+/**
+ * Not offered for a person the reader's cuts or the unverified switch leave out: what a cut hides is
+ * the side away from the reference, and a reference taken there would hide the reader's side instead.
+ */
+const canBeReference = computed(() => props.person.id !== store.tree?.root && !!prune.pruned?.tree.persons.some((p) => p.id === props.person.id))
 
 // Closing the panel hides it and keeps the selection: the sides stay drawn, the toolbar's switch
 // brings it back. On a small screen the panel is a bottom sheet: a swipe down closes it, as the cross does.
@@ -185,6 +194,9 @@ const inLineage = computed(() => view.lineage === props.person.id)
       <button type="button" class="action primary" @click="view.centerOn(person.id)">{{ view.mode === 'map' ? t('person.centerMap') : t('person.center') }}</button>
       <button type="button" class="action" :aria-pressed="inLineage" @click="view.toggleLineage()">
         {{ inLineage ? t('tree.showAll') : t('person.lineage') }}
+      </button>
+      <button v-if="canBeReference" type="button" class="action" :title="t('person.makeReferenceHint')" @click="prefs.setRoot(person.id)">
+        {{ t('person.makeReference') }}
       </button>
     </div>
 

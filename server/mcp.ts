@@ -186,8 +186,10 @@ export function createMcp(dataDir: string) {
   const userOf = (ctx: McpRequestContext) => (typeof ctx.authInfo?.extra?.user === 'string' ? ctx.authInfo.extra.user : '')
   const handler = createMcpHandler((ctx) => buildServer(async () => {
     const tree = await loadTree()
-    const { cuts } = await readPrefs(join(dataDir, 'prefs'), userOf(ctx))
-    return cuts.length ? pruneTree(tree, cuts).tree : tree
+    const { cuts, root } = await readPrefs(join(dataDir, 'prefs'), userOf(ctx))
+    // Seen from the account's reference person when it has one.
+    const seen = root && root !== tree.root && tree.persons.some((p) => p.id === root) ? { ...tree, root } : tree
+    return cuts.length ? pruneTree(seen, cuts).tree : seen
   }), { responseMode: 'json' })
 
   return async function serve(req: IncomingMessage, res: ServerResponse, url: URL, user: string): Promise<void> {

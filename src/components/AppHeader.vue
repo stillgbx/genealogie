@@ -7,9 +7,11 @@ import { LOCALE_LABELS, LOCALES } from '@/i18n'
 import { displayName, lifespan } from '@/lib/format'
 import { LAYOUT_DIRECTIONS, LAYOUT_ORDERS } from '@/lib/layout'
 import { clearLayouts } from '@/lib/layoutCache'
+import { quartiers } from '@/lib/lineage'
 import { searchPersons } from '@/lib/search'
 import { treeStats } from '@/lib/stats'
 import { useSettingsStore } from '@/stores/settings'
+import { usePrefsStore } from '@/stores/prefs'
 import { usePruneStore } from '@/stores/prune'
 import { useViewStore } from '@/stores/view'
 import { useTreeStore } from '@/stores/tree'
@@ -22,21 +24,23 @@ const settings = useSettingsStore()
 const store = useTreeStore()
 const view = useViewStore()
 const prune = usePruneStore()
+const prefs = usePrefsStore()
 
 /** Signing out also empties what this browser keeps of the tree (layouts, pruned links). */
 async function signOut(e: Event) {
   const form = e.target as HTMLFormElement
-  prune.forget()
+  prefs.forget()
   await clearLayouts().catch(() => undefined)
   form.submit()
 }
 
-/** The file's title, else the family of the starting person, else the app's name. */
-const title = computed(() => {
+/** The file's title (one for every reader: the tree gathers many families), else the app's name. */
+const title = computed(() => store.tree?.title || t('app.title'))
+/** The families of the reader's reference person: the surnames of their grandparents. */
+const families = computed(() => {
   const tree = store.tree
-  if (tree?.title) return tree.title
-  const surname = tree?.root && store.persons.get(tree.root)?.surname
-  return surname ? t('app.family', { surname }) : t('app.title')
+  const root = tree?.root && store.persons.get(tree.root)
+  return root ? { names: quartiers(tree, root.id), of: displayName(root, '') } : null
 })
 /** Persons, generations and the span of years, under the title. */
 const stats = computed(() => {
@@ -83,7 +87,10 @@ function open(id: string) {
   <header class="bar">
     <div class="heading">
       <h1>{{ title }}</h1>
-      <p v-if="stats.length" class="stats">{{ stats.join(' · ') }}</p>
+      <p v-if="stats.length || families?.names.length" class="stats">
+        <span v-if="families?.names.length" class="families" :title="t('app.families', { name: families.of })">{{ families.names.join(' · ') }}</span>
+        <template v-if="families?.names.length && stats.length"> — </template>{{ stats.join(' · ') }}
+      </p>
     </div>
     <span v-if="store.origin === 'demo'" class="demo" :title="t('app.demoHint')">{{ t('app.demo') }}</span>
 
@@ -193,6 +200,12 @@ h1 {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.families {
+  color: var(--text);
+  font-variant: small-caps;
+  letter-spacing: 0.02em;
 }
 
 .buttons { display: flex; flex: none; gap: 6px; }

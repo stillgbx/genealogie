@@ -104,6 +104,26 @@ export function sosaNumbers(tree: Tree, root: string): Map<string, number> {
   return numbers
 }
 
+/**
+ * The families a person comes from, the "quartiers" of genealogists: the birth surnames of their
+ * four grandparents (Sosa 4 to 7) in Sosa order, each once. Short of any, those of the parents,
+ * else the person's own.
+ */
+export function quartiers(tree: Tree, root: string): string[] {
+  const sosa = sosaNumbers(tree, root)
+  const surname = new Map(tree.persons.map((p) => [p.id, p.surname]))
+  const at = (from: number, to: number) => [...new Set([...sosa]
+    .filter(([, n]) => n >= from && n <= to)
+    .sort((a, b) => a[1] - b[1])
+    .map(([id]) => surname.get(id) ?? '')
+    .filter(Boolean))]
+  for (const [from, to] of [[4, 7], [2, 3], [1, 1]] as const) {
+    const names = at(from, to)
+    if (names.length) return names
+  }
+  return []
+}
+
 /** Generation of a Sosa number, the root being 0, and the side of its line from generation 2 on. */
 export function sosaPlace(n: number): { generation: number; side?: 'paternal' | 'maternal' } {
   const generation = Math.floor(Math.log2(n))

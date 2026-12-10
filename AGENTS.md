@@ -34,7 +34,7 @@ Nothing that identifies the owner or their family goes into anything versioned: 
 | `npm run check:private` | scan tracked files for personal data |
 | `npm start` | home server: `dist/` and the real tree behind a sign-in (`server/`) |
 | `npm run serve` | the home server under its supervisor (restarts, updates from the app); started with Windows by `scripts/install-task.ps1` |
-| `npm run user -- add <name>` | create an account of the home server, or change its password |
+| `npm run user -- add <name>` | create an account of the home server, or change its password; `root <name> [<id>]` sets its reference person |
 
 Before calling a change done: `npm run typecheck && npm run lint && npm test`. A UI change is also checked in the browser on the demo tree: `DEMO=1` (launch configuration `genealogie-demo`) keeps the dev server from serving `data/`.
 
@@ -47,7 +47,7 @@ Before calling a change done: `npm run typecheck && npm run lint && npm test`. A
 - `src/components/PersonPanel.vue`: the detail of the selected person, addressed by the route `/person/:id`. Closing it only hides it (`view.panel`): the selection and its sides stay, a button where its close button stood brings it back, Esc deselects (`TreeView.vue`).
 - `src/stores/tree.ts`: loads `/data/tree.json` (served by the dev server only, see `vite.config.ts`), else the demo tree.
 - `src/lib/lineage.ts` + `src/stores/view.ts`: the direct-line view, the paternal/maternal sides, Sosa numbers.
-- `src/lib/prune.ts` + `src/stores/prune.ts`: pruning, the links each reader hides (a cut is a person and a union); what they part from the root is hidden from the canvas, the map and the search. `unverifiedPersons` + `withoutPersons` drive the "Unverified" switch (other people's trees; family memory does not count). Cuts are kept per account in `data/prefs/` through `/api/prefs` (`server/prefs.ts`), in localStorage without the home server.
+- `src/lib/prune.ts` + `src/stores/prune.ts`: pruning, the links each reader hides (a cut is a person and a union); what they part from the root is hidden from the canvas, the map and the search. `unverifiedPersons` + `withoutPersons` drive the "Unverified" switch (other people's trees; family memory does not count). Cuts, the account's reference person (which replaces `tree.root` in `src/stores/tree.ts`) and the toolbar switches are kept per account in `data/prefs/` through `/api/prefs` (`server/prefs.ts`, `src/stores/prefs.ts`), in localStorage without the home server.
 - `src/lib/geo.ts`, `src/components/PlaceMap.vue`, `PlacesView.vue`: the maps. The basemap (`world-atlas`) is bundled and drawn in SVG with the theme's colours; nothing is fetched from a map service.
 - `server/`: the home server (Node `http`, no framework). Accounts in `data/users.json` (scrypt), sessions as signed cookies; it serves `data/tree.json` and `data/media/` only. Files there are erasable TypeScript run by Node directly.
 - `server/mcp.ts` + `server/oauth.ts`: the tree, read only, to an assistant on `/mcp` (MCP SDK, stateless), as the token's account sees it (its pruning applied). The server is its own OAuth 2.1 authorization server: dynamic registration with a signed client id (nothing stored), signed access tokens, rotated refresh tokens whose grants are in `data/oauth-grants.json`; the sign-in page is shared with `/login` (`server/pages.ts`).

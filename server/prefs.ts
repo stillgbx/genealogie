@@ -2,12 +2,22 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 
-// The choices of each account that follow it from one device to another: the links it pruned.
+// The choices of each account that follow it from one device to another: the links it pruned, its
+// reference person (the root of the tree as it sees it) and its display switches.
 // One file per account, in data/prefs/ (they name persons of the real tree: private, never served).
 
 const id = z.string().min(1).max(200)
 export const prefsSchema = z.object({
   cuts: z.array(z.object({ person: id, union: id })).max(2000).default([]),
+  /** The person the tree is seen from, in place of the file's root (usually the account's owner). */
+  root: id.optional(),
+  /** The switches of the toolbar, as last left (src/stores/view.ts). */
+  view: z.object({
+    lineage: z.boolean(),
+    collaterals: z.number().int().min(0).max(5),
+    sides: z.boolean(),
+    unverified: z.boolean(),
+  }).partial().optional(),
 })
 export type Prefs = z.infer<typeof prefsSchema>
 
