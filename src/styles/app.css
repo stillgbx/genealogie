@@ -154,6 +154,8 @@ a { color: var(--accent); }
   &:disabled { opacity: 0.45; cursor: default; }
   &:focus-visible { outline-offset: -3px; }
   .icon { font-family: var(--font-title); font-size: 17px; }
+  /* Drawn rather than a character: the fonts draw ⌖ too small to read. */
+  .glyph { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 }
 
 /* A switch: grey when off, in the accent colour when on. */
@@ -232,20 +234,23 @@ a { color: var(--accent); }
 
     .toolbar-group { display: contents; }
   }
+  /* Icons a finger can aim at. */
+  .tool .icon { font-size: 22px; }
+  .tool .glyph { width: 24px; height: 24px; }
   /* Pinch and double tap zoom already. */
   @media (pointer: coarse) {
     .tool.zoom { display: none; }
   }
   /* A switch as a chip: filled with the accent when on. */
   .tool:has(.switch) {
-    min-height: 34px;
-    margin: 5px 0;
-    padding: 0 12px;
+    min-height: 38px;
+    margin: 4px 0;
+    padding: 0 10px;
     border: 1px solid var(--border);
     border-radius: 999px;
 
-    & + & { border-left: 1px solid var(--border); }
     .switch { display: none; }
+    .label-tiny { font-size: 15px; }
     &[aria-pressed='true'] {
       border-color: var(--accent);
       background: color-mix(in oklab, var(--accent) 18%, transparent);
