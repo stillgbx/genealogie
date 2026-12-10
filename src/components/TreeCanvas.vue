@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useElementSize } from '@vueuse/core'
+import { useElementSize, useEventListener } from '@vueuse/core'
 import BadgeIcon from '@/components/BadgeIcon.vue'
 import LineageTool from '@/components/LineageTool.vue'
 import { usePanZoom } from '@/composables/usePanZoom'
@@ -22,6 +22,13 @@ const prune = usePruneStore()
 const settings = useSettingsStore()
 
 const viewport = ref<HTMLElement | null>(null)
+/**
+ * The focus came from the mouse or a finger (a card clicked, the canvas grabbed): no focus ring
+ * then, even once a key is pressed (Esc to deselect); Tab, the keyboard's way in, brings it back.
+ */
+const byPointer = ref(false)
+useEventListener(viewport, 'pointerdown', () => { byPointer.value = true }, { capture: true })
+useEventListener(viewport, 'keydown', (e: KeyboardEvent) => { if (e.key === 'Tab') byPointer.value = false })
 const { x, y, k, dragging, zoomBy, fit, centerOn, shows } = usePanZoom(viewport)
 const { width: vw, height: vh } = useElementSize(viewport)
 
@@ -213,7 +220,7 @@ const marked = computed(() => {
 
 <template>
   <div class="tree-canvas">
-    <div ref="viewport" class="viewport" :class="{ dragging }" tabindex="0" role="group" :aria-label="t('tree.label')">
+    <div ref="viewport" class="viewport" :class="{ dragging, 'by-pointer': byPointer }" tabindex="0" role="group" :aria-label="t('tree.label')">
       <div class="world" :style="{ transform: `translate(${x}px, ${y}px) scale(${k})`, width: `${layout.width}px`, height: `${layout.height}px`, '--k': k }">
         <svg class="edges" :width="layout.width" :height="layout.height" aria-hidden="true">
           <path v-for="e in shownEdges" :key="e.id" :d="e.d" :class="[e.kind, e.side && `side-${e.side}`, { hot: e.id === hot, uncertain: e.uncertain }]" />
@@ -316,6 +323,7 @@ const marked = computed(() => {
 
   &.dragging { cursor: grabbing; }
   &:focus-visible { outline-offset: -2px; }
+  &.by-pointer:focus-visible, &.by-pointer :focus-visible { outline: none; }
 }
 
 .world {
