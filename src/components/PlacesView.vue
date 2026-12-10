@@ -166,7 +166,8 @@ const subject = computed(() => props.selected ?? props.tree.root)
   background: var(--surface);
   box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
 
-  header { display: flex; justify-content: space-between; gap: 10px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  header .btn { flex: none; }
   h2 { margin: 0; font-family: var(--font-title); font-size: 20px; }
   ul { display: grid; gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; }
   li button {
