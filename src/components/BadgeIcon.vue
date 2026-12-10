@@ -24,6 +24,11 @@ defineProps<{ type: BadgeType }>()
     <ellipse cx="12" cy="12" rx="1.9" ry="1.1" transform="rotate(45 12 12)" fill="none" stroke="currentcolor" stroke-width="1.3" />
     <circle cx="16.5" cy="16.5" r="5" fill="currentcolor" />
   </svg>
+  <svg v-else-if="type === 'canonization'" class="badge-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <ellipse cx="12" cy="5.5" rx="7" ry="2.6" fill="none" stroke="#d9a521" stroke-width="2" />
+    <circle cx="12" cy="13" r="4" fill="currentcolor" />
+    <path d="M4.5 23c.6-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5z" fill="currentcolor" />
+  </svg>
 </template>
 
 <style scoped>

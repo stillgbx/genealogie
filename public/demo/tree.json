@@ -36,7 +36,8 @@
       "id": "jeanne", "sex": "F", "given": ["Jeanne"], "surname": "Modèle",
       "events": [
         { "type": "birth", "date": { "value": "1886" }, "sources": [] },
-        { "type": "death", "date": { "value": "1970", "qualifier": "after" }, "sources": [] }
+        { "type": "death", "date": { "value": "1970", "qualifier": "after" }, "sources": [] },
+        { "type": "canonization", "date": { "value": "1995-05-02" }, "detail": "Canonisée à Rome (exemple)", "sources": ["s-famille"] }
       ]
     },
     {

@@ -176,6 +176,7 @@ describe('badgesOf', () => {
     expect(badgesOf(person('emile')).map((b) => b.type)).toEqual(['died-for-france', 'decoration'])
     expect(badgesOf(person('suzanne')).map((b) => b.type)).toEqual(['ward'])
     expect(badgesOf(person('auguste')).map((b) => b.type)).toEqual(['convict'])
+    expect(badgesOf(person('jeanne')).map((b) => b.type)).toEqual(['canonization'])
     expect(badgesOf(person('lea'))).toEqual([])
   })
 })

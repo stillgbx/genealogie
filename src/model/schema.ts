@@ -33,9 +33,10 @@ export const placeSchema = z.object({
 /**
  * Shown as a badge on the card: `died-for-france` (the mention "Mort pour la France"), `decoration`
  * (a medal or an order, named in `detail`), `ward` (pupille de la Nation), `convict` (a sentence to
- * the bagne: its date, the court and the sentence in `detail`).
+ * the bagne: its date, the court and the sentence in `detail`), `canonization` (a saint of the Church:
+ * the date of the canonization, the pope in `detail`).
  */
-export const PERSON_EVENT_TYPES = ['birth', 'baptism', 'death', 'burial', 'residence', 'occupation', 'military', 'died-for-france', 'decoration', 'ward', 'convict', 'naturalization', 'other'] as const
+export const PERSON_EVENT_TYPES = ['birth', 'baptism', 'death', 'burial', 'residence', 'occupation', 'military', 'died-for-france', 'decoration', 'ward', 'convict', 'canonization', 'naturalization', 'other'] as const
 export const UNION_EVENT_TYPES = ['marriage', 'pacs', 'engagement', 'divorce', 'separation', 'other'] as const
 
 const eventBase = {
