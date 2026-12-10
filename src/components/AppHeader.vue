@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useFullscreen } from '@vueuse/core'
 import { LOCALE_LABELS, LOCALES } from '@/i18n'
 import { displayName, lifespan } from '@/lib/format'
@@ -20,6 +20,7 @@ import ServerVersion from './ServerVersion.vue'
 
 const { t } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const settings = useSettingsStore()
 const store = useTreeStore()
 const view = useViewStore()
@@ -36,11 +37,15 @@ async function signOut(e: Event) {
 
 /** The file's title (one for every reader: the tree gathers many families), else the app's name. */
 const title = computed(() => store.tree?.title || t('app.title'))
-/** The families of the reader's reference person: the surnames of their grandparents. */
+/**
+ * The families of the person the view is about, as the paternal and maternal sides are: the one
+ * selected, else the reader's reference person. The surnames of their grandparents.
+ */
 const families = computed(() => {
   const tree = store.tree
-  const root = tree?.root && store.persons.get(tree.root)
-  return root ? { names: quartiers(tree, root.id), of: displayName(root, '') } : null
+  const selected = typeof route.params.id === 'string' ? route.params.id : undefined
+  const subject = (selected && store.persons.get(selected)) || (tree?.root && store.persons.get(tree.root))
+  return tree && subject ? { names: quartiers(tree, subject.id), of: displayName(subject, '') } : null
 })
 /** Persons, generations and the span of years, under the title. */
 const stats = computed(() => {
