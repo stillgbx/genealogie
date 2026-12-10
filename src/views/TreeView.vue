@@ -29,6 +29,17 @@ const layout = shallowRef<TreeLayout | null>(null)
 const options = computed(() => ({ order: settings.layoutOrder, direction: settings.layoutDirection }))
 /** A layout is being computed (in a web worker: the page stays usable). */
 const computing = ref(false)
+/**
+ * The canvas veiled while its layout is computed: it still shows the previous one, which the
+ * clicks must not act on. Only past a short delay: a layout kept in the cache comes at once.
+ */
+const veiled = ref(false)
+let veilTimer: number | undefined
+watch(computing, (on) => {
+  window.clearTimeout(veilTimer)
+  if (on) veilTimer = window.setTimeout(() => { veiled.value = true }, 250)
+  else veiled.value = false
+})
 watch([shown, options], async ([tree, opts]) => {
   computing.value = true
   const next = tree ? await cachedLayout(tree, opts) : null
@@ -55,11 +66,15 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
 <template>
   <main class="view">
     <template v-if="store.tree && layout">
-      <div v-if="shown" class="stage">
+      <div v-if="shown" class="stage" :aria-busy="veiled && view.mode !== 'map'">
         <PlacesView v-if="view.mode === 'map'" :tree="shown" :selected="person?.id" />
         <TreeCanvas v-else :tree="shown" :layout="layout" :selected="person?.id" :stubs="pruned?.stubs ?? []" />
+        <Transition name="veil">
+          <div v-if="veiled && view.mode !== 'map'" class="veil">
+            <p class="computing" role="status"><span class="spinner" aria-hidden="true" />{{ t('tree.computing') }}</p>
+          </div>
+        </Transition>
         <div class="notes">
-          <p v-if="computing" class="note muted" role="status">{{ t('tree.computing') }}</p>
           <p v-if="person && prune.filtered(person.id)" class="note" role="status">
             {{ t('tree.unverifiedPerson', { name: displayName(person, t('person.unknown')) }) }}
             <button type="button" class="link" @click="view.unverified = true">{{ t('tree.showUnverified') }}</button>
@@ -106,7 +121,7 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
   min-width: 0;
   min-height: 0;
 }
-/* Notes over the canvas, at the top: the layout under way, a person opened that the view leaves out. */
+/* Notes over the canvas, at the top: a person opened that the view leaves out. */
 .notes {
   position: absolute;
   top: 12px;
@@ -135,8 +150,46 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
   box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
   pointer-events: auto;
 
-  &.muted { color: var(--muted); }
 }
+/* Over the canvas while its layout is computed: dimmed, out of reach, the work said in the middle. */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--bg) 55%, transparent);
+  backdrop-filter: blur(2px) grayscale(0.6);
+  cursor: progress;
+}
+.computing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+}
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid color-mix(in oklab, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { rotate: 1turn; } }
+.veil-enter-active, .veil-leave-active { transition: opacity 0.2s ease; }
+.veil-enter-from, .veil-leave-to { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 3s; }
+  .veil-enter-active, .veil-leave-active { transition: none; }
+}
+
 /* Where the panel's close button stands: top right, over the canvas or the map. */
 .open {
   position: absolute;
