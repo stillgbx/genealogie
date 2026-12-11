@@ -2,12 +2,14 @@
 import { computed, onMounted, ref } from 'vue'
 import { useResizeObserver } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
+import AppIcon from '@/components/AppIcon.vue'
 import BadgeIcon from '@/components/BadgeIcon.vue'
+import KindSign from '@/components/KindSign.vue'
 import PersonCard from '@/components/PersonCard.vue'
 import PlaceMap, { type MapPoint } from '@/components/PlaceMap.vue'
 import { ageOf, displayName, formatAge, formatDate, formatPartial, formatPlace, initials, lifespan } from '@/lib/format'
 import { badgesOf } from '@/lib/badges'
-import { placesOfPerson, signsOf } from '@/lib/geo'
+import { kindsAt, placesOfPerson } from '@/lib/geo'
 import { sosaNumbers, sosaPlace } from '@/lib/lineage'
 import { type Link, relationsOf } from '@/lib/relations'
 import type { PartialDate, Person, Place, Source, Tree, Union } from '@/model/schema'
@@ -123,7 +125,7 @@ const host = (url: string) => {
 }
 /** The located places of the person, a place used twice (born and died there) being one point. */
 const mapPoints = computed<MapPoint[]>(() => placesOfPerson(props.tree, props.person.id).map((s) => ({
-  key: s.key, lat: s.place.lat, lon: s.place.lon, label: s.place.name, mark: signsOf(s.visits), tone: 'active',
+  key: s.key, lat: s.place.lat, lon: s.place.lon, label: s.place.name, kinds: kindsAt(s.visits), tone: 'active',
 })))
 function openMap() {
   view.mode = 'map'
@@ -143,7 +145,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
 <template>
   <aside ref="sheet" class="panel" :class="{ dragging }" :style="sheetStyle" data-covers-canvas :aria-label="displayName(person, t('person.unknown'))">
     <span class="grip" aria-hidden="true" />
-    <button type="button" class="close btn" :aria-label="t('person.close')" :title="t('person.close')" @click="view.panel = false">✕</button>
+    <button type="button" class="close btn" :aria-label="t('person.close')" :title="t('person.close')" @click="view.panel = false"><AppIcon name="close" /></button>
 
     <header :class="`sex-${person.sex ?? 'X'}`">
       <img v-if="portrait" class="portrait" :src="portrait.url" :alt="portrait.title ?? ''">
@@ -185,7 +187,7 @@ const inLineage = computed(() => view.lineage === props.person.id)
           <sup v-if="numbers(e.sources).length" class="refs">
             <a v-for="n in numbers(e.sources)" :key="n" :href="`#source-${n}`">[{{ n }}]</a>
           </sup>
-          <span v-else class="unsourced" :title="t('person.noSource')">∅</span>
+          <span v-else class="unsourced" :title="t('person.noSource')"><AppIcon name="unsourced" /></span>
         </dd>
       </template>
       <template v-if="deathUnknown">
@@ -197,7 +199,11 @@ const inLineage = computed(() => view.lineage === props.person.id)
     <figure v-if="mapPoints.length" class="places">
       <PlaceMap class="minimap" :points="mapPoints" :route="mapPoints.length > 1 ? mapPoints.map((p) => p.key) : []" />
       <figcaption>
-        <span class="muted">{{ t('map.signs') }}</span>
+        <i18n-t keypath="map.signs" tag="span" class="muted">
+          <template #birth><KindSign kind="birth" /></template>
+          <template #union><KindSign kind="union" /></template>
+          <template #death><KindSign kind="death" /></template>
+        </i18n-t>
         <button v-if="view.mode !== 'map'" type="button" class="link" @click="openMap">{{ t('person.seeOnMap') }}</button>
       </figcaption>
     </figure>

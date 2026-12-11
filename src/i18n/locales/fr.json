@@ -140,7 +140,7 @@
     "tools": "Outils de la carte",
     "fit": "Tous les lieux",
     "center": "Recentrer sur les lieux de la personne",
-    "signs": "° naissance · ⚭ union · † décès",
+    "signs": "{birth} naissance · {union} union · {death} décès",
     "empty": "Aucun lieu n'a de coordonnées. Lancez npm run geocode pour les retrouver à partir des codes INSEE.",
     "unlocated": "aucun lieu sans coordonnées | 1 lieu sans coordonnées | {n} lieux sans coordonnées",
     "events": "aucun événement | 1 événement | {n} événements",

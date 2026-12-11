@@ -5,7 +5,8 @@ import { geoMercator, geoPath } from 'd3-geo'
 import type { FeatureCollection } from 'geojson'
 import { useI18n } from 'vue-i18n'
 import { usePanZoom } from '@/composables/usePanZoom'
-import { loadWorld } from '@/lib/geo'
+import KindSign from '@/components/KindSign.vue'
+import { loadWorld, type EventKind } from '@/lib/geo'
 
 // A map of places, drawn with the colours of the theme: the countries in SVG, the places as an
 // HTML layer of buttons over it. Interactive (pan, zoom, pick) or a still thumbnail.
@@ -16,8 +17,8 @@ export interface MapPoint {
   lon: number
   /** Accessible name, and the label shown beside an active point. */
   label: string
-  /** Short text inside the point (° †), for the thumbnail. */
-  mark?: string
+  /** The signs inside the point (° †), for the thumbnail. */
+  kinds?: EventKind[]
   /** Number of events there: the size of the point. */
   weight?: number
   tone?: 'normal' | 'active' | 'muted'
@@ -124,11 +125,11 @@ defineExpose({ zoomBy, reset, frameOn })
         v-if="interactive" type="button" class="point" :class="p.tone ?? 'normal'"
         :style="{ left: `${p.sx}px`, top: `${p.sy}px`, width: `${p.size}px`, height: `${p.size}px` }"
         :title="p.label" :aria-label="p.label" @click="emit('pick', p.key)"
-      >{{ p.mark }}</button>
+      ><span><KindSign v-for="kind in p.kinds" :key="kind" :kind="kind" /></span></button>
       <span
         v-else class="point" :class="p.tone ?? 'normal'" role="img" :aria-label="p.label" :title="p.label"
         :style="{ left: `${p.sx}px`, top: `${p.sy}px`, width: `${p.size + 6}px`, height: `${p.size + 6}px` }"
-      >{{ p.mark }}</span>
+      ><span><KindSign v-for="kind in p.kinds" :key="kind" :kind="kind" /></span></span>
       <span
         v-if="p.tone === 'active' || !interactive" class="label" :class="{ before: p.sx < width / 2 }"
         :style="{ left: `${p.sx}px`, top: `${p.sy}px` }" aria-hidden="true"

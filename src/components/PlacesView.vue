@@ -2,10 +2,12 @@
 import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import AppIcon from '@/components/AppIcon.vue'
+import KindSign from '@/components/KindSign.vue'
 import LineageTool from '@/components/LineageTool.vue'
 import PlaceMap, { type MapPoint } from '@/components/PlaceMap.vue'
 import { displayName, formatPlace } from '@/lib/format'
-import { kindOf, KIND_SIGN, placesOf, placesOfPerson, type EventKind } from '@/lib/geo'
+import { kindOf, placesOf, placesOfPerson, type EventKind } from '@/lib/geo'
 import type { Tree } from '@/model/schema'
 import { useViewStore } from '@/stores/view'
 
@@ -90,7 +92,7 @@ const subject = computed(() => props.selected ?? props.tree.root)
           <h2>{{ open.place.name }}</h2>
           <p class="muted">{{ formatPlace(open.place) }} · {{ t('map.events', open.visits.length) }}</p>
         </div>
-        <button type="button" class="btn" :aria-label="t('person.close')" :title="t('person.close')" @click="openKey = null">✕</button>
+        <button type="button" class="btn" :aria-label="t('person.close')" :title="t('person.close')" @click="openKey = null"><AppIcon name="close" /></button>
       </header>
       <ul>
         <li v-for="p in openPeople" :key="p.id">
@@ -118,7 +120,7 @@ const subject = computed(() => props.selected ?? props.tree.root)
           v-for="kind in KINDS" :key="kind" type="button" class="tool kind" :aria-pressed="shownKinds.has(kind)"
           :title="t(`map.kind.${kind}`)" @click="toggleKind(kind)"
         >
-          <span class="icon" aria-hidden="true">{{ KIND_SIGN[kind] }}</span><span class="label">{{ t(`map.kind.${kind}`) }}</span>
+          <span class="icon" aria-hidden="true"><KindSign :kind="kind" /></span><span class="label">{{ t(`map.kind.${kind}`) }}</span>
         </button>
       </div>
       <LineageTool :disabled="!subject" />

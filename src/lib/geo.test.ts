@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import demo from '../../public/demo/tree.json'
 import { parseTree, type Tree } from '@/model/schema'
-import { kindOf, placeKey, placesOf, placesOfPerson, signsOf } from './geo'
+import { kindOf, kindsAt, placeKey, placesOf, placesOfPerson } from './geo'
 
 const tree = parseTree(demo).tree as Tree
 
@@ -29,6 +29,6 @@ describe('geo', () => {
     expect(kindOf('pacs')).toBe('union')
     const born = { person: tree.persons[0]!, type: 'birth' }
     const died = { person: tree.persons[0]!, type: 'death' }
-    expect(signsOf([died, born, born])).toBe('°†')
+    expect(kindsAt([died, born, born])).toEqual(['birth', 'death'])
   })
 })

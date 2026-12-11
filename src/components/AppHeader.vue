@@ -16,6 +16,7 @@ import { usePruneStore } from '@/stores/prune'
 import { useViewStore } from '@/stores/view'
 import { useTreeStore } from '@/stores/tree'
 import { APPEARANCES, THEMES } from '@/themes'
+import AppIcon from './AppIcon.vue'
 import ServerVersion from './ServerVersion.vue'
 
 const { t } = useI18n()
@@ -131,7 +132,7 @@ function open(id: string) {
           <path v-else d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
         </svg>
       </button>
-      <button type="button" class="btn" popovertarget="settings" :aria-label="t('app.settings')" :title="t('app.settings')">⚙</button>
+      <button type="button" class="btn" popovertarget="settings" :aria-label="t('app.settings')" :title="t('app.settings')"><AppIcon name="settings" /></button>
     </div>
     </div>
     <div id="settings" popover class="settings" @toggle="settingsOpen = ($event as ToggleEvent).newState === 'open'">

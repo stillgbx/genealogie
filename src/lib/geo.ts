@@ -91,11 +91,11 @@ export function kindOf(type: string): EventKind {
   return 'other'
 }
 
-/** The sign of a kind of event on a map point: ° born, † died, ⚭ united, • the rest. */
+/** The sign of a kind of event: ° born, † died, ⚭ united, • the rest (the union is drawn, components/KindSign.vue). */
 export const KIND_SIGN: Record<EventKind, string> = { birth: '°', death: '†', union: '⚭', other: '•' }
 
-/** The signs of the events at one place, in a fixed order, each once: `°†` for born and died there. */
-export function signsOf(visits: Visit[]): string {
+/** The kinds of the events at one place, in a fixed order, each once: born and died there. */
+export function kindsAt(visits: Visit[]): EventKind[] {
   const kinds = new Set(visits.map((v) => kindOf(v.type)))
-  return (['birth', 'union', 'other', 'death'] as const).filter((k) => kinds.has(k)).map((k) => KIND_SIGN[k]).join('')
+  return (['birth', 'union', 'other', 'death'] as const).filter((k) => kinds.has(k))
 }

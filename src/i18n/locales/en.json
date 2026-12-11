@@ -140,7 +140,7 @@
     "tools": "Map tools",
     "fit": "All the places",
     "center": "Frame the person's places",
-    "signs": "° birth · ⚭ union · † death",
+    "signs": "{birth} birth · {union} union · {death} death",
     "empty": "No place has coordinates yet. Run npm run geocode to find them from the INSEE codes.",
     "unlocated": "no place without coordinates | 1 place without coordinates | {n} places without coordinates",
     "events": "no event | 1 event | {n} events",
