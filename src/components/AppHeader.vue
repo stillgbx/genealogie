@@ -166,11 +166,13 @@ function open(id: string) {
           <option v-for="th in THEMES" :key="th" :value="th">{{ t(`theme.${th}`) }}</option>
         </select>
       </label>
-      <ServerVersion v-if="account" :open="settingsOpen" />
       <form v-if="account" class="account" method="post" action="/logout" @submit.prevent="signOut">
         <span>{{ t('settings.signedIn', { name: account }) }}</span>
         <button class="btn">{{ t('settings.signOut') }}</button>
       </form>
+      <!-- Last: it comes once the server has answered, and must not push the button down. -->
+      <ServerVersion v-if="account" :open="settingsOpen" />
+
     </div>
   </header>
 </template>
