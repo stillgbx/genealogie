@@ -96,7 +96,8 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
         v-else-if="person" type="button" class="open btn" :aria-label="t('person.open')" :title="t('person.open')"
         @click="view.panel = true"
       >
-        <span aria-hidden="true">ⓘ</span>
+        <!-- Drawn rather than ⓘ, whose fallback font changes its size and weight from one system to another. -->
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6" /><circle cx="12" cy="7.5" r="0.6" class="dot" /></svg>
       </button>
     </template>
     <div v-else-if="store.status === 'error'" class="state" role="alert">
@@ -203,8 +204,10 @@ const reveal = computed(() => (person.value ? prune.toReveal(person.value.id) : 
   z-index: 3;
   width: 36px;
   padding: 0;
-  font-size: 18px;
   box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .dot { fill: currentColor; }
 }
 .link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
 </style>
