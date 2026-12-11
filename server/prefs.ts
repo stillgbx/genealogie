@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 
 // The choices of each account that follow it from one device to another: the links it pruned, its
-// reference person (the root of the tree as it sees it) and its display switches.
+// reference person (the root of the tree as it sees it), its display switches and its settings.
 // One file per account, in data/prefs/ (they name persons of the real tree: private, never served).
 
 const id = z.string().min(1).max(200)
@@ -17,6 +17,14 @@ export const prefsSchema = z.object({
     collaterals: z.number().int().min(0).max(5),
     sides: z.boolean(),
     unverified: z.boolean(),
+  }).partial().optional(),
+  /** The settings (src/stores/settings.ts), kept as the app stores them; it checks them on reading. */
+  display: z.object({
+    locale: z.string().max(40),
+    appearance: z.string().max(40),
+    theme: z.string().max(40),
+    layoutOrder: z.string().max(40),
+    layoutDirection: z.string().max(40),
   }).partial().optional(),
 })
 export type Prefs = z.infer<typeof prefsSchema>

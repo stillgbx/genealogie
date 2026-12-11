@@ -167,7 +167,7 @@ describe('server', () => {
     const cookie = (await login('alice', 'secret-1')).headers.get('set-cookie')!.split(';')[0]!
     expect(await (await get('/api/prefs', cookie)).json()).toEqual({ cuts: [] })
     const put = (body: string, origin?: string) => fetch(`${base}/api/prefs`, { method: 'PUT', body, headers: { cookie, 'content-type': 'application/json', ...(origin ? { origin } : {}) } })
-    const prefs = { cuts: [{ person: 'p1', union: 'u1' }], root: 'p2', view: { lineage: true, collaterals: 2, sides: false, unverified: true } }
+    const prefs = { cuts: [{ person: 'p1', union: 'u1' }], root: 'p2', view: { lineage: true, collaterals: 2, sides: false, unverified: true }, display: { locale: '', appearance: 'dark', theme: 'dracula', layoutOrder: 'hourglass', layoutDirection: 'right' } }
     expect((await put(JSON.stringify(prefs), 'https://evil.example.org')).status).toBe(403)
     expect((await put('{"cuts":[{"person":1}]}')).status).toBe(400)
     expect((await put('not json')).status).toBe(400)

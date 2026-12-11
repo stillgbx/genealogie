@@ -20,7 +20,7 @@ Le dépôt ne contient que la technique. Les données de la famille restent sur 
 - Badges sur les cases : mort pour la France (cocarde), décorations (🎖), pupilles de la Nation (⚑), bagnards (boulet) et saints canonisés (auréole), tirés des événements `died-for-france`, `decoration`, `ward`, `convict` et `canonization`.
 - Sur téléphone : la barre d'outils passe sous l'arbre, la fiche s'ouvre par le bas et se ferme d'un glissement vers le bas, la case sélectionnée reste visible au-dessus.
 - Installable comme une application (manifeste et icônes).
-- Langue (français, anglais), apparence (système, clair, sombre) et thème au choix.
+- Langue (français, anglais), apparence (système, clair, sombre) et thème au choix (Parchemin, Ardoise, Forêt, Catppuccin, Dracula, Miami'26 Bay et Sunset, Night Owl, Synthwave '84, Tokyo Night). Sur le serveur maison, ces réglages et la disposition de l'arbre suivent le compte d'un appareil à l'autre.
 
 ## Démarrer
 
