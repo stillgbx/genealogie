@@ -45,7 +45,7 @@
   "layoutOrder": { "families": "By families", "compact": "Compact", "hourglass": "Hourglass" },
   "layoutDirection": { "down": "Top to bottom", "right": "Left to right" },
   "appearance": { "system": "System", "light": "Light", "dark": "Dark" },
-  "theme": { "parchment": "Parchment", "slate": "Slate", "forest": "Forest" },
+  "theme": { "parchment": "Parchment", "slate": "Slate", "forest": "Forest", "catppuccin": "Catppuccin", "dracula": "Dracula", "miami-bay": "Miami'26 Bay", "miami-sunset": "Miami'26 Sunset", "night-owl": "Night Owl", "synthwave84": "Synthwave '84", "tokyo-night": "Tokyo Night" },
   "tree": {
     "tools": "Tree tools",
     "uncertainLink": "Link to confirm: the records do not all agree on the parentage of {name} (see their notes)",

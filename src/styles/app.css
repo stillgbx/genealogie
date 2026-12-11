@@ -56,6 +56,90 @@
   --accent-text: light-dark(#fbfdf9, #141a15);
 }
 
+/* The themes of the sibling project kasbah, from the editor themes they are named after. Border and
+   line are the text mixed into the surface; a light accent too pale to read as text (4.5:1) is
+   darkened at equal hue. */
+:root[data-theme='catppuccin'] {
+  --bg: light-dark(#dce0e8, #181825);
+  --surface: light-dark(#eff1f5, #1e1e2e);
+  --surface-2: light-dark(#e6e9ef, #313244);
+  --text: light-dark(#4c4f69, #cdd6f4);
+  --muted: light-dark(#5c5f77, #a6adc8);
+  --border: light-dark(#ced1d9, #414356);
+  --line: light-dark(#8d90a1, #70748b);
+  --accent: light-dark(#8035e1, #cba6f7);
+  --accent-text: light-dark(#ffffff, #181825);
+}
+:root[data-theme='dracula'] {
+  --bg: light-dark(#f7f2de, #21222c);
+  --surface: light-dark(#fffbeb, #282a36);
+  --surface-2: light-dark(#f2edd8, #343746);
+  --text: light-dark(#1f1f1f, #f8f8f2);
+  --muted: light-dark(#6c664b, #8192c6);
+  --border: light-dark(#d2cfc2, #52535c);
+  --line: light-dark(#797771, #8a8b8e);
+  --accent: light-dark(#644ac9, #bd93f9);
+  --accent-text: light-dark(#ffffff, #21222c);
+}
+:root[data-theme='miami-bay'] {
+  --bg: light-dark(#d3eee8, #102230);
+  --surface: light-dark(#fef9f0, #1c2747);
+  --surface-2: light-dark(#fbf3e6, #1f3448);
+  --text: light-dark(#1b3245, #eaf4f2);
+  --muted: light-dark(#45627e, #93afc2);
+  --border: light-dark(#d1d1ce, #455069);
+  --line: light-dark(#768289, #7d8797);
+  --accent: light-dark(#10746e, #5fd6c6);
+  --accent-text: light-dark(#ffffff, #102230);
+}
+:root[data-theme='miami-sunset'] {
+  --bg: light-dark(#f8d8e1, #231833);
+  --surface: light-dark(#fef4ec, #2a1a3e);
+  --surface-2: light-dark(#fdebdb, #33244c);
+  --text: light-dark(#2e1a3d, #f8eef4);
+  --muted: light-dark(#6c5277, #b3a3c8);
+  --border: light-dark(#d4c8c9, #534462);
+  --line: light-dark(#817183, #8b7e94);
+  --accent: light-dark(#b6256f, #ff5faa);
+  --accent-text: light-dark(#ffffff, #231833);
+}
+:root[data-theme='night-owl'] {
+  --bg: light-dark(#f0f0f0, #011627);
+  --surface: light-dark(#fbfbfb, #0b2942);
+  --surface-2: light-dark(#f0f0f0, #1d3b53);
+  --text: light-dark(#403f53, #d6deeb);
+  --muted: light-dark(#656c7c, #7f9494);
+  --border: light-dark(#d6d5d9, #344d64);
+  --line: light-dark(#8b8a96, #6a7e91);
+  --accent: light-dark(#0c767a, #7fdbca);
+  --accent-text: light-dark(#ffffff, #011627);
+}
+/* Synthwave '84 has no light variant: the interface stays dark while it is chosen, whatever the
+   appearance (the rules on the meta above are more specific, hence !important). */
+:root[data-theme='synthwave84'] {
+  color-scheme: dark !important;
+  --bg: #241b2f;
+  --surface: #262335;
+  --surface-2: #2a2139;
+  --text: #ffffff;
+  --muted: #848bbd;
+  --border: #514f5d;
+  --line: #8c8a94;
+  --accent: #ff7edb;
+  --accent-text: #241b2f;
+}
+:root[data-theme='tokyo-night'] {
+  --bg: light-dark(#d0d5e3, #16161e);
+  --surface: light-dark(#e1e2e7, #1a1b26);
+  --surface-2: light-dark(#d6dae6, #292e42);
+  --text: light-dark(#2349a6, #c0caf5);
+  --muted: light-dark(#495894, #a9b1d6);
+  --border: light-dark(#bbc3da, #3b3e4f);
+  --line: light-dark(#6f86c0, #686d87);
+  --accent: light-dark(#2359a7, #7aa2f7);
+  --accent-text: light-dark(#ffffff, #16161e);
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body, #app { height: 100%; }

@@ -45,7 +45,7 @@
   "layoutOrder": { "families": "Par familles", "compact": "Compacte", "hourglass": "Sablier" },
   "layoutDirection": { "down": "Verticale", "right": "Horizontale" },
   "appearance": { "system": "Système", "light": "Clair", "dark": "Sombre" },
-  "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt" },
+  "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt", "catppuccin": "Catppuccin", "dracula": "Dracula", "miami-bay": "Miami'26 Bay", "miami-sunset": "Miami'26 Sunset", "night-owl": "Night Owl", "synthwave84": "Synthwave '84", "tokyo-night": "Tokyo Night" },
   "tree": {
     "tools": "Outils de l'arbre",
     "uncertainLink": "Lien à confirmer : les actes ne concordent pas tous sur la filiation de {name} (voir ses notes)",

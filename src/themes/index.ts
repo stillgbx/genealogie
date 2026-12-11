@@ -1,6 +1,9 @@
 // A theme is a set of CSS custom properties keyed on `:root[data-theme]` (styles/app.css), each a
 // light/dark pair. Adding one: a block in app.css, an id here, a label in the locales.
-export const THEMES = ['parchment', 'slate', 'forest'] as const
+export const THEMES = [
+  'parchment', 'slate', 'forest',
+  'catppuccin', 'dracula', 'miami-bay', 'miami-sunset', 'night-owl', 'synthwave84', 'tokyo-night',
+] as const
 export type ThemeId = (typeof THEMES)[number]
 export const DEFAULT_THEME: ThemeId = 'parchment'
 
