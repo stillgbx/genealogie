@@ -93,7 +93,8 @@ function open(id: string) {
   <header class="bar">
     <div class="heading">
       <h1>{{ title }}</h1>
-      <p v-if="stats.length || families?.names.length" class="stats">
+      <!-- Always there, one line high even empty: the header keeps its height while the tree loads. -->
+      <p class="stats">
         <span v-if="families?.names.length" class="families" :title="t('app.families', { name: families.of })">{{ families.names.join(' · ') }}</span>
         <template v-if="families?.names.length && stats.length"> — </template>{{ stats.join(' · ') }}
       </p>
@@ -201,6 +202,7 @@ h1 {
 }
 
 .stats {
+  min-height: 1lh;
   margin: 0;
   overflow: hidden;
   color: var(--muted);
