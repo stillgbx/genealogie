@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useServerVersion } from '@/composables/useServerVersion'
 
@@ -11,8 +11,10 @@ const props = defineProps<{ open: boolean }>()
 const { t, locale } = useI18n()
 const { info, status, refused, reloading, refresh, requestUpdate } = useServerVersion()
 
+/** The first answer is awaited: its place is kept, so that nothing jumps when it comes. */
+const pending = ref(true)
 // On opening, the server is asked to look for something new.
-watch(() => props.open, (open) => { if (open) void refresh(true) }, { immediate: true })
+watch(() => props.open, (open) => { if (open) void refresh(true).finally(() => { pending.value = false }) }, { immediate: true })
 
 const sha = (v: string | null | undefined) => v?.slice(0, 7) ?? '?'
 const running = computed(() => status.value?.state === 'running' || reloading.value)
@@ -44,18 +46,21 @@ const log = computed(() => (status.value?.state === 'failed' ? status.value.log.
 </script>
 
 <template>
-  <section v-if="info" class="version">
+  <section v-if="info || pending" class="version">
     <h2>{{ t('server.title') }}</h2>
-    <p v-if="info.running" class="commit" :title="info.running.subject">
+    <template v-if="!info">
+      <p v-for="i in 3" :key="i" class="blank" aria-hidden="true" />
+    </template>
+    <p v-if="info?.running" class="commit" :title="info.running.subject">
       <code>{{ sha(info.running.sha) }}</code> {{ info.running.subject }}
     </p>
     <p v-if="date" class="muted">{{ date }}</p>
-    <p class="line" :class="line.tone" role="status">{{ line.text }}</p>
+    <p v-if="info" class="line" :class="line.tone" role="status">{{ line.text }}</p>
     <ul v-if="waiting.length" class="waiting">
       <li v-for="c in waiting.slice(0, 5)" :key="c.sha" :title="c.subject"><code>{{ sha(c.sha) }}</code> {{ c.subject }}</li>
     </ul>
     <pre v-if="log.length" class="log">{{ log.join('\n') }}</pre>
-    <button v-if="waiting.length && info.supervised" type="button" class="btn" :disabled="running" @click="requestUpdate">
+    <button v-if="waiting.length && info?.supervised" type="button" class="btn" :disabled="running" @click="requestUpdate">
       {{ t('server.update') }}
     </button>
     <p v-else-if="waiting.length" class="muted">{{ t('server.unsupervised') }}</p>
@@ -65,18 +70,21 @@ const log = computed(() => (status.value?.state === 'failed' ? status.value.log.
 <style scoped>
 .version {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
-  font-size: 13px;
+  /* Less than the rest of the settings: toned down, smaller. */
+  color: var(--muted);
+  font-size: 12px;
 
   p { margin: 0; }
 }
-h2 { margin: 0; color: var(--muted); font-size: 13px; font-weight: 400; }
+h2 { margin: 0; font-size: 12px; font-weight: 400; }
+/* A line kept for what the server has yet to say. */
+.blank { height: 1lh; }
 .commit, .waiting li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-code { color: var(--accent); font-size: 12px; }
+code { color: color-mix(in oklab, var(--accent) 60%, var(--muted)); font-size: 11px; }
 .muted { color: var(--muted); }
-.line.good { color: var(--muted); }
 .line.bad { color: light-dark(#a8323c, #f08f97); }
 .waiting { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .log {
