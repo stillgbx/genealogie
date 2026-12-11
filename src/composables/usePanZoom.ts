@@ -14,7 +14,7 @@ export function zoomAround(view: { x: number; y: number; k: number }, px: number
 }
 
 /**
- * Pan (drag, arrow keys) and zoom (wheel, pinch, +/-) of a surface inside `viewport`. The caller
+ * Pan (drag with the main or the right button, arrow keys) and zoom (wheel, pinch, +/-) of a surface inside `viewport`. The caller
  * applies `translate(x, y) scale(k)` with `transform-origin: 0 0` to the surface.
  */
 export function usePanZoom(viewport: Ref<HTMLElement | null>, limits: { min?: number; max?: number } = {}) {
@@ -38,8 +38,9 @@ export function usePanZoom(viewport: Ref<HTMLElement | null>, limits: { min?: nu
     if (el) zoomAt(el.clientWidth / 2, el.clientHeight / 2, factor)
   }
 
+  // The main button or the right one, whose menu the surface does not show (below).
   useEventListener(viewport, 'pointerdown', (e: PointerEvent) => {
-    if (e.button !== 0) return
+    if (e.button !== 0 && e.button !== 2) return
     pointers.set(e.pointerId, local(e))
     travelled = 0
   })
@@ -72,6 +73,7 @@ export function usePanZoom(viewport: Ref<HTMLElement | null>, limits: { min?: nu
   }
   useEventListener(viewport, 'pointerup', release)
   useEventListener(viewport, 'pointercancel', release)
+  useEventListener(viewport, 'contextmenu', (e: MouseEvent) => e.preventDefault())
 
   useEventListener(viewport, 'wheel', (e: WheelEvent) => {
     e.preventDefault()
