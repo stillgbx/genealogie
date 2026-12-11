@@ -141,6 +141,28 @@ describe('layoutTree', () => {
     }
   })
 
+  it('lays out an hourglass: the paternal side left of the root, the maternal right, without overlap', async () => {
+    const shown = visibleTree(tree)
+    const layout = await layoutTree(shown, { order: 'hourglass', direction: 'down' })
+    const at = new Map(layout.persons.map((p) => [p.id, p]))
+    const root = at.get(shown.root!)!
+    const parents = shown.unions.find((u) => u.children.some((c) => c.person === shown.root))!.partners.map((id) => shown.persons.find((p) => p.id === id)!)
+    const father = at.get(parents.find((p) => p.sex === 'M')!.id)!
+    const mother = at.get(parents.find((p) => p.sex === 'F')!.id)!
+    expect(father.x).toBeLessThan(root.x)
+    expect(mother.x).toBeGreaterThan(root.x)
+    expect(father.y).toBeLessThan(root.y)
+    for (const a of layout.persons) for (const b of layout.persons) {
+      if (a !== b && a.y === b.y) expect(Math.abs(a.x - b.x)).toBeGreaterThanOrEqual(CARD_W)
+    }
+    for (const e of layout.edges) expect(at.has(e.person)).toBe(true)
+    // From left to right: the parents before, the father's side above.
+    const across = new Map((await layoutTree(shown, { order: 'hourglass', direction: 'right' })).persons.map((p) => [p.id, p]))
+    expect(across.get(father.id)!.x).toBeLessThan(across.get(shown.root!)!.x)
+    expect(across.get(father.id)!.y).toBeLessThan(across.get(shown.root!)!.y)
+    expect(across.get(mother.id)!.y).toBeGreaterThan(across.get(shown.root!)!.y)
+  })
+
   it('places everyone, parents above their children, without overlap', async () => {
     const shown = visibleTree(tree)
     const layout = await layoutTree(shown)

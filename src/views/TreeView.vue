@@ -26,7 +26,12 @@ const router = useRouter()
 const shown = computed(() => prune.shown)
 const pruned = computed(() => (prune.backend ? prune.pruned : null))
 const layout = shallowRef<TreeLayout | null>(null)
-const options = computed(() => ({ order: settings.layoutOrder, direction: settings.layoutDirection }))
+// The hourglass is centred on the person opened last: it is laid out again for each one.
+const options = computed(() => ({
+  order: settings.layoutOrder,
+  direction: settings.layoutDirection,
+  ...(settings.layoutOrder === 'hourglass' && view.anchor ? { center: view.anchor } : {}),
+}))
 /** A layout is being computed (in a web worker: the page stays usable). */
 const computing = ref(false)
 /**

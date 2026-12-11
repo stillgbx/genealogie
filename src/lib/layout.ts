@@ -1,5 +1,6 @@
 import type { ELK, ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk-api'
 import type { Tree } from '@/model/schema'
+import { hourglassLayout } from '@/lib/hourglass'
 
 // Positions of the tree, computed by ELK's layered algorithm on a graph where UNIONS ARE NODES:
 // partner → union → child. A person with two unions simply has two outgoing edges, a child adopted
@@ -95,15 +96,21 @@ export function familyOrder(tree: Tree): string[] {
 }
 
 /** How the canvas arranges the tree: the user's choice (settings). */
-export const LAYOUT_ORDERS = ['compact', 'families'] as const
+export const LAYOUT_ORDERS = ['compact', 'families', 'hourglass'] as const
 export type LayoutOrder = (typeof LAYOUT_ORDERS)[number]
 export const LAYOUT_DIRECTIONS = ['down', 'right'] as const
 export type LayoutDirection = (typeof LAYOUT_DIRECTIONS)[number]
 export interface LayoutOptions {
-  /** `families`: each row in the family order (familyOrder). `compact`: ELK free to cut crossings. */
+  /**
+   * `families`: each row in the family order (familyOrder). `compact`: ELK free to cut crossings.
+   * `hourglass`: one person's ancestors before, each branch on its side, their descendants after
+   * (hourglass.ts, no ELK).
+   */
   order: LayoutOrder
   /** `down`: generations from top to bottom; `right`: from left to right. */
   direction: LayoutDirection
+  /** The person in the middle of the hourglass (the root when absent). */
+  center?: string
 }
 
 /** Bump when a change here moves the cards: the layouts kept by the browser (layoutCache.ts) are then dropped. */
@@ -127,6 +134,7 @@ async function engine(): Promise<ELK> {
 }
 
 export async function layoutTree(tree: Tree, options: LayoutOptions = { order: 'compact', direction: 'down' }): Promise<TreeLayout> {
+  if (options.order === 'hourglass') return hourglassLayout(tree, options.direction, options.center)
 
   const ended = new Map(tree.unions.map((u) => [u.id, isEnded(u)]))
   const ends = new Map<string, { kind: EdgeKind; person: string; union: string }>()

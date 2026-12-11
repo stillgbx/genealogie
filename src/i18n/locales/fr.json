@@ -42,7 +42,7 @@
     "unsupervised": "Le serveur tourne sans superviseur (npm start) : mise à jour impossible depuis l'app.",
     "steps": { "fetch": "récupération", "deps": "dépendances", "build": "construction", "restart": "redémarrage", "rollback": "retour arrière" }
   },
-  "layoutOrder": { "families": "Par familles", "compact": "Compacte" },
+  "layoutOrder": { "families": "Par familles", "compact": "Compacte", "hourglass": "Sablier" },
   "layoutDirection": { "down": "Verticale", "right": "Horizontale" },
   "appearance": { "system": "Système", "light": "Clair", "dark": "Sombre" },
   "theme": { "parchment": "Parchemin", "slate": "Ardoise", "forest": "Forêt" },

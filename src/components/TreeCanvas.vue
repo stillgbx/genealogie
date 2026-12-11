@@ -200,8 +200,17 @@ function focus(id: string | undefined, always = false) {
 }
 
 // A new layout: the whole tree if it stays readable, otherwise the selected or root person up close.
-watch(() => props.layout, async () => {
+watch(() => props.layout, async (next, prev) => {
   await nextTick()
+  // The same person still on the canvas (the hourglass laid out again around them): they stay
+  // where they were on screen, and the rest moves around them.
+  const before = prev?.persons.find((p) => p.id === props.selected)
+  const after = next.persons.find((p) => p.id === props.selected)
+  if (before && after && settings.layoutOrder === 'hourglass') {
+    x.value -= (after.x - before.x) * k.value
+    y.value -= (after.y - before.y) * k.value
+    return
+  }
   fitAll()
   if (k.value < 0.55) focus(props.selected ?? props.tree.root ?? props.layout.persons[0]?.id, true)
 }, { immediate: true })
